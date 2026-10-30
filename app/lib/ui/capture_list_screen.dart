@@ -86,7 +86,7 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
             icon: const Icon(Icons.settings),
             onPressed: () async {
               await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => SettingsScreen(repo: widget.repo, embed: widget.embed),
+                builder: (_) => SettingsScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks),
               ));
               _reload();
             },

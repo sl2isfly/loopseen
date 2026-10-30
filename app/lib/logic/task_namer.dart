@@ -1,0 +1,148 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import '../data/capture_repository.dart';
+import 'clustering.dart';
+
+/// 작업 이름 만들기 — 앱에서 서버를 부르는 유일한 곳.
+/// 보내는 것: 한 작업의 제목 최대 5개 (작성자·도메인·요약·시각은 안 보냄). 민감 앱 행은 제목이 없어서 애초에 안 들어옴.
+/// 키가 없거나, 설정에서 껐거나, 실패하면 이름 없이 대표 제목을 그대로 씀.
+
+// 빌드할 때 넘김: flutter build apk --dart-define-from-file=secrets.json (secrets.json은 저장소에 안 넣음)
+const _apiKey = String.fromEnvironment('ANTHROPIC_API_KEY');
+// 중계 서버로 바꿀 땐 주소만 (중계 서버가 키를 붙이면 앱엔 키 없이 NAMER_URL만)
+const _url = String.fromEnvironment('NAMER_URL', defaultValue: 'https://api.anthropic.com/v1/messages');
+const _model = 'claude-haiku-5-5';
+
+/// 이 빌드에서 이름 만들기를 쓸 수 있는지 (키 또는 중계 서버 주소가 있음)
+bool get namerConfigured => _apiKey.isNotEmpty || !_url.startsWith('https://api.anthropic.com/');
+
+const namerPrefKey = 'task_names_on';
+
+/// 서버에 보낼 제목: 약한 제목(임시·도메인만) 빼고, 여러 번 본 것 → 최근 것 순으로 최대 [max]개
+List<String> namingTitles(List<ClusterItem> items, {int max = 5}) {
+  final strong = items.where((i) => !isWeakTitle(i.title, i.domain)).toList()
+    ..sort((a, b) {
+      final v = b.ids.length.compareTo(a.ids.length);
+      return v != 0 ? v : b.last.compareTo(a.last);
+    });
+  final out = <String>[];
+  for (final i in strong) {
+    final t = i.title.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final clipped = t.length > 80 ? t.substring(0, 80) : t;
+    if (!out.contains(clipped)) out.add(clipped);
+    if (out.length == max) break;
+  }
+  return out;
+}
+
+/// 캐시 열쇠: 보낸 제목 묶음 (순서 무관)
+String namingKey(List<String> titles) => (List.of(titles)..sort()).join('\n');
+
+/// 모델 답에서 이름만 꺼냄. 이상하면 null (→ 대표 제목)
+String? cleanName(String raw) {
+  final line = raw.trim().split('\n').first.trim();
+  var s = line.replaceAll(RegExp(r'''^[\s"'“”‘’「」『』*#\-·:]+|[\s"'“”‘’「」『』*.。]+$'''), '');
+  s = s.replaceFirst(RegExp(r'^(작업\s*)?이름\s*[:：]\s*'), '').trim();
+  if (s.isEmpty || s.length > 24) return null;
+  return s;
+}
+
+/// 이름을 실제로 지어주는 쪽. 테스트에선 가짜로 바꿔 끼움
+abstract class NameSource {
+  Future<String?> name(List<String> titles);
+}
+
+class ClaudeNameSource implements NameSource {
+  final String url, apiKey;
+  ClaudeNameSource({this.url = _url, this.apiKey = _apiKey});
+
+  static const _system = '사용자가 휴대폰에서 본 화면 제목 몇 개가 주어진다. 이것들이 같이 묶인 하나의 관심사·작업이라고 보고, '
+      '그걸 가리키는 짧은 한국어 이름을 붙여라. 2~12자 명사구 하나만 출력한다. 따옴표, 설명, 마침표 없이. '
+      '고유명사(사람·게임·제품 이름)는 그대로 써도 된다.';
+
+  @override
+  Future<String?> name(List<String> titles) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final req = await client.postUrl(Uri.parse(url));
+      req.headers.contentType = ContentType.json;
+      if (apiKey.isNotEmpty) req.headers.set('x-api-key', apiKey);
+      req.headers.set('anthropic-version', '2026-10-21');
+      req.add(utf8.encode(jsonEncode({
+        'model': _model,
+        'max_tokens': 1024,
+        'output_config': {'effort': 'low'},
+        'system': _system,
+        'messages': [
+          {'role': 'user', 'content': [for (final t in titles) '- $t'].join('\n')},
+        ],
+      })));
+      final res = await req.close().timeout(const Duration(seconds: 15));
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200) return null;
+      final json = jsonDecode(body) as Map<String, dynamic>;
+      if (json['stop_reason'] == 'refusal') return null;
+      final text = [
+        for (final b in (json['content'] as List? ?? const []))
+          if (b is Map && b['type'] == 'text') b['text'] as String,
+      ].join();
+      return cleanName(text);
+    } catch (_) {
+      return null; // 네트워크·시간 초과 등 → 대표 제목
+    } finally {
+      client.close(force: true);
+    }
+  }
+}
+
+class TaskNamer {
+  final CaptureRepository repo;
+  final NameSource source;
+  final bool configured;
+  TaskNamer(this.repo, {NameSource? source, bool? configured})
+      : source = source ?? ClaudeNameSource(),
+        configured = configured ?? namerConfigured;
+
+  Map<String, String>? _cache;
+  final _failed = <String>{}; // 이번 실행에서 실패한 것은 다시 안 부름 (앱 다시 켜면 재시도)
+
+  /// 기본 꺼짐: 켜야 제목이 서버로 감
+  Future<bool> enabled() async => configured && (await repo.pref(namerPrefKey)) == '1';
+  Future<void> setEnabled(bool on) => repo.setPref(namerPrefKey, on ? '1' : '0');
+
+  Future<Map<String, String>> _names() async => _cache ??= await repo.taskNames();
+  void forget() => _cache = null; // 기록 지운 뒤
+
+  /// 캐시에 있는 이름 (없으면 null)
+  Future<String?> cached(List<ClusterItem> items) async {
+    final titles = namingTitles(items);
+    if (titles.length < 2) return null; // 제목 하나뿐이면 그 제목이 곧 이름
+    return (await _names())[namingKey(titles)];
+  }
+
+  /// 이름 없는 묶음에 서버 이름을 받아 캐시. 한 번에 [max]개까지. 받은 이름 수를 돌려줌
+  Future<int> fill(List<List<ClusterItem>> groups, {int max = 8}) async {
+    if (!await enabled()) return 0;
+    final names = await _names();
+    var asked = 0, got = 0;
+    for (final items in groups) {
+      if (asked >= max) break;
+      final titles = namingTitles(items);
+      if (titles.length < 2) continue;
+      final key = namingKey(titles);
+      if (names.containsKey(key) || _failed.contains(key)) continue;
+      asked++;
+      final name = await source.name(titles);
+      if (name == null) {
+        _failed.add(key);
+        continue;
+      }
+      names[key] = name;
+      await repo.saveTaskName(key, name);
+      got++;
+    }
+    return got;
+  }
+}

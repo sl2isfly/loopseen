@@ -122,7 +122,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final rest = t.items.where((i) => !matched.contains(i.title)).toList().reversed;
     final apps = t.apps.map(appName).join(', ');
     return ExpansionTile(
-      title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text('${t.items.length}개 중 ${g.hits.length}개 일치 · $apps · 유사도 ${g.best.toStringAsFixed(2)}'),
       children: [
         for (final h in g.hits)

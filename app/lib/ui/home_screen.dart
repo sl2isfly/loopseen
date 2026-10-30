@@ -70,6 +70,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           _error = null;
         });
       }
+      // 보이는 작업만 이름 받기 (설정에서 켰을 때만, 실패하면 대표 제목 그대로)
+      final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
+      if (named > 0 && mounted) setState(() {});
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -135,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           IconButton(
             tooltip: '설정',
             icon: Icon(Icons.settings_outlined),
-            onPressed: () => _push(SettingsScreen(repo: widget.repo, embed: widget.embed)),
+            onPressed: () => _push(SettingsScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
           ),
           SizedBox(width: 4),
         ],
@@ -191,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final top = d.unfinished.isEmpty ? null : d.unfinished.first;
     final line = top == null
         ? (d.snoozed.isEmpty ? '지금은 이어볼 일이 없어요' : '나중에로 미뤄 둔 것만 있어요')
-        : '${dayWord(top.signals.last, d.now)} 보던 ‘${clip(plain(top.task.title), 16)}’, 이어볼까요?';
+        : '${dayWord(top.signals.last, d.now)} 보던 ‘${clip(plain(top.task.label), 16)}’, 이어볼까요?';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(header: true, child: Text(line, style: T.greeting)),
       SizedBox(height: 6),
@@ -276,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
       padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t.title, style: T.lead, maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text(t.label, style: T.lead, maxLines: 2, overflow: TextOverflow.ellipsis),
         SizedBox(height: 4),
         Text(
           [apps(t.apps), if (t.items.length > 1) '제목 ${t.items.length}개', when(u.signals.last, now)].join(' · '),
@@ -314,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.title, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(t.label, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
                 SizedBox(height: 2),
                 Text(
                   [apps(t.apps), if (t.items.length > 1) '${t.items.length}개', dayWord(u.signals.last, now)].join(' · '),
@@ -359,7 +362,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(u.task.title, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(u.task.label, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
                         SizedBox(height: 2),
                         Text('${when(u.snoozedUntil!, d.now)}에 다시 보여줌', style: T.meta),
                       ],

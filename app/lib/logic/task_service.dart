@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../data/capture_repository.dart';
 import 'clustering.dart';
+import 'task_namer.dart';
 import 'unfinished.dart';
 import 'vectors.dart';
 
@@ -10,7 +11,10 @@ import 'vectors.dart';
 class TaskGroup {
   final String title; // 대표 제목
   final List<ClusterItem> items; // 처음 본 순
+  String? name; // 서버가 지어준 이름 (없으면 대표 제목)
   TaskGroup(this.title, this.items);
+
+  String get label => name ?? title;
 
   DateTime get last => items.map((e) => e.last).reduce((a, b) => a.isAfter(b) ? a : b);
   Set<String> get apps => {for (final i in items) i.pkg};
@@ -48,7 +52,8 @@ class HomeData {
 class TaskService {
   final CaptureRepository repo;
   final UnfinishedConfig cfg;
-  TaskService(this.repo, {this.cfg = const UnfinishedConfig()});
+  final TaskNamer namer;
+  TaskService(this.repo, {this.cfg = const UnfinishedConfig(), TaskNamer? namer}) : namer = namer ?? TaskNamer(repo);
 
   static const window = Duration(days: 14);
 
@@ -65,6 +70,9 @@ class TaskService {
     final at = _cachedAt;
     if (!force && _cache != null && at != null && DateTime.now().difference(at) < _fresh) return _cache!;
     final groups = await _compute();
+    for (final g in groups) {
+      g.name = await namer.cached(g.items);
+    }
     _cache = groups;
     _cachedAt = DateTime.now();
     _byTitle = {for (final g in groups) for (final i in g.items) i.title: g};
@@ -100,6 +108,23 @@ class TaskService {
       groups.where((g) => g.items.length > 1 && g.last.isAfter(weekAgo)).length,
       now,
     );
+  }
+
+  /// 이름 없는 작업에 서버 이름을 받아 붙임 (설정에서 켰을 때만). 새로 붙은 수
+  Future<int> nameTasks(Iterable<TaskGroup> tasks) async {
+    final todo = [for (final t in tasks) if (t.name == null && t.items.length > 1) t];
+    final got = await namer.fill([for (final t in todo) t.items]);
+    if (got == 0) return 0;
+    for (final t in todo) {
+      t.name = await namer.cached(t.items);
+    }
+    return got;
+  }
+
+  /// 기록을 지운 뒤: 묶기·이름 캐시 버림
+  void invalidate() {
+    _cache = null;
+    namer.forget();
   }
 
   Future<void> snooze(TaskGroup t, {Duration by = const Duration(days: 1)}) =>

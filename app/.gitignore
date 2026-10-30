@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# API 키 (작업 이름 만들기). 절대 커밋 금지
+secrets.json

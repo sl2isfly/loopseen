@@ -46,7 +46,7 @@ class TaskDetailScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(T.pad, 4, T.pad, 32),
         children: [
-          Semantics(header: true, child: Text(t.title, style: T.title, maxLines: 3, overflow: TextOverflow.ellipsis)),
+          Semantics(header: true, child: Text(t.label, style: T.title, maxLines: 3, overflow: TextOverflow.ellipsis)),
           SizedBox(height: 6),
           Text(
             [apps(t.apps), '제목 ${t.items.length}개', '${dayWord(t.items.first.first, now)}부터'].join(' · '),

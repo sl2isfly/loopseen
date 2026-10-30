@@ -32,7 +32,23 @@ class CaptureRepository {
     // 이어보기의 "나중에"·"치우기" (Flutter 전용). 행 단위라 같은 작업에 새로 본 게 들어오면 다시 나타남
     await _db!.execute('''CREATE TABLE IF NOT EXISTS task_state(
         capture_id INTEGER PRIMARY KEY, snoozed_until INTEGER, dismissed INTEGER NOT NULL DEFAULT 0)''');
+    // 서버가 지어준 작업 이름 캐시. key = 보낸 제목들(정렬) → 같은 제목 묶음은 다시 안 부름
+    await _db!.execute('CREATE TABLE IF NOT EXISTS task_names(key TEXT PRIMARY KEY, name TEXT NOT NULL, at INTEGER NOT NULL)');
+    await _db!.execute('CREATE TABLE IF NOT EXISTS app_prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
   }
+
+  Future<String?> pref(String key) async =>
+      (await _db!.query('app_prefs', where: 'key = ?', whereArgs: [key])).firstOrNull?['value'] as String?;
+
+  Future<void> setPref(String key, String value) =>
+      _db!.insert('app_prefs', {'key': key, 'value': value}, conflictAlgorithm: ConflictAlgorithm.replace);
+
+  Future<Map<String, String>> taskNames() async =>
+      {for (final r in await _db!.query('task_names')) r['key'] as String: r['name'] as String};
+
+  Future<void> saveTaskName(String key, String name) => _db!.insert(
+      'task_names', {'key': key, 'name': name, 'at': DateTime.now().millisecondsSinceEpoch},
+      conflictAlgorithm: ConflictAlgorithm.replace);
 
   /// capture_id → (나중에 끝나는 시각 ms, 치움 여부)
   Future<Map<int, (int?, bool)>> taskStates() async {
@@ -139,6 +155,7 @@ class CaptureRepository {
     final n = await _db!.delete('captures', where: 'ts >= ?', whereArgs: [since.millisecondsSinceEpoch]);
     await _db!.execute('DELETE FROM vectors WHERE capture_id NOT IN (SELECT id FROM captures)');
     await _db!.execute('DELETE FROM task_state WHERE capture_id NOT IN (SELECT id FROM captures)');
+    await _db!.delete('task_names'); // 이름은 제목에서 나온 거라 같이 지움 (다시 만들면 됨)
     return n;
   }
 
@@ -146,5 +163,6 @@ class CaptureRepository {
     await _db!.delete('captures');
     await _db!.delete('vectors');
     await _db!.delete('task_state');
+    await _db!.delete('task_names');
   }
 }

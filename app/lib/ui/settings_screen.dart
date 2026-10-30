@@ -4,6 +4,8 @@ import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
+import '../logic/task_namer.dart';
+import '../logic/task_service.dart';
 import 'format.dart';
 import 'parts.dart';
 import 'tokens.dart';
@@ -13,7 +15,8 @@ import 'tokens.dart';
 class SettingsScreen extends StatefulWidget {
   final CaptureRepository repo;
   final EmbeddingService embed;
-  const SettingsScreen({super.key, required this.repo, required this.embed});
+  final TaskService tasks;
+  const SettingsScreen({super.key, required this.repo, required this.embed, required this.tasks});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -23,6 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   static const _window = Duration(days: 14);
   bool _serviceOn = false;
   bool _sensitiveTimes = true;
+  bool _naming = false;
   Set<String> _enabled = {};
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
@@ -56,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final today = await widget.repo.countSince(dayOf(now));
     final all = await widget.repo.countSince(DateTime.fromMillisecondsSinceEpoch(0));
     final timeOnly = await widget.repo.timeOnlyCount(now.subtract(_window));
+    final naming = await widget.tasks.namer.enabled();
     if (mounted) {
       setState(() {
         _serviceOn = on;
@@ -66,6 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _today = today;
         _all = all;
         _timeOnly = timeOnly;
+        _naming = naming;
       });
     }
   }
@@ -96,6 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     );
     if (ok != true) return;
     await run();
+    widget.tasks.invalidate();
     await _load();
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$count개 지웠어요')));
   }
@@ -207,7 +214,39 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
               const SizedBox(height: 10),
               _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소 전체, 검색어, 비밀번호'),
               const SizedBox(height: 10),
-              _keyValue('어디에', '이 폰 안에만. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때만 써요'),
+              _keyValue('어디에', '이 폰 안에만. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 작업 이름을 켰을 때만 써요'),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '작업 이름',
+            children: [
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('AI로 작업 이름 짓기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                        '묶인 작업마다 제목 5개까지를 서버(Claude)에 보내 짧은 이름을 받아요. 작성자·사이트·시각·요약은 안 보내요. '
+                        '받은 이름은 이 폰에 저장해서 같은 작업은 다시 안 보내요. 끄면 묶음 안 대표 제목을 써요.',
+                        style: T.meta,
+                      ),
+                      if (!namerConfigured) ...[
+                        const SizedBox(height: 6),
+                        Text('이 빌드엔 서버 연결이 없어서 쓸 수 없어요',
+                            style: T.meta.copyWith(color: T.text)),
+                      ],
+                    ]),
+                  ),
+                  _switch(_naming, (v) async {
+                    if (!namerConfigured) return;
+                    await widget.tasks.namer.setEnabled(v);
+                    setState(() => _naming = v);
+                  }),
+                ]),
+              ),
             ],
           ),
           const SizedBox(height: T.gap),

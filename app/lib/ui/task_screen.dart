@@ -68,7 +68,7 @@ class _TaskScreenState extends State<TaskScreen> {
   Widget _tile(TaskGroup t) {
     final apps = t.apps.map(appName).join(', ');
     return ExpansionTile(
-      title: Text(t.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text('${t.items.length}개 · $apps · ${_ago(t.last)}'),
       children: [
         for (final i in t.items.reversed)
