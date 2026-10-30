@@ -3,23 +3,54 @@ import 'dart:typed_data';
 
 import '../data/capture_repository.dart';
 import 'clustering.dart';
+import 'unfinished.dart';
 import 'vectors.dart';
 
 /// 묶인 작업 하나 (화면용)
 class TaskGroup {
   final String title; // 대표 제목
-  final List<ClusterItem> items; // 시간순
+  final List<ClusterItem> items; // 처음 본 순
   TaskGroup(this.title, this.items);
 
-  DateTime get last => items.map((e) => e.first).reduce((a, b) => a.isAfter(b) ? a : b);
+  DateTime get last => items.map((e) => e.last).reduce((a, b) => a.isAfter(b) ? a : b);
   Set<String> get apps => {for (final i in items) i.pkg};
   int get views => items.fold(0, (n, i) => n + i.ids.length);
+  List<int> get ids => [for (final i in items) ...i.ids];
+
+  /// 돌아갈 자리: 찾아본 것(웹 문서·긴 영상) 중 가장 최근 것. 없으면 그냥 가장 최근 것.
+  /// 섞인 묶음에서 마지막에 스친 인스타 캡션이 멈춘 자리로 뽑혔음 (10-30)
+  ClusterItem get latest {
+    final best = items.map(itemIntent).reduce((a, b) => a > b ? a : b);
+    return items.where((i) => itemIntent(i) == best).reduce((a, b) => a.last.isAfter(b.last) ? a : b);
+  }
+}
+
+/// 이어보기 카드 한 장
+class Unfinished {
+  final TaskGroup task;
+  final TaskSignals signals;
+  final double score;
+  final DateTime? snoozedUntil;
+  Unfinished(this.task, this.signals, this.score, this.snoozedUntil);
+}
+
+/// 홈 화면 데이터. 숫자는 모두 같은 행들에서 계산.
+class HomeData {
+  final List<Unfinished> unfinished; // 점수순, 나중에·치운 것 제외
+  final List<Unfinished> snoozed; // 나중에 (끝나는 시각순)
+  final int seenToday; // 오늘 수집된 화면 수 (제목 없는 민감 앱 행 포함)
+  final int tasksThisWeek; // 최근 7일에 활동이 있던 작업 수 (2개 이상 묶인 것)
+  final DateTime now;
+  HomeData(this.unfinished, this.snoozed, this.seenToday, this.tasksThisWeek, this.now);
 }
 
 /// DB에서 읽어 작업으로 묶음. 묶기는 O(n³)이라 별도 isolate에서 (실데이터 541개 기준).
 class TaskService {
   final CaptureRepository repo;
-  TaskService(this.repo);
+  final UnfinishedConfig cfg;
+  TaskService(this.repo, {this.cfg = const UnfinishedConfig()});
+
+  static const window = Duration(days: 14);
 
   // 묶기는 0.5초쯤 걸려서(S25, 557개) 검색할 때마다 다시 하지 않고 잠깐 재사용
   static const _fresh = Duration(minutes: 5);
@@ -40,32 +71,82 @@ class TaskService {
     return groups;
   }
 
-  Future<List<TaskGroup>> _compute({Duration window = const Duration(days: 14)}) async {
+  Future<HomeData> home({bool force = false}) async {
+    final groups = await load(force: force);
+    final now = DateTime.now();
+    final times = await repo.captureTimes(now.subtract(window));
+    final states = await repo.taskStates();
+    final unfinished = <Unfinished>[], snoozed = <Unfinished>[];
+    for (final g in groups) {
+      final ids = g.ids;
+      if (ids.every((id) => states[id]?.$2 ?? false)) continue; // 치움 (새로 본 게 들어오면 다시 나옴)
+      final until = ids.map((id) => states[id]?.$1).whereType<int>().fold<int?>(null, (m, v) => m == null || v > m ? v : m);
+      final s = signalsFor(g.items, times, cfg: cfg);
+      final score = unfinishedScore(s, now, cfg: cfg);
+      if (until != null && until > now.millisecondsSinceEpoch) {
+        snoozed.add(Unfinished(g, s, score ?? 0, DateTime.fromMillisecondsSinceEpoch(until)));
+      } else if (score != null && score >= cfg.threshold) {
+        unfinished.add(Unfinished(g, s, score, null));
+      }
+    }
+    unfinished.sort((a, b) => b.score.compareTo(a.score));
+    snoozed.sort((a, b) => a.snoozedUntil!.compareTo(b.snoozedUntil!));
+    final today = DateTime(now.year, now.month, now.day);
+    final weekAgo = now.subtract(const Duration(days: 7));
+    return HomeData(
+      unfinished,
+      snoozed,
+      times.where((t) => !t.isBefore(today)).length,
+      groups.where((g) => g.items.length > 1 && g.last.isAfter(weekAgo)).length,
+      now,
+    );
+  }
+
+  Future<void> snooze(TaskGroup t, {Duration by = const Duration(days: 1)}) =>
+      repo.setSnooze(t.ids, DateTime.now().add(by));
+  Future<void> unsnooze(TaskGroup t) => repo.setSnooze(t.ids, null);
+  Future<void> dismiss(TaskGroup t) => repo.setDismissed(t.ids, true);
+  Future<void> undismiss(TaskGroup t) => repo.setDismissed(t.ids, false);
+
+  // 대표 제목은 찾아본 것(웹 문서·긴 영상) 중에서 고름. 섞인 묶음에서 인스타 캡션 "💻 GitHub"가 대표로 뽑혔음 (10-30)
+  static List<int> _intentPool(List<ClusterItem> items, List<int> g) {
+    final best = g.map((i) => itemIntent(items[i])).reduce((a, b) => a > b ? a : b);
+    final pool = [for (final i in g) if (itemIntent(items[i]) == best && !isWeakTitle(items[i].title, items[i].domain)) i];
+    return pool.isEmpty ? g : pool;
+  }
+
+  Future<List<TaskGroup>> _compute() async {
     final rows = await repo.clusterRows(since: DateTime.now().subtract(window));
     // 같은 제목은 한 묶기 단위로 (쇼츠 다시 보기 등)
     final byTitle = <String, ClusterItem>{};
     for (final r in rows) {
       final title = r['title'] as String;
+      final ts = DateTime.fromMillisecondsSinceEpoch(r['ts'] as int);
       final hit = byTitle[title];
       if (hit != null) {
         hit.ids.add(r['id'] as int);
+        hit.seen.add(ts);
+        hit.summary = (r['summary'] as String?) ?? hit.summary; // 행이 시간순이라 마지막 것이 최신
         continue;
       }
       byTitle[title] = ClusterItem(
         ids: [r['id'] as int],
-        first: DateTime.fromMillisecondsSinceEpoch(r['ts'] as int),
+        first: ts,
         pkg: r['pkg'] as String,
         title: title,
         author: r['author'] as String?,
         domain: r['domain'] as String?,
         vec: decodeVec(r['vec'] as Uint8List).toList(),
+        seen: [ts],
+        summary: r['summary'] as String?,
       );
     }
     final items = byTitle.values.toList();
     final groups = await Isolate.run(() => clusterTasks(items));
     final out = [
       for (final g in groups)
-        TaskGroup(items[representative(items, g)].title, [for (final i in g) items[i]]..sort((a, b) => a.first.compareTo(b.first))),
+        TaskGroup(items[representative(items, _intentPool(items, g))].title,
+            [for (final i in g) items[i]]..sort((a, b) => a.first.compareTo(b.first))),
     ];
     // 여러 개가 묶인 작업 먼저, 그 안에선 최근 활동순
     out.sort((a, b) {

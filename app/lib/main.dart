@@ -4,7 +4,8 @@ import 'data/capture_repository.dart';
 import 'data/native_bridge.dart';
 import 'logic/embedding_service.dart';
 import 'logic/task_service.dart';
-import 'ui/capture_list_screen.dart';
+import 'ui/home_screen.dart';
+import 'ui/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +27,9 @@ class LoopseenApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '룹시',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      darkTheme: ThemeData(colorSchemeSeed: Colors.indigo, brightness: Brightness.dark, useMaterial3: true),
-      home: CaptureListScreen(repo: repo, embed: embed, tasks: tasks),
+      theme: T.theme(), // 다크 모드는 아직 디자인 안 함 → 밝은 테마 고정
+      themeMode: ThemeMode.light,
+      home: HomeScreen(repo: repo, embed: embed, tasks: tasks),
     );
   }
 }

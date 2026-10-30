@@ -30,6 +30,8 @@ class ClusterItem {
   final String? author;
   final String? domain;
   final List<double> vec; // 정규화된 clustering 벡터
+  final List<DateTime> seen; // ids와 같은 순서로 본 시각들
+  String? summary; // 가장 최근 행의 요약 (유튜브는 "11분 5초 중 8분 55초")
 
   ClusterItem({
     required this.ids,
@@ -39,10 +41,16 @@ class ClusterItem {
     this.author,
     this.domain,
     required this.vec,
-  });
+    List<DateTime>? seen,
+    this.summary,
+  }) : seen = seen ?? [first];
+
+  DateTime get last => seen.reduce((a, b) => a.isAfter(b) ? a : b);
 }
 
 final _letters = RegExp(r'[가-힣A-Za-z0-9]');
+// "좋아요 413개. 조회수 2만회…", "동영상 282개", "구독자 3.38만명 • …" — 유튜브 규칙 고치기 전에 제목으로 저장된 통계 줄
+final _statsRe = RegExp(r'^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]');
 final _hangul = RegExp(r'[가-힣]');
 final _word = RegExp(r'\w', unicode: true);
 
@@ -52,6 +60,7 @@ final _word = RegExp(r'\w', unicode: true);
 /// 위키 물고기 문서들이 서로 안 묶였음).
 bool isWeakTitle(String title, String? domain) {
   if (title.endsWith(' 게시물') || title.endsWith(' 릴스')) return true;
+  if (_statsRe.hasMatch(title)) return true; // 규칙 고치기 전에 들어간 유튜브 통계 줄 (10-28 데이터)
   final web = domain != null && domain.isNotEmpty;
   if (web && (title == domain || title.startsWith('$domain/'))) return true;
   return !web && _letters.allMatches(title).length < 5;

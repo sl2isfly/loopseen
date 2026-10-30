@@ -27,6 +27,8 @@ void main() {
     expect(isWeakTitle('bbc.com/technology', 'bbc.com'), isTrue);
     expect(isWeakTitle('아니 근데', null), isTrue);
     expect(isWeakTitle('잉어', 'namu.wiki'), isFalse); // 웹 문서 이름은 짧아도 뜻이 분명
+    expect(isWeakTitle('좋아요 413개. 조회수 2만회. 1년 전 더보기', null), isTrue);
+    expect(isWeakTitle('동영상 282개', null), isTrue);
     expect(isWeakTitle('기내 유실물 조회', 'm.flyasiana.com'), isFalse);
     expect(isWeakTitle('Lost Dreams.. ✨', null), isFalse);
   });

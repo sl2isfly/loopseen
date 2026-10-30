@@ -20,6 +20,11 @@ class NativeBridge {
   static Future<String> dbPath() async =>
       (await _control.invokeMethod<String>('dbPath'))!;
 
+  /// 원래 앱의 가장 가까운 곳 열기 (유튜브 제목 검색, 인스타 작성자, 위키 문서, 사이트 안 검색)
+  static Future<bool> openSource({required String pkg, required String title, String? author, String? domain}) async =>
+      (await _control.invokeMethod<bool>('openSource', {'pkg': pkg, 'title': title, 'author': author, 'domain': domain})) ??
+      false;
+
   /// 새로 저장된 행 id
   static Stream<int> inserts() =>
       _events.receiveBroadcastStream().map((e) => e as int);

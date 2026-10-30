@@ -62,6 +62,15 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "dbPath" -> result.success(getDatabasePath(CaptureDb.NAME).absolutePath)
+                "openSource" -> result.success(
+                    SourceOpener.open(
+                        this,
+                        call.argument<String>("pkg")!!,
+                        call.argument<String>("title")!!,
+                        call.argument<String>("author"),
+                        call.argument<String>("domain"),
+                    )
+                )
                 else -> result.notImplemented()
             }
         }

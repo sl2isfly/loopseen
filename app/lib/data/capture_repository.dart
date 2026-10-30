@@ -27,7 +27,42 @@ class CaptureRepository {
     await _db!.execute('''CREATE TABLE IF NOT EXISTS vectors(
         capture_id INTEGER NOT NULL, task TEXT NOT NULL, vec BLOB NOT NULL,
         PRIMARY KEY(capture_id, task))''');
+    // 이어보기의 "나중에"·"치우기" (Flutter 전용). 행 단위라 같은 작업에 새로 본 게 들어오면 다시 나타남
+    await _db!.execute('''CREATE TABLE IF NOT EXISTS task_state(
+        capture_id INTEGER PRIMARY KEY, snoozed_until INTEGER, dismissed INTEGER NOT NULL DEFAULT 0)''');
   }
+
+  /// capture_id → (나중에 끝나는 시각 ms, 치움 여부)
+  Future<Map<int, (int?, bool)>> taskStates() async {
+    final rows = await _db!.query('task_state');
+    return {for (final r in rows) r['capture_id'] as int: (r['snoozed_until'] as int?, (r['dismissed'] as int) == 1)};
+  }
+
+  Future<void> setSnooze(List<int> ids, DateTime? until) async {
+    final b = _db!.batch();
+    for (final id in ids) {
+      b.rawInsert('''INSERT INTO task_state(capture_id, snoozed_until) VALUES(?, ?)
+          ON CONFLICT(capture_id) DO UPDATE SET snoozed_until = excluded.snoozed_until''',
+          [id, until?.millisecondsSinceEpoch]);
+    }
+    await b.commit(noResult: true);
+  }
+
+  Future<void> setDismissed(List<int> ids, bool dismissed) async {
+    final b = _db!.batch();
+    for (final id in ids) {
+      b.rawInsert('''INSERT INTO task_state(capture_id, dismissed) VALUES(?, ?)
+          ON CONFLICT(capture_id) DO UPDATE SET dismissed = excluded.dismissed''', [id, dismissed ? 1 : 0]);
+    }
+    await b.commit(noResult: true);
+  }
+
+  /// 기간 안의 모든 수집 시각 (제목 없는 행 포함). 머문 시간 추정용
+  Future<List<DateTime>> captureTimes(DateTime since) async => [
+        for (final r in await _db!.rawQuery(
+            'SELECT ts FROM captures WHERE ts >= ? ORDER BY ts', [since.millisecondsSinceEpoch]))
+          DateTime.fromMillisecondsSinceEpoch(r['ts'] as int),
+      ];
 
   /// 제목은 있는데 이 task 벡터가 아직 없는 행 (오래된 것부터)
   Future<List<({int id, String title})>> missingVectors(String task, {int limit = 200}) async {
@@ -62,7 +97,7 @@ class CaptureRepository {
 
   /// 작업 묶기 입력: 제목·작성자·도메인과 clustering 벡터가 있는 행 (오래된 것부터)
   Future<List<Map<String, Object?>>> clusterRows({DateTime? since}) => _db!.rawQuery('''
-      SELECT c.id, c.ts, c.pkg, c.title, c.author, c.domain, v.vec
+      SELECT c.id, c.ts, c.pkg, c.title, c.author, c.domain, c.summary, v.vec
       FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'clustering'
       WHERE c.title IS NOT NULL AND c.ts >= ?
       ORDER BY c.ts''', [since?.millisecondsSinceEpoch ?? 0]);
@@ -80,5 +115,6 @@ class CaptureRepository {
   Future<void> deleteAll() async {
     await _db!.delete('captures');
     await _db!.delete('vectors');
+    await _db!.delete('task_state');
   }
 }
