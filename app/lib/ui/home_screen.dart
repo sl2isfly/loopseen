@@ -106,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(msg),
-        action: undo == null ? null : SnackBarAction(label: '되돌리기', textColor: Colors.white, onPressed: undo),
+        action: undo == null ? null : SnackBarAction(label: '되돌리기', onPressed: undo),
       ));
   }
 
@@ -116,44 +116,44 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: T.pad,
-        title: const Row(children: [LoopMark(), SizedBox(width: 10), Text('룹시')]),
+        title: Row(children: [LoopMark(), SizedBox(width: 10), Text('룹시')]),
         actions: [
           IconButton(
             tooltip: '기억 검색',
-            icon: const Icon(Icons.search),
+            icon: Icon(Icons.search),
             onPressed: () => _push(SearchScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
           ),
           IconButton(
             tooltip: '수집 기록',
-            icon: const Icon(Icons.history),
+            icon: Icon(Icons.history),
             onPressed: () => _push(CaptureListScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
           ),
           IconButton(
             tooltip: '설정',
-            icon: const Icon(Icons.settings_outlined),
+            icon: Icon(Icons.settings_outlined),
             onPressed: () => _push(SettingsScreen(repo: widget.repo, embed: widget.embed)),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
         ],
       ),
       body: RefreshIndicator(
         color: T.text,
         onRefresh: () => _load(force: true),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(T.pad, 8, T.pad, 32),
+          padding: EdgeInsets.fromLTRB(T.pad, 8, T.pad, 32),
           children: [
-            if (!_serviceOn) ...[_offNotice(), const SizedBox(height: T.gap)],
+            if (!_serviceOn) ...[_offNotice(), SizedBox(height: T.gap)],
             if (_error != null)
               Text('불러오지 못했어요: $_error', style: T.meta)
             else if (d == null)
-              const Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator(color: T.text)))
+              Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator(color: T.text)))
             else ...[
               _greeting(d),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               _counts(d),
-              const SizedBox(height: T.gap),
+              SizedBox(height: T.gap),
               _resume(d),
-              if (d.snoozed.isNotEmpty) ...[const SizedBox(height: T.gap), _later(d)],
+              if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],
             ],
           ],
         ),
@@ -168,16 +168,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           border: Border.all(color: T.noticeBorder),
           borderRadius: BorderRadius.circular(T.radiusRow),
         ),
-        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        padding: EdgeInsets.fromLTRB(14, 10, 6, 10),
         child: Row(children: [
-          const Expanded(
+          Expanded(
             child: Text('수집이 꺼져 있어요. 지금은 아무것도 기록되지 않아요.',
                 style: TextStyle(fontSize: 13, color: T.noticeInk, height: 1.4)),
           ),
           TextButton(
             onPressed: NativeBridge.openAccessibilitySettings,
-            style: TextButton.styleFrom(foregroundColor: T.noticeInk, minimumSize: const Size(0, 44)),
-            child: const Text('켜기', style: TextStyle(fontWeight: FontWeight.w600)),
+            style: TextButton.styleFrom(foregroundColor: T.noticeInk, minimumSize: Size(0, 44)),
+            child: Text('켜기', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
         ]),
       );
@@ -190,7 +190,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         : '${dayWord(top.signals.last, d.now)} 보던 ‘${clip(plain(top.task.title), 16)}’, 이어볼까요?';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(header: true, child: Text(line, style: T.greeting)),
-      const SizedBox(height: 6),
+      SizedBox(height: 6),
       Text(dateLine(d.now), style: T.meta.copyWith(fontSize: 14)),
     ]);
   }
@@ -207,21 +207,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     Widget cell((String, int, String) c) => Expanded(
           child: Container(
             height: 108,
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+            padding: EdgeInsets.fromLTRB(14, 12, 12, 12),
             decoration: BoxDecoration(color: T.surface, borderRadius: BorderRadius.circular(T.radiusPanel)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(c.$1, style: T.meta.copyWith(fontSize: 13)),
-              const Spacer(),
+              Spacer(),
               Text('${c.$2}', style: T.kpi),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(c.$3, style: T.meta, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
         );
     return Column(children: [
-      Row(children: [cell(cells[0]), const SizedBox(width: T.gap), cell(cells[1])]),
-      const SizedBox(height: T.gap),
-      Row(children: [cell(cells[2]), const SizedBox(width: T.gap), cell(cells[3])]),
+      Row(children: [cell(cells[0]), SizedBox(width: T.gap), cell(cells[1])]),
+      SizedBox(height: T.gap),
+      Row(children: [cell(cells[2]), SizedBox(width: T.gap), cell(cells[3])]),
     ]);
   }
 
@@ -233,29 +233,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       title: '이어보기',
       trailing: TextButton(
         onPressed: () => _push(TaskScreen(tasks: widget.tasks)),
-        style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(0, 32)),
-        child: const Text('전체 작업'),
+        style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(0, 32)),
+        child: Text('전체 작업'),
       ),
       children: [
         if (list.isEmpty)
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(14),
             decoration: BoxDecoration(
               border: Border.all(color: T.control),
               borderRadius: BorderRadius.circular(T.radiusRow),
             ),
-            child: const Text('20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.',
+            child: Text('20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.',
                 style: T.meta),
           )
         else ...[
           _leadCard(shown.first, d.now),
-          for (final u in shown.skip(1)) ...[const SizedBox(height: 8), _row(u, d.now)],
+          for (final u in shown.skip(1)) ...[SizedBox(height: 8), _row(u, d.now)],
           if (list.length > _cap)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: EdgeInsets.only(top: 8),
               child: TextButton(
                 onPressed: () => setState(() => _showAll = !_showAll),
-                style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size.fromHeight(40)),
+                style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size.fromHeight(40)),
                 child: Text(_showAll ? '접기' : '${list.length - _cap}개 더 보기'),
               ),
             ),
@@ -270,28 +270,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final latest = t.latest;
     return RowCard(
       onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t.title, style: T.lead, maxLines: 2, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           [apps(t.apps), if (t.items.length > 1) '제목 ${t.items.length}개', when(u.signals.last, now)].join(' · '),
           style: T.meta,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         StopStrip(s: u.signals, now: now, progressText: u.signals.progress == null ? null : latest.summary),
-        const SizedBox(height: 14),
+        SizedBox(height: 14),
         Row(children: [
           PrimaryButton('열기', icon: Icons.open_in_new, onPressed: () => _open(t)),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           SecondaryButton('나중에', onPressed: () => _snooze(t)),
-          const Spacer(),
+          Spacer(),
           TextButton(
             onPressed: () => _dismiss(t),
-            style: TextButton.styleFrom(foregroundColor: T.muted, minimumSize: const Size(0, T.controlHeight)),
-            child: const Text('치우기'),
+            style: TextButton.styleFrom(foregroundColor: T.muted, minimumSize: Size(0, T.controlHeight)),
+            child: Text('치우기'),
           ),
         ]),
       ]),
@@ -303,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return RowCard(
       onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: T.rowHeight - 20),
+        constraints: BoxConstraints(minHeight: T.rowHeight - 20),
         child: Row(children: [
           Expanded(
             child: Column(
@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(t.title, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   [apps(t.apps), if (t.items.length > 1) '${t.items.length}개', dayWord(u.signals.last, now)].join(' · '),
                   style: T.meta,
@@ -323,14 +323,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           TextButton(
             onPressed: () => _open(t),
-            style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(48, 44)),
-            child: const Text('열기', style: TextStyle(fontWeight: FontWeight.w600)),
+            style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(48, 44)),
+            child: Text('열기', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
           PopupMenuButton<String>(
             tooltip: '더보기',
-            icon: const Icon(Icons.more_vert, size: 20),
+            icon: Icon(Icons.more_vert, size: 20),
             onSelected: (v) => v == 'later' ? _snooze(t) : _dismiss(t),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'later', child: Text('나중에 (내일 다시)')),
               PopupMenuItem(value: 'dismiss', child: Text('치우기')),
             ],
@@ -348,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             RowCard(
               onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: T.rowHeight - 20),
+                constraints: BoxConstraints(minHeight: T.rowHeight - 20),
                 child: Row(children: [
                   Expanded(
                     child: Column(
@@ -356,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(u.task.title, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text('${when(u.snoozedUntil!, d.now)}에 다시 보여줌', style: T.meta),
                       ],
                     ),
@@ -366,13 +366,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       await widget.tasks.unsnooze(u.task);
                       _load();
                     },
-                    style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(48, 44)),
-                    child: const Text('지금 보기', style: TextStyle(fontWeight: FontWeight.w600)),
+                    style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(48, 44)),
+                    child: Text('지금 보기', style: TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ]),
               ),
             ),
-            if (u != d.snoozed.last) const SizedBox(height: 8),
+            if (u != d.snoozed.last) SizedBox(height: 8),
           ],
         ],
       );

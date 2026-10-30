@@ -45,7 +45,7 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(color: T.surface, borderRadius: BorderRadius.circular(T.radiusPanel)),
-      padding: const EdgeInsets.fromLTRB(T.pad, 14, T.pad, T.pad),
+      padding: EdgeInsets.fromLTRB(T.pad, 14, T.pad, T.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -53,12 +53,12 @@ class Panel extends StatelessWidget {
             height: 32,
             child: Row(children: [
               Text(title, style: T.section),
-              if (count != null) ...[const SizedBox(width: 8), Chip0(count!)],
-              const Spacer(),
+              if (count != null) ...[SizedBox(width: 8), Chip0(count!)],
+              Spacer(),
               ?trailing,
             ]),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           ...children,
         ],
       ),
@@ -72,9 +72,9 @@ class Chip0 extends StatelessWidget {
   const Chip0(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: T.raised, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: const TextStyle(fontSize: 12, color: T.chipInk, fontFeatures: T.tabular)),
+        child: Text(text, style: TextStyle(fontSize: 12, color: T.chipInk, fontFeatures: T.tabular)),
       );
 }
 
@@ -89,7 +89,7 @@ class RowCard extends StatelessWidget {
         color: T.raised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(T.radiusRow),
-          side: const BorderSide(color: T.border),
+          side: BorderSide(color: T.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
@@ -109,11 +109,11 @@ class PrimaryButton extends StatelessWidget {
         label: Text(label),
         style: FilledButton.styleFrom(
           backgroundColor: T.primary,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(0, T.controlHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          foregroundColor: T.onPrimary,
+          minimumSize: Size(0, T.controlHeight),
+          padding: EdgeInsets.symmetric(horizontal: 18),
+          shape: StadiumBorder(),
+          textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       );
 }
@@ -129,10 +129,10 @@ class SecondaryButton extends StatelessWidget {
         style: TextButton.styleFrom(
           backgroundColor: T.secondary,
           foregroundColor: T.text,
-          minimumSize: const Size(0, T.controlHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          minimumSize: Size(0, T.controlHeight),
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          shape: StadiumBorder(),
+          textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
         child: Text(label),
       );
@@ -158,32 +158,32 @@ class StopStrip extends StatelessWidget {
         // 라벨은 칸 위 한 줄 (옆에 두면 폰 폭에서 세 줄로 접힘)
         Row(children: [
           Text('최근 $days일', style: T.meta),
-          const Spacer(),
+          Spacer(),
           Text('$seen일 봄', style: T.meta.copyWith(color: T.text, fontFeatures: T.tabular)),
         ]),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         SizedBox(
           height: cell,
           child: Row(children: [
             for (var i = days - 1; i >= 0; i--) ...[
               Expanded(child: _Day(on: s.days.contains(today.subtract(Duration(days: i))), today: i == 0)),
-              if (i > 0) const SizedBox(width: 4),
+              if (i > 0) SizedBox(width: 4),
             ],
           ]),
         ),
         if (p != null) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: SizedBox(
               height: 6,
               child: Stack(fit: StackFit.expand, children: [
-                const ColoredBox(color: T.border),
-                FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: p, child: const ColoredBox(color: T.accent)),
+                ColoredBox(color: T.border),
+                FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: p, child: ColoredBox(color: T.accent)),
               ]),
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(progressText == null ? '${(p * 100).round()}%에서 멈춤' : '$progressText에서 멈춤',
               style: T.meta.copyWith(fontFeatures: T.tabular)),
         ],

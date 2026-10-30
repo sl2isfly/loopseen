@@ -25,6 +25,9 @@ class NativeBridge {
       (await _control.invokeMethod<bool>('openSource', {'pkg': pkg, 'title': title, 'author': author, 'domain': domain})) ??
       false;
 
+  /// 디버그 빌드에서 다크 화면 확인용 (adb shell run-as com.loopseen.app touch files/force_dark)
+  static Future<bool> forceDark() async => (await _control.invokeMethod<bool>('forceDark')) ?? false;
+
   /// 새로 저장된 행 id
   static Stream<int> inserts() =>
       _events.receiveBroadcastStream().map((e) => e as int);

@@ -62,6 +62,10 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "dbPath" -> result.success(getDatabasePath(CaptureDb.NAME).absolutePath)
+                // 디버그 빌드에서만: files/force_dark 가 있으면 다크로 (폰 설정을 안 바꾸고 다크 화면 확인)
+                "forceDark" -> result.success(
+                    applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 && java.io.File(filesDir, "force_dark").exists()
+                )
                 "openSource" -> result.success(
                     SourceOpener.open(
                         this,
