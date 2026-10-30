@@ -1,0 +1,81 @@
+  [ViewPager] id=swipeable_tab_view_pager text=null desc=null
+      [RecyclerView] id=list text=null desc=null
+          [ViewGroup] id=row_feed_view_group_buttons text=null desc=null
+              [Button] id=row_feed_button_like text=null desc=좋아요
+            [Button] id=null text=6 desc=null
+              [Button] id=row_feed_button_comment text=null desc=댓글 달기
+              [ViewGroup] id=row_feed_button_share text=null desc=게시물 보내기 버튼. 이 게시물을 보낼 사람을 선택하려면 두 번 누르세요.
+            [Button] id=row_feed_button_save text=null desc=저장된 항목에 추가
+          [ViewGroup] id=larger_cta_bottom_buffer text=null desc=null
+            [IgTextLayoutView] id=null text=hfm.korea 으스스한 할로윈, BTCUSD를 거래하고 목표를 달성해 보세요
+No 트릭, 오직 리워드! 지금 참여하세요. desc=null
+              [Button] id=null text=null desc=hfm.korea
+          [ViewGroup] id=row_feed_profile_header text=null desc=sksk1sksk0님이 5시간 전 carousel을(를) 게시했습니다
+              [ImageView] id=row_feed_photo_profile_imageview text=null desc=sksk1sksk0님의 프로필 사진
+            [Button] id=row_feed_photo_profile_name text=sksk1sksk0 desc=sksk1sksk0
+            [Button] id=secondary_label text=회원님을 위한 추천 desc=회원님을 위한 추천
+            [TextView] id=inline_follow_button text=팔로우 desc=감동을 드립니다♥님 팔로우
+            [ImageView] id=media_option_button text=null desc=이 게시물의 옵션 더 보기
+              [FrameLayout] id=carousel_image_media_group text=null desc=null
+                [FrameLayout] id=carousel_image text=null desc=감동을 드립니다♥님의 사진 3/3, 좋아요 741개, 댓글 38개
+              [FrameLayout] id=carousel_image_media_group text=null desc=null
+                [FrameLayout] id=carousel_image text=null desc=감동을 드립니다♥님의 사진 2/3, 좋아요 741개, 댓글 38개
+          [ViewGroup] id=row_feed_view_group_buttons text=null desc=null
+              [Button] id=row_feed_button_like text=null desc=좋아요
+            [Button] id=null text=741 desc=null
+              [Button] id=row_feed_button_comment text=null desc=댓글 달기
+            [Button] id=null text=38 desc=null
+            [Button] id=reposts_ufi_icon text=null desc=null
+                [Button] id=null text=null desc=리포스트
+              [Button] id=null text=16 desc=null
+              [ViewGroup] id=row_feed_button_share text=null desc=게시물 보내기. 공유 1,033회. 버튼. 이 게시물을 보낼 사람을 선택하려면 두 번 누르세요.
+            [Button] id=row_feed_button_save text=null desc=저장된 항목에 추가
+            [IgTextLayoutView] id=null text=sksk1sksk0 일 그만두려는 와이프… 더 보기 desc=null
+              [Button] id=null text=null desc=sksk1sksk0
+              [Button] id=null text=null desc=일 그만두려는 와이프
+              [Button] id=null text=null desc=일 그만두려는 와이프
+              [Button] id=null text=null desc=더 보기
+          [TextView] id=null text=5시간 전 desc=5시간 전
+      [ImageView] id=action_bar_left_button text=null desc=null
+      [ViewAnimator] id=action_bar_title_view text=null desc=null
+        [ImageView] id=title_logo text=null desc=Instagram 홈 피드
+      [FrameLayout] id=notification text=null desc=null
+      [FrameLayout] id=gesture_manager text=null desc=null
+        [ViewPager] id=clips_viewer_view_pager text=null desc=null
+              [ViewGroup] id=clips_media_component text=null desc=iam_norukim님이 만든 릴스입니다. 재생하거나 일시 중지하려면 두 번 누르세요.
+                [ViewGroup] id=clips_single_media_component text=null desc=null
+                    [FrameLayout] id=clips_video_container text=null desc=iam_norukim님이 만든 릴스입니다. 재생하거나 일시 중지하려면 두 번 누르세요.
+                [ViewGroup] id=clips_touchable_background text=null desc=null
+                [ViewGroup] id=clips_item_overlay_component text=null desc=null
+                  [ViewGroup] id=clips_media_info_component text=null desc=null
+                            [ViewGroup] id=clips_author_info_component text=null desc=null
+                              [Button] id=clips_author_profile_pic text=null desc=iam_norukim님의 프로필 사진
+                                [Button] id=clips_author_username text=iam_norukim desc=iam_norukim
+                              [TextView] id=inline_follow_button text=팔로우 desc=김노루님 팔로우
+                          [ViewGroup] id=clips_caption_component text=null desc=null
+                                [ViewGroup] id=null text=null desc=불치병 …
+                  [ViewGroup] id=clips_ufi_component text=null desc=null
+                        [ImageView] id=like_button text=null desc=좋아요
+                        [Button] id=like_count text=좋아요 1285개. 좋아요 수 보기 desc=좋아요 1285개. 좋아요 수 보기
+                        [Button] id=comment_button text=null desc=댓글 달기
+                        [Button] id=comment_count text=댓글 27개. 댓글 보기 desc=댓글 27개. 댓글 보기
+                        [Button] id=null text=null desc=리포스트
+                        [Button] id=repost_count text=53회 리포스트됨 desc=53회 리포스트됨
+                        [Button] id=direct_share_button text=null desc=공유
+                        [Button] id=ufi_text_component text=다시 공유 3197회 desc=다시 공유 3197회
+                        [ImageView] id=save_button text=null desc=저장
+                        [Button] id=save_count text=저장 횟수 151회 desc=저장 횟수 151회
+                        [Button] id=clips_ufi_more_button_component text=null desc=더 보기
+                [ViewGroup] id=clips_bottom_legibility_gradient_component text=null desc=null
+        [ImageView] id=null text=null desc=릴스 만들기
+        [HorizontalScrollView] id=action_bar_tab_layout text=null desc=null
+          [LinearLayout] id=null text=null desc=릴스
+            [TextView] id=text1 text=릴스 desc=null
+          [LinearLayout] id=null text=null desc=친구
+            [TextView] id=text1 text=친구 desc=null
+  [FrameLayout] id=feed_tab text=null desc=홈
+  [FrameLayout] id=clips_tab text=null desc=릴스
+  [FrameLayout] id=direct_tab text=null desc=메시지
+    [TextView] id=notification text=2 desc=null
+  [FrameLayout] id=search_tab text=null desc=검색 및 탐색하기
+  [FrameLayout] id=profile_tab text=null desc=프로필

@@ -1,0 +1,716 @@
+      [View] id=null text=null desc=Skip to main content
+        [TextView] id=null text=Skip to main content desc=null
+      [View] id=null text=null desc=Stack Overflow Home
+      [Button] id=null text=Products desc=null
+      [View] id=null text=null desc=Help Center and other resources
+      [View] id=null text=null desc=Site switcher
+      [View] id=null text=null desc=Log in
+        [TextView] id=null text=Log in desc=null
+      [View] id=null text=null desc=Sign up
+        [TextView] id=null text=Sign up desc=null
+      [View] id=null text=null desc=Home
+        [TextView] id=null text=Home desc=null
+      [View] id=nav-questions text=null desc=Questions
+        [TextView] id=null text=Questions desc=null
+      [View] id=nav-askstack text=null desc=AI Assist
+        [TextView] id=null text=AI Assist desc=null
+      [View] id=null text=null desc=Tags
+        [TextView] id=null text=Tags desc=null
+      [View] id=nav-sofa text=null desc=Stack Overflow for Agents
+        [TextView] id=null text=Stack Overflow for Agents desc=null
+      [View] id=nav-challenges text=null desc=Challenges
+        [TextView] id=null text=Challenges desc=null
+      [View] id=nav-chat text=null desc=Chat
+        [TextView] id=null text=Chat desc=null
+      [View] id=nav-articles text=null desc=Articles
+        [TextView] id=null text=Articles desc=null
+      [View] id=nav-users text=null desc=Users
+        [TextView] id=null text=Users desc=null
+      [View] id=nav-companies text=null desc=Companies
+        [TextView] id=null text=Companies desc=null
+      [View] id=nav-dev-story text=null desc=Developer Story
+        [TextView] id=null text=Developer Story desc=null
+      [Button] id=null text=COLLECTIVES desc=null
+      [TextView] id=null text=Communities for your favorite technologies.  desc=null
+      [View] id=null text=null desc=Explore all Collectives
+        [TextView] id=null text=Explore all Collectives desc=null
+      [TextView] id=null text=STACK INTERNAL desc=null
+      [TextView] id=null text=Turn scattered docs and code into trusted AI context. Explore the new Stack Internal platform. desc=null
+      [View] id=null text=null desc=Create a workspace
+        [TextView] id=null text=Create a workspace desc=null
+      [View] id=content text=null desc=null
+        [View] id=null text=null desc=Why is conditional processing of a sorted array faster than of an unsorted array?
+          [TextView] id=null text=Why is conditional processing of a sorted array faster than of an unsorted array? desc=null
+        [View] id=null text=null desc=Ask Question
+          [TextView] id=null text=Ask Question desc=null
+        [TextView] id=null text=Asked desc=null
+        [TextView] id=null text=14 years, 4 months ago desc=null
+        [TextView] id=null text=Modified desc=null
+        [View] id=null text=null desc=1 month ago
+          [TextView] id=null text=1 month ago desc=null
+        [TextView] id=null text=Viewed desc=null
+        [TextView] id=null text= 2.0m times desc=null
+        [Button] id=null text=Report this ad desc=null
+        [ToggleButton] id=upvote-btn-11227809 text=null desc=null
+        [TextView] id=null text=27547 desc=null
+        [ToggleButton] id=downvote-btn-11227809 text=null desc=null
+        [Button] id=saves-btn-11227809 text=null desc=Save
+        [View] id=null text=null desc=Timeline
+        [TextView] id=null text=In this C++ code, sorting the data ( desc=null
+        [TextView] id=null text=before desc=null
+        [TextView] id=null text= the timed region) makes the primary loop ~6x faster: desc=null
+        [Button] id=null text=Copy desc=null
+        [TextView] id=null text=# desc=null
+        [TextView] id=null text=include desc=null
+        [TextView] id=null text=<algorithm> desc=null
+        [TextView] id=null text=# desc=null
+        [TextView] id=null text=include desc=null
+        [TextView] id=null text=<ctime> desc=null
+        [TextView] id=null text=# desc=null
+        [TextView] id=null text=include desc=null
+        [TextView] id=null text=<iostream> desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=main desc=null
+        [TextView] id=null text=() desc=null
+        [TextView] id=null text={
+     desc=null
+        [TextView] id=null text=// Generate data desc=null
+        [TextView] id=null text=const desc=null
+        [TextView] id=null text=unsigned desc=null
+        [TextView] id=null text= arraySize =  desc=null
+        [TextView] id=null text=32768 desc=null
+        [TextView] id=null text=;
+     desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text= data[arraySize];
+
+     desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=unsigned desc=null
+        [TextView] id=null text= c =  desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; c < arraySize; ++c)
+        data[c] = std:: desc=null
+        [TextView] id=null text=rand desc=null
+        [TextView] id=null text=() %  desc=null
+        [TextView] id=null text=256 desc=null
+        [TextView] id=null text=;
+
+     desc=null
+        [TextView] id=null text=// !!! With this, the next loop runs faster. desc=null
+        [TextView] id=null text=
+    std:: desc=null
+        [TextView] id=null text=sort desc=null
+        [TextView] id=null text=(data, data + arraySize);
+
+     desc=null
+        [TextView] id=null text=// Test desc=null
+        [TextView] id=null text=clock_t desc=null
+        [TextView] id=null text= start =  desc=null
+        [TextView] id=null text=clock desc=null
+        [TextView] id=null text=();
+     desc=null
+        [TextView] id=null text=long desc=null
+        [TextView] id=null text=long desc=null
+        [TextView] id=null text= sum =  desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=;
+     desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=unsigned desc=null
+        [TextView] id=null text= i =  desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; i <  desc=null
+        [TextView] id=null text=100000 desc=null
+        [TextView] id=null text=; ++i)
+    {
+         desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=unsigned desc=null
+        [TextView] id=null text= c =  desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; c < arraySize; ++c)
+        {    desc=null
+        [TextView] id=null text=// Primary loop. desc=null
+        [TextView] id=null text=if desc=null
+        [TextView] id=null text= (data[c] >=  desc=null
+        [TextView] id=null text=128 desc=null
+        [TextView] id=null text=)
+                sum += data[c];
+        }
+    }
+
+     desc=null
+        [TextView] id=null text=double desc=null
+        [TextView] id=null text= elapsedTime =  desc=null
+        [TextView] id=null text=static_cast desc=null
+        [TextView] id=null text=< desc=null
+        [TextView] id=null text=double desc=null
+        [TextView] id=null text=>( desc=null
+        [TextView] id=null text=clock desc=null
+        [TextView] id=null text=()-start) / CLOCKS_PER_SEC;
+
+    std::cout << elapsedTime <<  desc=null
+        [TextView] id=null text='\n' desc=null
+        [TextView] id=null text=;
+    std::cout <<  desc=null
+        [TextView] id=null text="sum = " desc=null
+        [TextView] id=null text= << sum <<  desc=null
+        [TextView] id=null text='\n' desc=null
+        [TextView] id=null text=;
+}
+ desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Without  desc=null
+        [TextView] id=null text=std::sort(data, data + arraySize); desc=null
+        [TextView] id=null text=, the code runs in 11.54 seconds. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=With the sorted data, the code runs in 1.93 seconds. desc=null
+        [TextView] id=null text=(Sorting itself takes more time than this one pass over the array, so it's not actually worth doing if we needed to calculate this for an unknown array.) desc=null
+        [TextView] id=null text=Initially, I thought this might be just a language or compiler anomaly, so I tried Java: desc=null
+        [Button] id=null text=Copy desc=null
+        [TextView] id=null text=import desc=null
+        [TextView] id=null text= java.util.Arrays;
+ desc=null
+        [TextView] id=null text=import desc=null
+        [TextView] id=null text= java.util.Random;
+
+ desc=null
+        [TextView] id=null text=public desc=null
+        [TextView] id=null text=class desc=null
+        [TextView] id=null text=Main desc=null
+        [TextView] id=null text=
+{
+     desc=null
+        [TextView] id=null text=public desc=null
+        [TextView] id=null text=static desc=null
+        [TextView] id=null text=void desc=null
+        [TextView] id=null text=main desc=null
+        [TextView] id=null text=(String[] args) desc=null
+        [TextView] id=null text=
+    {
+         desc=null
+        [TextView] id=null text=// Generate data desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=arraySize desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=32768 desc=null
+        [TextView] id=null text=;
+         desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text= data[] =  desc=null
+        [TextView] id=null text=new desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=[arraySize];
+
+         desc=null
+        [TextView] id=null text=Random desc=null
+        [TextView] id=null text=rnd desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=new desc=null
+        [TextView] id=null text=Random desc=null
+        [TextView] id=null text=( desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=);
+         desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=c desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; c < arraySize; ++c)
+            data[c] = rnd.nextInt() %  desc=null
+        [TextView] id=null text=256 desc=null
+        [TextView] id=null text=;
+
+         desc=null
+        [TextView] id=null text=// !!! With this, the next loop runs faster desc=null
+        [TextView] id=null text=
+        Arrays.sort(data);
+
+         desc=null
+        [TextView] id=null text=// Test desc=null
+        [TextView] id=null text=long desc=null
+        [TextView] id=null text=start desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text= System.nanoTime();
+         desc=null
+        [TextView] id=null text=long desc=null
+        [TextView] id=null text=sum desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=;
+         desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=i desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; i <  desc=null
+        [TextView] id=null text=100000 desc=null
+        [TextView] id=null text=; ++i)
+        {
+             desc=null
+        [TextView] id=null text=for desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text=c desc=null
+        [TextView] id=null text== desc=null
+        [TextView] id=null text=0 desc=null
+        [TextView] id=null text=; c < arraySize; ++c)
+            {    desc=null
+        [TextView] id=null text=// Primary loop. desc=null
+        [TextView] id=null text=if desc=null
+        [TextView] id=null text= (data[c] >=  desc=null
+        [TextView] id=null text=128 desc=null
+        [TextView] id=null text=)
+                    sum += data[c];
+            }
+        }
+
+        System.out.println((System.nanoTime() - start) /  desc=null
+        [TextView] id=null text=1000000000.0 desc=null
+        [TextView] id=null text=);
+        System.out.println( desc=null
+        [TextView] id=null text="sum = " desc=null
+        [TextView] id=null text= + sum);
+    }
+}
+ desc=null
+        [TextView] id=null text=With a similar but less extreme result. desc=null
+        [TextView] id=null text=My first thought was that sorting brings the data into the  desc=null
+        [View] id=null text=null desc=cache
+          [TextView] id=null text=cache desc=null
+        [TextView] id=null text=, but that's silly because the array was just generated. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=What is going on? desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Why is processing a sorted array faster than processing an unsorted array? desc=null
+        [TextView] id=null text=The code is summing up some independent terms, so the order should not matter. desc=null
+        [TextView] id=null text=Related / follow-up Q&As with more modern C++ compilers desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang?
+          [TextView] id=null text=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang? desc=null
+        [TextView] id=null text= -  desc=null
+        [TextView] id=null text=modern C++ compilers auto-vectorize the loop desc=null
+        [TextView] id=null text=, especially when SSE4.1 or AVX2 is available. This avoids any data-dependent branching so performance isn't data-dependent. desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=gcc optimization flag -O3 makes code slower than -O2
+          [TextView] id=null text=gcc optimization flag -O3 makes code slower than -O2 desc=null
+        [TextView] id=null text= - branchless scalar with  desc=null
+        [TextView] id=null text=cmov desc=null
+        [TextView] id=null text= can result in a longer dependency chain (especially when GCC chooses poorly), creating a latency bottleneck that makes it slower than branchy asm for the sorted case. desc=null
+        [View] id=null text=null desc=show questions tagged 'java'
+          [TextView] id=null text=java desc=null
+        [View] id=null text=null desc=show questions tagged 'c++'
+          [TextView] id=null text=c++ desc=null
+        [View] id=null text=null desc=show questions tagged 'performance'
+          [TextView] id=null text=performance desc=null
+        [View] id=null text=null desc=show questions tagged 'cpu-architecture'
+          [TextView] id=null text=cpu-architecture desc=null
+        [View] id=null text=null desc=show questions tagged 'branch-prediction'
+          [TextView] id=null text=branch-prediction desc=null
+        [View] id=null text=null desc=Share
+          [TextView] id=null text=Share desc=null
+        [View] id=null text=null desc=Improve this question
+          [TextView] id=null text=Improve this question desc=null
+        [Button] id=btnFollowPost-11227809 text=Follow desc=null
+        [View] id=null text=null desc=edited Apr 8 at 5:35
+          [TextView] id=null text=edited  desc=null
+          [TextView] id=null text=Apr 8 at 5:35 desc=null
+        [View] id=null text=null desc=nodatadumpnocontribution
+        [View] id=null text=null desc=NoDataDumpNoContribution
+          [TextView] id=null text=NoDataDumpNoContribution desc=null
+        [TextView] id=null text=10.9k desc=null
+        [TextView] id=null text=9 gold badges desc=null
+        [TextView] id=null text=73 silver badges desc=null
+        [TextView] id=null text=114 bronze badges desc=null
+        [TextView] id=null text=asked  desc=null
+        [TextView] id=null text=Jun 27, 2012 at 13:51 desc=null
+        [View] id=null text=null desc=gmannickg
+        [View] id=null text=null desc=GManNickG
+          [TextView] id=null text=GManNickG desc=null
+        [TextView] id=null text=507k desc=null
+        [TextView] id=null text=56 gold badges desc=null
+        [TextView] id=null text=506 silver badges desc=null
+        [TextView] id=null text=551 bronze badges desc=null
+        [TextView] id=null text=169 desc=null
+        [TextView] id=null text=Another observation is that you don't need to sort the array, but you just need to partition it with the value 128. Sorting is n*log(n), whereas partitioning is just linear. Basically it is just one run of the quick sort partitioning step with the pivot chosen to be 128. Unfortunately in C++ there is just nth_element function, which partition by position, not by value. desc=null
+        [TextView] id=null text=–  desc=null
+        [View] id=null text=null desc=Šimon Hrabec
+          [TextView] id=null text=Šimon Hrabec desc=null
+        [View] id=null text=null desc=Commented May 11, 2018 at 12:45
+          [TextView] id=null text=Commented desc=null
+          [TextView] id=null text=May 11, 2018 at 12:45 desc=null
+        [TextView] id=null text=70 desc=null
+        [TextView] id=null text=@screwnut here's an experiment which would show that partitioning is sufficient: create an unsorted but partitioned array with otherwise random contents. Measure time. Sort it. Measure time again. The two measurements should be basically indistinguishable. (Experiment 2: create a random array. Measure time. Partition it. Measure time again. You should see the same speed-up as sorting. You could ro desc=null
+        [TextView] id=null text=–  desc=null
+        [View] id=null text=null desc=Jonas Kölker
+          [TextView] id=null text=Jonas Kölker desc=null
+        [View] id=null text=null desc=Commented Oct 5, 2020 at 8:26
+          [TextView] id=null text=Commented desc=null
+          [TextView] id=null text=Oct 5, 2020 at 8:26 desc=null
+        [TextView] id=null text=63 desc=null
+        [TextView] id=null text=Btw. on Apple M1 the code runs in 17 sec unsorted, and in 7 sec sorted, so the branch prediction penalty isn't that bad on risc architecture. desc=null
+        [TextView] id=null text=–  desc=null
+        [View] id=null text=null desc=Piotr Czapla
+          [TextView] id=null text=Piotr Czapla desc=null
+        [View] id=null text=null desc=Commented Mar 31, 2021 at 9:07
+          [TextView] id=null text=Commented desc=null
+          [TextView] id=null text=Mar 31, 2021 at 9:07 desc=null
+        [TextView] id=null text=55 desc=null
+        [TextView] id=null text=@RomanYavorskyi: It depends on the compiler. If they make branchless asm for this specific test (e.g. as part of vectorizing with SIMD like in  desc=null
+        [View] id=null text=null desc=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang?
+          [TextView] id=null text=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang? desc=null
+        [TextView] id=null text=, or just with scalar  desc=null
+        [TextView] id=null text=cmov desc=null
+        [TextView] id=null text= ( desc=null
+        [View] id=null text=null desc=gcc optimization flag -O3 makes code slower than -O2
+          [TextView] id=null text=gcc optimization flag -O3 makes code slower than -O2 desc=null
+        [TextView] id=null text=), then sorted or not doesn't matter. But unpredictable branches are still a very real thing when it's not as simple as counting, so it would be insane to delete this question. desc=null
+        [TextView] id=null text=–  desc=null
+        [View] id=null text=null desc=Peter Cordes
+          [TextView] id=null text=Peter Cordes desc=null
+        [View] id=null text=null desc=Commented Apr 15, 2021 at 6:31
+          [TextView] id=null text=Commented desc=null
+          [TextView] id=null text=Apr 15, 2021 at 6:31 desc=null
+        [TextView] id=null text=40 desc=null
+        [TextView] id=null text=@screwnut: To be fair, though, it still wouldn't be worth partitioning first, because partitioning requires conditional copying or swapping based on the same  desc=null
+        [TextView] id=null text=array[i] > 128 desc=null
+        [TextView] id=null text= compare. (Unless you're going to be counting multiple times, and you want to partition the bulk of an array so it's still fast, only mispredicting in an unpartitioned part after some appends or modifications). If you can get the compiler to do it, ideally just vectorize with SIMD, or at least use branchless scalar if the data is unpredictable. (See previous comment for links.) desc=null
+        [TextView] id=null text=–  desc=null
+        [View] id=null text=null desc=Peter Cordes
+          [TextView] id=null text=Peter Cordes desc=null
+        [View] id=null text=null desc=Commented Apr 15, 2021 at 6:46
+          [TextView] id=null text=Commented desc=null
+          [TextView] id=null text=Apr 15, 2021 at 6:46 desc=null
+        [Button] id=null text=Show 9 more comments desc=null
+        [TextView] id=null text=25 Answers desc=null
+        [View] id=answer-sort-dropdown-select-menu text=Highest score (default) desc=null
+        [ToggleButton] id=upvote-btn-11227902 text=null desc=null
+        [TextView] id=null text=35297 desc=null
+        [ToggleButton] id=downvote-btn-11227902 text=null desc=null
+        [Button] id=saves-btn-11227902 text=null desc=Save
+        [TextView] id=null text=+2200 desc=null
+        [View] id=null text=null desc=Timeline
+        [TextView] id=null text=You are a victim of  desc=null
+        [View] id=null text=null desc=branch prediction
+          [TextView] id=null text=branch prediction desc=null
+        [TextView] id=null text= fail. desc=null
+        [TextView] id=null text=What is Branch Prediction? desc=null
+        [TextView] id=null text=Consider a railroad junction: desc=null
+        [View] id=null text=null desc=File:Entroncamento_do_Transpraia
+        [View] id=null text=null desc=Image
+          [TextView] id=null text=Image desc=null
+        [TextView] id=null text= by Mecanismo, via Wikimedia Commons. Used under the  desc=null
+        [View] id=null text=null desc=CC-By-SA 3.0
+          [TextView] id=null text=CC-By-SA 3.0 desc=null
+        [TextView] id=null text= license. desc=null
+        [TextView] id=null text=Now for the sake of argument, suppose this is back in the 1800s - before long-distance or radio communication. desc=null
+        [TextView] id=null text=You are a blind operator of a junction and you hear a train coming. You have no idea which way it is supposed to go. You stop the train to ask the driver which direction they want. And then you set the switch appropriately. desc=null
+        [TextView] id=null text=Trains are heavy and have a lot of inertia, so they take forever to start up and slow down. desc=null
+        [TextView] id=null text=Is there a better way? You guess which direction the train will go! desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=If you guessed right, it continues on. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=If you guessed wrong, the driver will stop, back up, and yell at you to flip the switch. Then it can restart down the other path. desc=null
+        [TextView] id=null text=If you guess right every time desc=null
+        [TextView] id=null text=, the train will never have to stop. desc=null
+        [TextView] id=null text=If you guess wrong too often desc=null
+        [TextView] id=null text=, the train will spend a lot of time stopping, backing up, and restarting. desc=null
+        [TextView] id=null text=Consider an if-statement: desc=null
+        [TextView] id=null text= At the processor level, it is a branch instruction: desc=null
+        [TextView] id=null text=You are a processor and you see a branch. You have no idea which way it will go. What do you do? You halt execution and wait until the previous instructions are complete. Then you continue down the correct path. desc=null
+        [TextView] id=null text=Modern processors are complicated and have long pipelines. This means they take forever to "warm up" and "slow down". desc=null
+        [TextView] id=null text=Is there a better way? You guess which direction the branch will go! desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=If you guessed right, you continue executing. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=If you guessed wrong, you need to flush the pipeline and roll back to the branch. Then you can restart down the other path. desc=null
+        [TextView] id=null text=If you guess right every time desc=null
+        [TextView] id=null text=, the execution will never have to stop. desc=null
+        [TextView] id=null text=If you guess wrong too often desc=null
+        [TextView] id=null text=, you spend a lot of time stalling, rolling back, and restarting. desc=null
+        [TextView] id=null text=This is branch prediction. I admit it's not the best analogy since the train could just signal the direction with a flag. But in computers, the processor doesn't know which direction a branch will go until the last moment. desc=null
+        [TextView] id=null text=How would you strategically guess to minimize the number of times that the train must back up and go down the other path? You look at the past history! If the train goes left 99% of the time, then you guess left. If it alternates, then you alternate your guesses. If it goes one way every three times, you guess the same... desc=null
+        [TextView] id=null text=In other words, you try to identify a pattern and follow it. desc=null
+        [TextView] id=null text= This is more or less how branch predictors work. desc=null
+        [TextView] id=null text=Most applications have well-behaved branches. Therefore, modern branch predictors will typically achieve >90% hit rates. But when faced with unpredictable branches with no recognizable patterns, branch predictors are virtually useless. desc=null
+        [TextView] id=null text=Further reading:  desc=null
+        [View] id=null text=null desc="Branch predictor" article on Wikipedia
+          [TextView] id=null text="Branch predictor" article on Wikipedia desc=null
+        [TextView] id=null text=. desc=null
+        [TextView] id=null text=As hinted from above, the culprit is this if-statement: desc=null
+        [Button] id=null text=Copy desc=null
+        [TextView] id=null text=if desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c] >= 128) desc=null
+        [TextView] id=null text=
+    sum +=  desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c]; desc=null
+        [TextView] id=null text=Notice that the data is evenly distributed between 0 and 255. When the data is sorted, roughly the first half of the iterations will not enter the if-statement. After that, they will all enter the if-statement. desc=null
+        [TextView] id=null text=This is very friendly to the branch predictor since the branch consecutively goes the same direction many times. Even a simple saturating counter will correctly predict the branch except for the few iterations after it switches direction. desc=null
+        [TextView] id=null text=Quick visualization: desc=null
+        [TextView] id=null text=T = branch taken
+N = branch not taken
+
+data[] = 0, 1, 2, 3, 4, ... 126, 127, 128, 129, 130, ... 250, 251, 252, ...
+branch = N  N  N  N  N  ...   N    N    T    T    T  ...   T    T    T  ...
+
+       = NNNNNNNNNNNN ... NNNNNNNTTTTTTTTT ... TTTTTTTTTT  (easy to predict)
+ desc=null
+        [TextView] id=null text=However, when the data is completely random, the branch predictor is rendered useless, because it can't predict random data. Thus there will probably be around 50% misprediction (no better than random guessing). desc=null
+        [TextView] id=null text=data[] = 226, 185, 125, 158, 198, 144, 217, 79, 202, 118,  14, 150, 177, 182, ...
+branch =   T,   T,   N,   T,   T,   T,   T,  N,   T,   N,   N,   T,   T,   T  ...
+
+       = TTNTTTTNTNNTTT ...   (completely random - impossible to predict)
+ desc=null
+        [TextView] id=null text=What can be done? desc=null
+        [TextView] id=null text=If the compiler isn't able to optimize the branch into a conditional move, you can try some hacks if you are willing to sacrifice readability for performance. desc=null
+        [TextView] id=null text=Replace: desc=null
+        [Button] id=null text=Copy desc=null
+        [TextView] id=null text=if desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c] >= 128) desc=null
+        [TextView] id=null text=
+    sum +=  desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c]; desc=null
+        [TextView] id=null text=with: desc=null
+        [Button] id=null text=Copy desc=null
+        [TextView] id=null text=int desc=null
+        [TextView] id=null text= t = ( desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c] - 128) >> 31; desc=null
+        [TextView] id=null text=sum desc=null
+        [TextView] id=null text= += ~t &  desc=null
+        [TextView] id=null text=data desc=null
+        [TextView] id=null text=[c]; desc=null
+        [TextView] id=null text=This eliminates the branch and replaces it with some bitwise operations. desc=null
+        [TextView] id=null text=(Note that this hack is not strictly equivalent to the original if-statement. But in this case, it's valid for all the input values of  desc=null
+        [TextView] id=null text=data[] desc=null
+        [TextView] id=null text=.) desc=null
+        [TextView] id=null text=Benchmarks: Core i7 920 @ 3.5 GHz desc=null
+        [TextView] id=null text=C++ - Visual Studio 2010 - x64 Release desc=null
+        [TextView] id=null text=Scenario desc=null
+        [TextView] id=null text=Time (seconds) desc=null
+        [TextView] id=null text=Branching - Random data desc=null
+        [TextView] id=null text=11.777 desc=null
+        [TextView] id=null text=Branching - Sorted data desc=null
+        [TextView] id=null text=2.352 desc=null
+        [TextView] id=null text=Branchless - Random data desc=null
+        [TextView] id=null text=2.564 desc=null
+        [TextView] id=null text=Branchless - Sorted data desc=null
+        [TextView] id=null text=2.587 desc=null
+        [TextView] id=null text=Java - NetBeans 7.1.1 JDK 7 - x64 desc=null
+        [TextView] id=null text=Scenario desc=null
+        [TextView] id=null text=Time (seconds) desc=null
+        [TextView] id=null text=Branching - Random data desc=null
+        [TextView] id=null text=10.93293813 desc=null
+        [TextView] id=null text=Branching - Sorted data desc=null
+        [TextView] id=null text=5.643797077 desc=null
+        [TextView] id=null text=Branchless - Random data desc=null
+        [TextView] id=null text=3.113581453 desc=null
+        [TextView] id=null text=Branchless - Sorted data desc=null
+        [TextView] id=null text=3.186068823 desc=null
+        [TextView] id=null text=Observations: desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=With the Branch: desc=null
+        [TextView] id=null text= There is a huge difference between the sorted and unsorted data. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=With the Hack: desc=null
+        [TextView] id=null text= There is no difference between sorted and unsorted data. desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=In the C++ case, the hack is actually a tad slower than with the branch when the data is sorted. desc=null
+        [TextView] id=null text=A general rule of thumb is to avoid data-dependent branching in critical loops (such as in this example). desc=null
+        [TextView] id=null text=Update: desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=GCC 4.6.1 with  desc=null
+        [TextView] id=null text=-O3 desc=null
+        [TextView] id=null text= or  desc=null
+        [TextView] id=null text=-ftree-vectorize desc=null
+        [TextView] id=null text= on x64 is able to generate a conditional move, so there is no difference between the sorted and unsorted data - both are fast. This is called "if-conversion" (to branchless) and is necessary for vectorization but also sometimes good for scalar. desc=null
+        [TextView] id=null text=(Or somewhat fast: for the already-sorted case,  desc=null
+        [TextView] id=null text=cmov desc=null
+        [TextView] id=null text= can be slower especially if GCC puts it on the critical path instead of just  desc=null
+        [TextView] id=null text=add desc=null
+        [TextView] id=null text=, especially on Intel before Broadwell where  desc=null
+        [TextView] id=null text=cmov desc=null
+        [TextView] id=null text= has 2-cycle latency:  desc=null
+        [View] id=null text=null desc=gcc optimization flag -O3 makes code slower than -O2
+          [TextView] id=null text=gcc optimization flag -O3 makes code slower than -O2 desc=null
+        [TextView] id=null text=) desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=VC++ 2010 is unable to generate conditional moves for this branch even under  desc=null
+        [TextView] id=null text=/Ox desc=null
+        [TextView] id=null text=. desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Intel C++ Compiler
+          [TextView] id=null text=Intel C++ Compiler desc=null
+        [TextView] id=null text= (ICC) 11 does something miraculous. It  desc=null
+        [View] id=null text=null desc=interchanges the two loops
+          [TextView] id=null text=interchanges the two loops desc=null
+        [TextView] id=null text=, thereby hoisting the unpredictable branch to the outer loop. Not only is it immune to the mispredictions, it's also twice as fast as whatever VC++ and GCC can generate! In other words, ICC took advantage of the test-loop to defeat the benchmark... desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=If you give the Intel compiler the branchless code, it just outright vectorizes it... and is just as fast as with the branch (with the loop interchange). desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Clang also vectorizes the  desc=null
+        [TextView] id=null text=if() desc=null
+        [TextView] id=null text= version, as will GCC 5 and later with  desc=null
+        [TextView] id=null text=-O3 desc=null
+        [TextView] id=null text=, even though it takes quite a few instructions to sign-extend to the 64-bit sum on x86 without SSE4 or AVX2. ( desc=null
+        [TextView] id=null text=-march=x86-64-v2 desc=null
+        [TextView] id=null text= or  desc=null
+        [TextView] id=null text=v3 desc=null
+        [TextView] id=null text=). See  desc=null
+        [View] id=null text=null desc=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang?
+          [TextView] id=null text=Why is processing an unsorted array the same speed as processing a sorted array with modern x86-64 clang? desc=null
+        [TextView] id=null text=This goes to show that even mature modern compilers can vary wildly in their ability to optimize code... desc=null
+        [View] id=null text=null desc=Share
+          [TextView] id=null text=Share desc=null
+        [View] id=null text=null desc=Improve this answer
+          [TextView] id=null text=Improve this answer desc=null
+        [Button] id=btnFollowPost-11227902 text=Follow desc=null
+        [View] id=null text=null desc=edited Mar 4, 2024 at 17:37
+          [TextView] id=null text=edited  desc=null
+          [TextView] id=null text=Mar 4, 2024 at 17:37 desc=null
+        [View] id=null text=null desc=peter-cordes
+        [View] id=null text=null desc=Peter Cordes
+          [TextView] id=null text=Peter Cordes desc=null
+        [TextView] id=null text=384k desc=null
+        [TextView] id=null text=53 gold badges desc=null
+        [TextView] id=null text=765 silver badges desc=null
+        [TextView] id=null text=1k bronze badges desc=null
+        [TextView] id=null text=answered  desc=null
+        [TextView] id=null text=Jun 27, 2012 at 13:56 desc=null
+        [View] id=null text=null desc=mysticial
+        [View] id=null text=null desc=Mysticial
+          [TextView] id=null text=Mysticial desc=null
+        [TextView] id=null text=474k desc=null
+        [TextView] id=null text=46 gold badges desc=null
+        [TextView] id=null text=344 silver badges desc=null
+        [TextView] id=null text=339 bronze badges desc=null
+        [TextView] id=null text=23 Comments desc=null
+        [Button] id=null text=null desc=Show all comments
+        [Button] id=null text=Add a comment desc=null
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Matias Chara
+          [TextView] id=null text=Matias Chara desc=null
+        [View] id=null text=null desc=Jul 12, 2020 at 23:52
+          [TextView] id=null text=Jul 12, 2020 at 23:52 desc=null
+        [TextView] id=null text=wait a second, doesnt shifting negative values to the right yield implementation-defined values? int t = (data[c] - 128) >> 31; sum += ~t & data[c]; desc=null
+        [Button] id=null text=69 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [Button] id=null text=Report this ad desc=null
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=mins
+          [TextView] id=null text=mins desc=null
+        [View] id=null text=null desc=Oct 16, 2020 at 14:04
+          [TextView] id=null text=Oct 16, 2020 at 14:04 desc=null
+        [TextView] id=null text=Incidently branch prediction failure can also be  desc=null
+        [View] id=null text=null desc=exploited by a program to obtain crypto keys being used by another program
+          [TextView] id=null text=exploited by a program to obtain crypto keys being used by another program desc=null
+        [TextView] id=null text= on the same CPU core. desc=null
+        [Button] id=null text=100 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Raphael
+          [TextView] id=null text=Raphael desc=null
+        [View] id=null text=null desc=Jan 5, 2021 at 15:51
+          [TextView] id=null text=Jan 5, 2021 at 15:51 desc=null
+        [TextView] id=null text=@Mycotina, I'm no expert, but what I understand is: the processor needs multiple steps to execute a single instruction (fetching, decoding, etc) -- this is called "instruction pipelining" -- so, as an optimization, it will fetch multiple instructions at once and "warm up" the next instructions while executing the current one. If the wrong branch is chosen, the instructions being "warmed up" in the desc=null
+        [Button] id=null text=65 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=WhozCraig
+          [TextView] id=null text=WhozCraig desc=null
+        [View] id=null text=null desc=Jan 8, 2021 at 2:03
+          [TextView] id=null text=Jan 8, 2021 at 2:03 desc=null
+        [TextView] id=null text=@Mycotina It's easier to understand when you think of the instruction pipeline cache as tracks, the train (with cars) as the instructions, and the indicator of whether you go left or right by some dude at the END of the train; not the beginning. By the time you see him to know you've guessed right, not only is it too late to switch things, the pipeline ahead is already populated, but in the wrong  desc=null
+        [Button] id=null text=41 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Tom
+          [TextView] id=null text=Tom desc=null
+        [View] id=null text=null desc=Mar 10, 2021 at 14:47
+          [TextView] id=null text=Mar 10, 2021 at 14:47 desc=null
+        [TextView] id=null text=@C.Binair Primarily it's runtime, i.e. processor predicts branches while executing the code. The processor also remembers previous results and use that to predict next jump. However, compiler can provide some initial hints for branch prediction while compiling - search for "likely" and "unlikely" attributes. So you could say the answer is kinda both, but runtime is when it actually happens. desc=null
+        [Button] id=null text=29 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [Button] id=null text=Add a comment desc=null
+        [ToggleButton] id=upvote-btn-11227877 text=null desc=null
+        [TextView] id=null text=4767 desc=null
+        [ToggleButton] id=downvote-btn-11227877 text=null desc=null
+        [Button] id=saves-btn-11227877 text=null desc=Save
+        [View] id=null text=null desc=Timeline
+        [TextView] id=null text=Branch prediction. desc=null
+        [TextView] id=null text=With a sorted array, the condition  desc=null
+        [TextView] id=null text=data[c] >= 128 desc=null
+        [TextView] id=null text= is first  desc=null
+        [TextView] id=null text=false desc=null
+        [TextView] id=null text= for a streak of values, then becomes  desc=null
+        [TextView] id=null text=true desc=null
+        [TextView] id=null text= for all later values. That's easy to predict. With an unsorted array, you pay for the branching cost. desc=null
+        [View] id=null text=null desc=Share
+          [TextView] id=null text=Share desc=null
+        [View] id=null text=null desc=Improve this answer
+          [TextView] id=null text=Improve this answer desc=null
+        [Button] id=btnFollowPost-11227877 text=Follow desc=null
+        [View] id=null text=null desc=edited Jun 20, 2020 at 9:12
+          [TextView] id=null text=edited  desc=null
+          [TextView] id=null text=Jun 20, 2020 at 9:12 desc=null
+        [View] id=null text=null desc=community
+        [View] id=null text=null desc=Community
+          [TextView] id=null text=Community desc=null
+        [TextView] id=null text=Bot desc=null
+        [TextView] id=null text=1 desc=null
+        [TextView] id=null text=1 silver badge desc=null
+        [TextView] id=null text=answered  desc=null
+        [TextView] id=null text=Jun 27, 2012 at 13:54 desc=null
+        [View] id=null text=null desc=daniel-fischer
+        [View] id=null text=null desc=Daniel Fischer
+          [TextView] id=null text=Daniel Fischer desc=null
+        [TextView] id=null text=185k desc=null
+        [TextView] id=null text=19 gold badges desc=null
+        [TextView] id=null text=321 silver badges desc=null
+        [TextView] id=null text=437 bronze badges desc=null
+        [TextView] id=null text=13 Comments desc=null
+        [Button] id=null text=null desc=Show all comments
+        [Button] id=null text=Add a comment desc=null
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Adam Freeman
+          [TextView] id=null text=Adam Freeman desc=null
+        [View] id=null text=null desc=Sep 23, 2014 at 18:58
+          [TextView] id=null text=Sep 23, 2014 at 18:58 desc=null
+        [TextView] id=null text=Does branch prediction work better on sorted arrays vs. arrays with different patterns? For example, for the array --> { 10, 5, 20, 10, 40, 20, ... } the next element in the array from the pattern is 80. Would this kind of array be sped up by branch prediction in which the next element is 80 here if the pattern is followed? Or does it usually only help with sorted arrays? desc=null
+        [Button] id=null text=177 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [Button] id=null text=Report this ad desc=null
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Agrim Pathak
+          [TextView] id=null text=Agrim Pathak desc=null
+        [View] id=null text=null desc=Oct 30, 2014 at 7:51
+          [TextView] id=null text=Oct 30, 2014 at 7:51 desc=null
+        [TextView] id=null text=So basically everything I conventionally learned about big-O is out of the window? Better to incur a sorting cost than a branching cost? desc=null
+        [Button] id=null text=225 desc=null
+        [Button] id=null text=Reply desc=null
+        [Button] id=null text=null desc=Open menu
+        [View] id=null text=null desc=User profile
+        [View] id=null text=null desc=Daniel Fischer
+          [TextView] id=null text=Daniel Fischer desc=null
+        [View] id=null text=null desc=Oct 30, 2014 at 10:14
+[EditText] id=url_bar text=stackoverflow.com/questions/11227809/why-is-conditional-processing-of-a-sorted-array-faster-than-of-an-unsorted-array desc=null

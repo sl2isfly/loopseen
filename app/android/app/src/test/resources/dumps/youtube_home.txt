@@ -1,0 +1,45 @@
+  [ViewGroup] id=reel_time_bar text=null desc=null
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [ViewGroup] id=watch_while_layout_coordinator_layout text=null desc=null
+          [ScrollView] id=browse_fragment_layout_coordinator_layout text=null desc=null
+            [FrameLayout] id=toolbar_container text=null desc=null
+              [FrameLayout] id=collapsing_header_container text=null desc=null
+              [ViewGroup] id=toolbar text=null desc=null
+                [ImageView] id=youtube_logo text=null desc=YouTube
+                [ImageView] id=menu_item_view text=null desc=알림, 9+
+                [ImageView] id=menu_item_view text=null desc=검색
+            [HorizontalScrollView] id=tabs_bar text=null desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=홈
+                  [TextView] id=text text=홈 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=구독
+                  [TextView] id=text text=구독 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=음악
+                  [TextView] id=text text=음악 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=라이브
+                  [TextView] id=text text=라이브 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=더보기
+                  [TextView] id=text text=더보기 desc=null
+            [FrameLayout] id=loading_layout text=null desc=null
+              [ViewPager] id=view_pager text=null desc=null
+                [RecyclerView] id=results text=null desc=null
+                        [Button] id=null text=null desc=Did Any Of You Catch This Kill Bill Reference In LISA “Tarantino”…, 조회수 3413만회 -
+                        [Button] id=null text=null desc=lisa unnie be like i am unique baby 😏✅…, 조회수 810만회 - Shorts 동영상 재생
+                        [Button] id=null text=null desc=Drawing LISA using 69 from Tarantino | LLOUD, 조회수 410만회 - Shorts 동영상 재생
+                    [Button] id=null text=null desc=더보기
+                      [ViewGroup] id=null text=더보기 desc=더보기
+                    [Button] id=null text=null desc=당신이 생각보다 호감인 이유 - 8분 1초 - 심리학 고양이 채널로 이동 - 심리학 고양이, 인증됨 - 조회수 158만회 - 11일 전 - 도서
+                          [ViewGroup] id=null text=null desc=8분 1초
+                            [ViewGroup] id=null text=8:01 desc=8:01
+                        [Button] id=null text=null desc=심리학 고양이 채널로 이동
+                        [Button] id=null text=null desc=당신이 생각보다 호감인 이유 작업 메뉴
+                    [Button] id=null text=null desc=통나무 강아지 | 견종백과 노리치 테리어편 - 8분 42초 - 강형욱의 보듬TV 채널로 이동 - 강형욱의 보듬TV - 조회수 193만회 - 1년
+                          [ViewGroup] id=null text=null desc=8분 42초
+                            [ViewGroup] id=null text=8:42 desc=8:42
+                [RecyclerView] id=results text=null desc=null
+        [HorizontalScrollView] id=pivot_bar text=null desc=null
+            [Button] id=null text=null desc=홈
+            [Button] id=null text=null desc=Shorts
+            [Button] id=null text=null desc=만들기
+            [Button] id=null text=null desc=내 페이지

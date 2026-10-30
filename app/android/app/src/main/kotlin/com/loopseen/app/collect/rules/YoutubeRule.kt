@@ -1,0 +1,67 @@
+package com.loopseen.app.collect.rules
+
+import com.loopseen.app.collect.Capture
+import com.loopseen.app.collect.Node
+
+// 유튜브: "@채널" 노드를 기준으로 일반 영상은 바로 위, 쇼츠는 바로 아래가 제목.
+// 홈·검색(채널 노드 없음), 광고(ad_progress_text), 댓글창은 저장 안 함. 진행시간은 요약에 남긴다.
+object YoutubeRule : AppRule {
+    private val progressRe = Regex("""(\d+시간 )?(\d+분 )?\d+초 중 (\d+시간 )?(\d+분 )?\d+초""")
+    // 쇼츠 화면에서 채널 아래에 "구독자 3.87만명"이 제목처럼 뜨는 경우가 있음 (2026-10-27 실기기)
+    private val subscriberCountRe = Regex("""^구독자 .+명$""")
+    private val shortsSkip = setOf("구독", "수수료 지급", "AI", "관심 없음", "관심 있음")
+    // 통계 줄은 제목이 아님: "좋아요 369개. 조회수 1.8만회. 1개월 전 더보기", "동영상 282개", "구독자 3.38만명 • 동영상 282개"
+    private val statsRe = Regex("""^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]|조회수 [\d.,천만억]+회""")
+
+    // 유튜브는 제목·채널을 text와 desc 둘 다에 같은 값으로 넣은 ViewGroup으로 그린다.
+    // 21.43(2026-10-29 업데이트)부터 쇼츠는 text 없이 desc만 있는 View로 그림 (버튼류는 Button·RadioButton이라 안 걸림)
+    private fun label(n: Node): String? {
+        val d = n.desc?.trim()
+        val t = n.text?.trim()
+        return when {
+            n.cls?.endsWith("ViewGroup") == true && !t.isNullOrEmpty() && t == d -> t
+            n.cls?.endsWith(".View") == true && t == null && !d.isNullOrEmpty() -> d
+            else -> null
+        }
+    }
+
+    // 일반 영상의 댓글·설명 패널(engagement_panel_wrapper) 안은 버린다. 닫혀 있을 땐 빈 껍데기라 잃는 게 없고,
+    // 열려 있으면 댓글 작성자 @핸들·"좋아요 N개"가 채널·제목으로 잡힘 (2026-10-28 실데이터). 패널이 영상 제목을 가리면 저장 안 함.
+    private fun withoutPanel(nodes: List<Node>): List<Node> {
+        val out = ArrayList<Node>(nodes.size)
+        var panelDepth = -1
+        for (n in nodes) {
+            if (panelDepth >= 0) { if (n.depth > panelDepth) continue else panelDepth = -1 }
+            if (n.shortId == "engagement_panel_wrapper") panelDepth = n.depth
+            out += n
+        }
+        return out
+    }
+
+    override fun extract(pkg: String, nodes: List<Node>, ts: Long): Capture? {
+        val vis = withoutPanel(nodes).filter { it.visible }
+        if (vis.any { it.shortId == "ad_progress_text" || it.shortId == "app_engagement_panel" }) return null
+        // 채널 페이지(홈·동영상·재생목록 탭) — 영상 화면이 아님
+        if (vis.any { it.shortId == "tabs_bar_text_tab_view" }) return null
+        val handleIdx = vis.indexOfFirst { label(it)?.startsWith("@") == true }
+        if (handleIdx < 0) return null
+        val handle = label(vis[handleIdx])!!
+        val progress = vis.firstNotNullOfOrNull { n -> n.desc?.let { progressRe.find(it)?.value } }
+
+        val isWatch = vis.any { it.shortId == "watch_player" }
+        val title: String
+        if (isWatch) {
+            title = (handleIdx - 1 downTo 0).firstNotNullOfOrNull { i -> label(vis[i])?.takeUnless(statsRe::containsMatchIn) } ?: return null
+        } else {
+            title = (handleIdx + 1 until vis.size).firstNotNullOfOrNull { i ->
+                label(vis[i])?.takeIf {
+                    it.length >= 4 && it !in shortsSkip && !it.contains(" · ") && !it.startsWith("@") &&
+                        !subscriberCountRe.matches(it) && !statsRe.containsMatchIn(it)
+                }
+            } ?: return null
+        }
+        // 작성자는 쇼츠·일반 영상 모두 @핸들 (표시 이름을 섞으면 같은 채널이 두 이름이 됨: "하늘음표" vs "@SkyTaste")
+        val author = handle
+        return Capture(pkg, title.cut(TITLE_MAX), progress, author, null, ts)
+    }
+}

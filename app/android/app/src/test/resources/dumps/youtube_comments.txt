@@ -1,0 +1,42 @@
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [RelativeLayout] id=app_engagement_panel text=null desc=null
+          [LinearLayout] id=header_container text=null desc=null
+              [ImageView] id=arrow_drag_handle text=null desc=드래그 핸들
+              [LinearLayout] id=horizontal_title_row text=null desc=댓글. 717
+                [ImageView] id=sort_menu_anchor text=null desc=댓글 정렬
+              [ImageView] id=close_button text=null desc=닫기
+          [LinearLayout] id=panel_content_touch_wrapper text=null desc=null
+            [RecyclerView] id=results text=null desc=null
+                  [Button] id=null text=null desc=@소개팁
+                  [ViewGroup] id=null text=null desc=@소개팁님이 고정함
+                    [ViewGroup] id=null text=@소개팁님이 고정함 desc=@소개팁님이 고정함
+                      [ViewGroup] id=null text=@소개팁, 확인된 사용자 desc=@소개팁, 확인된 사용자
+                    [ViewGroup] id=null text=3주 전(수정됨) desc=3주 전(수정됨)
+                  [ViewGroup] id=null text=피자설기는 진심 맛있습니다.. 인터넷으로 주문한건데 태그해둘게요!🍕 굴은 작은 굴 생각하시면 안돼요 가격도 비싸고 진짜 너무 후회했습니다 크림 desc=피자설기는 진심 맛있습니다.. 인터넷으로 주문한건데 태그해둘게요!🍕 굴은 작은 굴 생각하시면 안돼요 가격도 비싸고 진짜 너무 후회했습니다 크림
+                    [Button] id=null text=자세히 알아보기 desc=null
+                  [Button] id=null text=null desc=나와 사용자 1.5천명이 이 댓글을 좋아함
+                  [ViewGroup] id=null text=좋아요 1.5천개 desc=좋아요 1.5천개
+                  [Button] id=null text=null desc=댓글 싫어요 표시
+                  [Button] id=null text=null desc=답글
+                  [Button] id=null text=null desc=@소개팁님의 ❤
+                  [Button] id=null text=null desc=작업 메뉴
+                [Button] id=null text=null desc=답글 총 13개 보기
+                  [ViewGroup] id=null text=답글 총 13개 보기 desc=답글 총 13개 보기
+                  [Button] id=null text=null desc=@한량-h1w
+                      [ViewGroup] id=null text=@한량-h1w desc=@한량-h1w
+                    [ViewGroup] id=null text=3주 전 desc=3주 전
+                  [ViewGroup] id=null text=억지유행 사이에서 유일한 초월체
+"피자설기" desc=억지유행 사이에서 유일한 초월체
+"피자설기"
+                  [Button] id=null text=null desc=나와 사용자 7.7천명이 이 댓글을 좋아함
+                  [ViewGroup] id=null text=좋아요 7.7천개 desc=좋아요 7.7천개
+                  [Button] id=null text=null desc=댓글 싫어요 표시
+                  [Button] id=null text=null desc=답글
+                  [Button] id=null text=null desc=작업 메뉴
+                [Button] id=null text=null desc=답글 총 29개 보기
+                  [ViewGroup] id=null text=답글 총 29개 보기 desc=답글 총 29개 보기
+              [ViewGroup] id=null text=null desc=댓글 올리기...
+              [Button] id=null text=null desc=Thanks
+  [ViewGroup] id=reel_time_bar text=null desc=null

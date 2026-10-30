@@ -1,0 +1,508 @@
+      [View] id=null text=null desc=나무위키
+      [View] id=null text=null desc=RecentChanges
+      [View] id=null text=null desc=RecentDiscuss
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+      [View] id=null text=null desc=아무 문서로 이동
+      [View] id=null text=null desc=검색
+      [View] id=null text=null desc=이동
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+      [View] id=null text=null desc=향어
+        [TextView] id=null text=향어 desc=null
+      [TextView] id=null text=최근 수정 시각:  desc=null
+      [TextView] id=null text=2026-10-24 14:40:28 desc=null
+      [View] id=null text=null desc=10
+        [TextView] id=null text=10 desc=null
+      [View] id=null text=null desc=편집
+        [TextView] id=null text=편집 desc=null
+      [View] id=null text=null desc=토론
+        [TextView] id=null text=토론 desc=null
+      [View] id=null text=null desc=역사
+        [TextView] id=null text=역사 desc=null
+      [Button] id=null text=더 보기 desc=null
+      [TextView] id=null text=분류 desc=null
+      [TextView] id=null text=: desc=null
+      [View] id=null text=null desc=잉어속
+        [TextView] id=null text=잉어속 desc=null
+      [View] id=null text=null desc=생선
+        [TextView] id=null text=생선 desc=null
+      [View] id=null text=null desc=횟감
+        [TextView] id=null text=횟감 desc=null
+      [View] id=null text=null desc=담수관상어
+        [TextView] id=null text=담수관상어 desc=null
+      [View] id=null text=null desc=독어(어류)
+        [TextView] id=null text=독어(어류) desc=null
+      [View] id=null text=null desc=독일-이스라엘 관계
+        [TextView] id=null text=독일-이스라엘 관계 desc=null
+      [Button] id=null text=더 보기 desc=null
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#s-9
+      [View] id=null text=null desc=더지움의원 www.thejiumclinic.com 인천 구월동 예술회관역. 국가데이터센터 인천사무소 옆 모아메디칼타운 4층
+        [TextView] id=null text=더지움의원 desc=null
+        [TextView] id=null text=www.thejiumclinic.com desc=null
+        [TextView] id=null text=인천 구월동 예술회관역. 국가데이터센터 인천사무소 옆 모아메디칼타운 4층 desc=null
+      [View] id=null text=null desc=사마귀 티눈 특화진료 휴의원 huefoot.com 인천 발질환 사마귀 티눈 전문의 의료보험지정기관
+        [TextView] id=null text=사마귀 티눈 특화진료 휴의원 desc=null
+        [TextView] id=null text=huefoot.com desc=null
+        [TextView] id=null text=인천 발질환 사마귀 티눈 전문의 의료보험지정기관 desc=null
+      [View] id=null text=null desc=1미리치과의원 치아미백이벤트-앞니레진.com 치과보철과 전문의, 신중동역 6번 출구
+        [TextView] id=null text=1미리치과의원 desc=null
+        [TextView] id=null text=치아미백이벤트-앞니레진.com desc=null
+        [TextView] id=null text=치과보철과 전문의, 신중동역 6번 출구 desc=null
+      [TextView] id=null text=향어 desc=null
+      [TextView] id=null text=(독일잉어, 이스라엘잉어, 거울잉어, 용정어) desc=null
+      [TextView] id=null text=香魚 | leather carp, mirror carp desc=null
+      [View] id=null text=null desc=학명
+        [TextView] id=null text=학명 desc=null
+      [TextView] id=null text=Cyprinus carpio nudus desc=null
+      [TextView] id=null text=분류 desc=null
+      [View] id=null text=null desc=계
+        [TextView] id=null text=계 desc=null
+      [View] id=null text=null desc=동물계
+        [TextView] id=null text=동물계 desc=null
+      [TextView] id=null text=(Animalia) desc=null
+      [View] id=null text=null desc=문
+        [TextView] id=null text=문 desc=null
+      [View] id=null text=null desc=척삭동물문
+        [TextView] id=null text=척삭동물문 desc=null
+      [TextView] id=null text=(Chordata) desc=null
+      [View] id=null text=null desc=강
+        [TextView] id=null text=강 desc=null
+      [View] id=null text=null desc=조기어강
+        [TextView] id=null text=조기어강 desc=null
+      [TextView] id=null text=(Actinopterygii) desc=null
+      [View] id=null text=null desc=목
+        [TextView] id=null text=목 desc=null
+      [TextView] id=null text=잉어목(Cypriniformes) desc=null
+      [View] id=null text=null desc=과
+        [TextView] id=null text=과 desc=null
+      [TextView] id=null text=잉어과(Cyprinidae) desc=null
+      [View] id=null text=null desc=속
+        [TextView] id=null text=속 desc=null
+      [TextView] id=null text=잉어속( desc=null
+      [TextView] id=null text=Cyprinus desc=null
+      [TextView] id=null text=) desc=null
+      [View] id=null text=null desc=종
+        [TextView] id=null text=종 desc=null
+      [View] id=null text=null desc=유럽잉어
+        [TextView] id=null text=유럽잉어 desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=C. carpio desc=null
+      [TextView] id=null text=) desc=null
+      [View] id=null text=null desc=아종
+        [TextView] id=null text=아종 desc=null
+      [TextView] id=null text=향어( desc=null
+      [TextView] id=null text=C. c. nudus desc=null
+      [TextView] id=null text=) desc=null
+      [View] id=null text=목차 desc=null
+      [View] id=null text=null desc=1
+        [TextView] id=null text=1 desc=null
+      [TextView] id=null text=. 개요 desc=null
+      [View] id=null text=null desc=2
+        [TextView] id=null text=2 desc=null
+      [TextView] id=null text=. 도입 역사 desc=null
+      [View] id=null text=null desc=3
+        [TextView] id=null text=3 desc=null
+      [TextView] id=null text=. 맛, 식용 desc=null
+      [View] id=null text=null desc=4
+        [TextView] id=null text=4 desc=null
+      [TextView] id=null text=. 사육 desc=null
+      [TextView] id=null text= desc=null
+      [View] id=s-1 text=null desc=1.
+        [TextView] id=null text=1. desc=null
+      [TextView] id=null text=개요 desc=null
+      [View] id=null text=null desc=[편집]
+        [TextView] id=null text=[편집] desc=null
+      [View] id=null text=null desc=유럽잉어
+        [TextView] id=null text=유럽잉어 desc=null
+      [TextView] id=null text=의 개량된  desc=null
+      [View] id=null text=null desc=아종
+        [TextView] id=null text=아종 desc=null
+      [TextView] id=null text=.  desc=null
+      [TextView] id=null text=독일잉어 desc=null
+      [TextView] id=null text= 또는  desc=null
+      [TextView] id=null text=이스라엘잉어 desc=null
+      [TextView] id=null text=라고 불리기도 한다. desc=null
+      [View] id=null text=null desc=[1]
+        [TextView] id=null text=[1] desc=null
+      [TextView] id=null text= 북한에서는 '용정어'라고 부른다. 향어는 자연적으로 존재하는 독자적 종이 아니라, 독일에서 개량된 가죽 잉어 desc=null
+      [View] id=null text=null desc=[2]
+        [TextView] id=null text=[2] desc=null
+      [TextView] id=null text=를 먹성이 좋아 살이 쉽게 찌는 이스라엘 토종 잉어와 교배해서 만든 품종이다.  desc=null
+      [View] id=null text=null desc=출처
+        [TextView] id=null text= desc=null
+        [TextView] id=null text=출처 desc=null
+      [View] id=null text=null desc=유대교
+        [TextView] id=null text=유대교 desc=null
+      [TextView] id=null text= 율법상 독일산 가죽잉어처럼  desc=null
+      [View] id=null text=null desc=비늘
+        [TextView] id=null text=비늘 desc=null
+      [TextView] id=null text=이 없는 생선은 먹으면 안 되지만( desc=null
+      [View] id=null text=null desc=코셔 푸드
+        [TextView] id=null text=코셔 푸드 desc=null
+      [TextView] id=null text= 참조), 이스라엘 잉어는 비늘이 많아 손질이 불편하기에 등지느러미 아래 부분에만 비늘이 있도록 개량했다.  desc=null
+      [View] id=null text=null desc=율법상 비늘이 어떻게든 붙어있기만 하면 된다는 맹점을 노린듯 하다.
+        [TextView] id=null text=율법상 비늘이 어떻게든 붙어있기만 하면 된다는 맹점을 노린듯 하다. desc=null
+      [View] id=null text=null desc=[3]
+        [TextView] id=null text=[3] desc=null
+      [TextView] id=null text=몸 색깔은 황금색과 검정빛인 잉어보다 검푸른 빛이 많이 도는데, 잉어처럼 사는 데에 따라 좀 더 누렇거나 더 검푸르게 변이되곤 한다. 등쪽과 배 desc=null
+      [TextView] id=null text= desc=null
+      [View] id=s-2 text=null desc=2.
+        [TextView] id=null text=2. desc=null
+      [TextView] id=null text=도입 역사 desc=null
+      [View] id=null text=null desc=[편집]
+        [TextView] id=null text=[편집] desc=null
+      [TextView] id=null text=향어는 이스라엘잉어라는 명칭으로 시판하기 시작했는데 그 이름이 부르기 번거로워 부르기 좋은 우리말로 향어라고 명명하였다. desc=null
+      [TextView] id=null text=한국에서 향어 양식은, 1970년대 초반 이스라엘 Saring 박사로부터 치어 1000마리를 받아 양수리 근처의 논에 물을 채우고 풀어 놓는 것 desc=null
+      [TextView] id=null text=초반에는 육성 못에서 양식되었으나 개체수가 많아지면서 감당이 어려워져 1977년 강원도 의암호 근교에서 한국 최초의  desc=null
+      [View] id=null text=null desc=가두리 양식
+        [TextView] id=null text=가두리 양식 desc=null
+      [TextView] id=null text=의 방법으로 양식되었다. 한국에 향어 양식이 본격적으로 시작된 곳은 호림수산 양식개발 연구소로 당시 부산 수산대학 김인배 박사가 호림수산 양식개 desc=null
+      [View] id=null text=null desc=[4]
+        [TextView] id=null text=[4] desc=null
+      [TextView] id=null text=1980년대까지는 소양호에 향어 가두리 양식장이 많았는데, 수질 오염 문제 등으로 다 철거하였다. 홍수 때 상당 부분 파괴되어 흘러나온 것도 꽤 desc=null
+      [TextView] id=null text=잉어의 개량종이라 낚시할 때 일단 미끼를 물면 힘이 엄청나다.(미끼를 물고 달아나 버려서 잉어와 함께 붕어 낚시꾼의 비싼 낚싯대를 분실하게 만드 desc=null
+      [View] id=null text=null desc="자취 감춘 향어 되살리자"…충북도 남부출장소 우량종 보존,<연합뉴스>,2016-09-26
+        [TextView] id=null text= desc=null
+        [TextView] id=null text="자취 감춘 향어 되살리자"…충북도 남부출장소 우량종 보존,<연합뉴스>,2016-09-26 desc=null
+      [TextView] id=null text= 잉어과다 보니 꽤 크게 자라는데, 낚시로 잡은  desc=null
+      [View] id=null text=null desc=국내 최대어 기록은 101cm
+        [TextView] id=null text= desc=null
+        [TextView] id=null text=국내 최대어 기록은 101cm desc=null
+      [TextView] id=null text=이다. 2019년 5월에는 100 cm 짜리가 잡혔는데 이것이 국내 2위 기록이다. desc=null
+      [View] id=null text=null desc=[5]
+        [TextView] id=null text=[5] desc=null
+      [TextView] id=null text= 잉어보다 체고도 높고 두툼해서, 향어가 50cm 이상 되면 괴물처럼 보일 만큼 커진다. 붕어, 잉어 채비로 같이 잡힌다. 배스 낚시용 루어 웜 desc=null
+      [View] id=null text=null desc=루어
+        [TextView] id=null text=루어 desc=null
+      [TextView] id=null text= 채비인 지그헤드, 스푼, 미노우에  desc=null
+      [View] id=null text=null desc=꼬리나 몸통이 걸려 낚이기도 한다.
+        [TextView] id=null text=꼬리나 몸통이 걸려 낚이기도 한다. desc=null
+      [View] id=null text=null desc=도시어부
+        [TextView] id=null text=도시어부 desc=null
+      [TextView] id=null text=에 출연한  desc=null
+      [View] id=null text=null desc=한승연
+        [TextView] id=null text=한승연 desc=null
+      [TextView] id=null text=이 민장대 붕어 채비로 40 cm 넘는 향어를 여러 마리 잡기도 했다. desc=null
+      [TextView] id=null text=향어 양식장이 있거나 과거 양식장이 있던 곳, 모종의 이유로 방류된 곳에는 향어와 토종 desc=null
+      [View] id=null text=null desc=잉어
+        [TextView] id=null text=잉어 desc=null
+      [TextView] id=null text=의 잡종( desc=null
+      [View] id=null text=null desc=향잉어
+        [TextView] id=null text= desc=null
+        [TextView] id=null text=향잉어 desc=null
+      [TextView] id=null text=라고 한다)을 흔하게 찾아볼 수 있는데, 여러 대를 거쳐 교잡이 이루어진 관계로 향어와 크게 다르지 않은 형태부터 색깔만 조금 검지 잉어와 전혀 desc=null
+      [View] id=null text=null desc=[6]
+        [TextView] id=null text=[6] desc=null
+      [View] id=null text=null desc=붕어
+        [TextView] id=null text=붕어 desc=null
+      [TextView] id=null text=와의 종간 잡종인 향붕어도 있다. desc=null
+      [View] id=null text=null desc=[7]
+        [TextView] id=null text=[7] desc=null
+      [TextView] id=null text=낚시나 식용으로만 생각되기 쉽지만 비단잉어처럼  desc=null
+      [View] id=null text=null desc=관상용으로 개량된 개체들
+        [TextView] id=null text= desc=null
+        [TextView] id=null text=관상용으로 개량된 개체들 desc=null
+      [TextView] id=null text=도 있기는 한 듯하다. 다만 찾아보기는 힘들다.  desc=null
+      [View] id=null text=null desc=잉어
+        [TextView] id=null text=잉어 desc=null
+      [TextView] id=null text=와의 교잡종은 특이한 생김새로  desc=null
+      [View] id=null text=null desc=인면어
+        [TextView] id=null text=인면어 desc=null
+      [TextView] id=null text=라 불리며 관상용으로 쓰인다. desc=null
+      [TextView] id=null text= desc=null
+      [View] id=s-3 text=null desc=3.
+        [TextView] id=null text=3. desc=null
+      [TextView] id=null text=맛, 식용 desc=null
+      [View] id=null text=null desc=[편집]
+        [TextView] id=null text=[편집] desc=null
+      [TextView] id=null text=조리시 주의사항으로, 향어의  desc=null
+      [TextView] id=null text=“쓸개” desc=null
+      [TextView] id=null text=는 급성심부전증을 일으키는 독이 있기에  desc=null
+      [TextView] id=null text=절대 먹으면 안 된다. desc=null
+      [TextView] id=null text= 이건 일반 잉어와 기타 잉어속 어류 모두 해당되는 사항이기에 이들의 쓸개 또한 먹을 수 없다. desc=null
+      [TextView] id=null text=기본적으로 크게 자라고, 잉어와 다르게 잔가시가 없고, desc=null
+      [View] id=null text=null desc=[8]
+        [TextView] id=null text=[8] desc=null
+      [TextView] id=null text= 살이 많아 먹을 게 많다. desc=null
+      [View] id=null text=null desc=[9]
+        [TextView] id=null text=[9] desc=null
+      [TextView] id=null text= 몸이 납작한 붕어와는 비교 대상이 아니고, 잉어보다 더 크고 뚱뚱하다. 두터운 큰 비늘이 있는 잉어에 비해 비늘이 매우 적다는 것도 조리할 때 desc=null
+      [TextView] id=null text=다만 비늘이 없는 대신 몸 표면에 두터운 점막이 있는데, 이게 찜이나 탕을 했을 때도 남기 때문에 싫어하는 사람이 꽤 있다. desc=null
+      [View] id=null text=null desc=[10]
+        [TextView] id=null text=[10] desc=null
+      [View] id=null text=null desc=회
+        [TextView] id=null text=회 desc=null
+      [TextView] id=null text=로도 먹을 수 있다. 참고로 일반적인 민물고기는 바닷물고기보다 비린내가 심하고 무엇보다 기생충들을 보유하고 있기 때문에 회로 먹기 힘들지만, 향 desc=null
+      [View] id=null text=null desc=[11]
+        [TextView] id=null text=[11] desc=null
+      [TextView] id=null text=좋은 수율, 적은 비늘, 잉어, 붕어와 달리 잔가시가 없고, 기생충 위험도 낮음 같은 특성들이 합쳐져  desc=null
+      [View] id=null text=null desc=나는 자연인이다
+        [TextView] id=null text=나는 자연인이다 desc=null
+      [TextView] id=null text=에 무척 자주 등장하는 어종이다. 연못이나 도랑을 파놓고 풀어서 기르는 경우가 많다. desc=null
+      [TextView] id=null text=조리시 최고의 장점은 생선 특유의 비린내가 거의 없다시피 하다. desc=null
+      [View] id=null text=null desc=[12]
+        [TextView] id=null text=[12] desc=null
+      [TextView] id=null text= 그리고 국내 유통 향어는 전량 양식이라 민물고기 특유의 흙냄새가 전혀 나지 않는다. 회로 먹었을 때 맛은  desc=null
+      [View] id=null text=null desc=숭어
+        [TextView] id=null text=숭어 desc=null
+      [TextView] id=null text=와 유사한 부분도 있다. 드물지만 먹는 걸 안 좋아하는 이들은 구분을 못 하기도 한다. desc=null
+      [View] id=null text=null desc=[13]
+        [TextView] id=null text=[13] desc=null
+      [TextView] id=null text= 다만 제철 숭어는 기름기와 풍미가 향어보다 압도적이라는 장점이 있다. 식감은 특징이 없이 평이한데, 숭어가 사각거리는 식감이라면 향어는 그보다 desc=null
+      [TextView] id=null text=향어 요리는 대개  desc=null
+      [View] id=null text=null desc=회
+        [TextView] id=null text=회 desc=null
+      [TextView] id=null text=와  desc=null
+      [View] id=null text=null desc=매운탕
+        [TextView] id=null text=매운탕 desc=null
+      [TextView] id=null text= 두 가지로 갈린다. 싼 맛에 회로 먹거나, 양념맛으로 뜨겁게 끓여먹는 것. desc=null
+      [TextView] id=null text=향어회 자체는 향이나 기름기가 거의 없고 특징이 없는 데다가 식감도 평이해서 양념이 필수다. 향어 횟집이 많은 부산경남 지방에서는 향어회와 얇게 desc=null
+      [TextView] id=null text=기생충 문제도 괜찮은 축에 속한다. 향어와 잉어는  desc=null
+      [View] id=null text=null desc=간흡충
+        [TextView] id=null text=간흡충 desc=null
+      [TextView] id=null text=이 침투하기 어려운 어종이라서 기생충이 감염될 확률은 참붕어나 피라미류보다는 확실히 낮은 편이다. 다만 이론 desc=null
+      [View] id=null text=null desc=[14]
+        [TextView] id=null text=[14] desc=null
+      [TextView] id=null text=은 있으나 애초에 아주 안 걸리는 것은 아니기 때문에, 만일 회로 먹고 싶다면 양식을 먹는 것이 나을 것이다. 양식 향어에서는 이미  desc=null
+      [View] id=null text=null desc=1980년대
+        [TextView] id=null text=1980년대 desc=null
+      [TextView] id=null text=에 간흡충 발견이 완전히 사라졌기 때문이다. 사실 아래의 소양호 주변의 횟집(소양호에 과거 가두리 양식장에서 기르던 향어가 탈출해 많이 산다.) desc=null
+      [TextView] id=null text=식용 회어로서의 유일한, 그리고 큰 단점은 맛이 좀 빈다는 것. desc=null
+      [View] id=null text=null desc=[15]
+        [TextView] id=null text=[15] desc=null
+      [TextView] id=null text= 기름기도, 고유의 풍미도 애매한 데다가 식감도 떨어진다. 때문에 향어 전문점에서는 초장에 산초 혹은 초피, 땅콩을 섞는다든가, 씻은 백김치를  desc=null
+      [TextView] id=null text=향어 매운탕은 메기탕에 비해서 덜 유명하지만 향어를 쉽게 먹을 수 있는 방법 중 하나다. 다른 매운탕보다 양념을 강하게 해서 끓이는데, 얼큰하고 desc=null
+      [View] id=null text=null desc=MSG
+        [TextView] id=null text=MSG desc=null
+      [TextView] id=null text=나 맛술을 넣으면 못 먹을 정도로 국물이 달아지기도 한다. 탕에는 미나리, 부추, 쑥갓 등 단맛이 없는 채소를 넣자. 반면 이 단맛을 좋아하는  desc=null
+      [TextView] id=null text=회와 매운탕보단 덜 유명하지만 구이, 튀김으로 먹어도 맛이 괜찮다. 심심한 맛으로 부담 없이 먹을 수 있다. 붕어/잉어찜처럼 양념장을 얹어 쪄  desc=null
+      [TextView] id=null text=아무래도 큰 특징 없는 맛 때문에 수요가 적지만, 그 덕분에 회로 먹든 매운탕을 하러 사든 가격이 굉장히 저렴하다. 대표적인 민물고기인 가물치, desc=null
+      [View] id=null text=null desc=[16]
+        [TextView] id=null text=[16] desc=null
+      [TextView] id=null text= 1관이면 2-3명이 실컷 먹을 수 있는 양이다. 가격은 한 관 기준으로 아무리 비싼 집도 4만 원을 넘지 않는다. desc=null
+      [View] id=null text=null desc=[17]
+        [TextView] id=null text=[17] desc=null
+      [TextView] id=null text= 맛은 좋다고는 할 수 없지만 가격이 저렴하니  desc=null
+      [View] id=null text=null desc=가성비
+        [TextView] id=null text=가성비 desc=null
+      [TextView] id=null text=는 나쁘지 않은 횟감이라고 할 수도 있다. desc=null
+      [View] id=null text=null desc=부산
+        [TextView] id=null text=부산 desc=null
+      [View] id=null text=null desc=구포시장
+        [TextView] id=null text=구포시장 desc=null
+      [TextView] id=null text=에 향어횟집이 아주 많다. 다른 회보다 가격이 저렴한 편. 애초에 향어회는 맛이 아니라 가격으로 먹는 물건이다. 특히 부산 경남 지역은 서울이나 desc=null
+      [View] id=null text=null desc=[18]
+        [TextView] id=null text=[18] desc=null
+      [TextView] id=null text= 다만 대부분은  desc=null
+      [View] id=null text=null desc=국내산
+        [TextView] id=null text=국내산 desc=null
+      [TextView] id=null text=이 아니라  desc=null
+      [View] id=null text=null desc=중국산
+        [TextView] id=null text=중국산 desc=null
+      [TextView] id=null text=이다. 국내산을 취급하는 곳도 있는데 국내산 향어는 딱히 저렴하지 않다. 일반 모듬회와 비슷한 수준. 싼 맛으로 먹으려는 사람은 중국산 취급하는 desc=null
+      [TextView] id=null text=마산역 주변에 향어 횟집이 모여 있다. 김해에서는 국산 향어회 위주로 하는 유명 음식점이 체인점도 가지고 있다. 민물낚시나 민물고기로 유명한 경 desc=null
+      [TextView] id=null text= desc=null
+      [View] id=s-4 text=null desc=4.
+        [TextView] id=null text=4. desc=null
+      [TextView] id=null text=사육 desc=null
+      [View] id=null text=null desc=[편집]
+        [TextView] id=null text=[편집] desc=null
+      [TextView] id=null text=주로  desc=null
+      [View] id=null text=null desc=비단잉어
+        [TextView] id=null text=비단잉어 desc=null
+      [TextView] id=null text=와 함께  desc=null
+      [View] id=null text=null desc=연못
+        [TextView] id=null text=연못 desc=null
+      [TextView] id=null text=같은 곳에 사육된다. 유럽잉어의 개량종이라 잉어와 사육방법은 큰 차이가 없다. 추천 합사어는  desc=null
+      [View] id=null text=null desc=잉어
+        [TextView] id=null text=잉어 desc=null
+      [TextView] id=null text=,  desc=null
+      [View] id=null text=null desc=붕어
+        [TextView] id=null text=붕어 desc=null
+      [TextView] id=null text=,  desc=null
+      [View] id=null text=null desc=누치
+        [TextView] id=null text=누치 desc=null
+      [TextView] id=null text=,  desc=null
+      [View] id=null text=null desc=철갑상어
+        [TextView] id=null text=철갑상어 desc=null
+      [TextView] id=null text= 등의 담수어이며 덩치가 큰 개체들은  desc=null
+      [View] id=null text=null desc=메기
+        [TextView] id=null text=메기 desc=null
+      [TextView] id=null text=같은 육식어와 합사하기도 한다. desc=null
+      [TextView] id=null text=비단잉어와 마찬가지로 수조의 크기에 따라 사이즈도 천차만별이다. desc=null
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#s-9
+      [TextView] id=null text=포튼가먼트 부천점 desc=null
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#s-15
+      [View] id=null text=null desc=m.place.naver.com/place/20464230
+        [TextView] id=null text=m.place.naver.com/place/20464230 desc=null
+      [View] id=null text=null desc=특별한 순간을 함께하는 맞춤정장,예복 전문브랜드
+        [TextView] id=null text=특별한 순간을 함께하는 맞춤정장,예복 전문브랜드 desc=null
+      [TextView] id=null text=하나로퀵 부평꽃배달 desc=null
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#s-4
+      [View] id=null text=null desc=1577-3410.com
+        [TextView] id=null text=1577-3410.com desc=null
+      [View] id=null text=null desc=하나로퀵업체
+        [TextView] id=null text=하나로퀵업체 desc=null
+      [TextView] id=null text=· desc=null
+      [View] id=null text=null desc=화물퀵서비스
+        [TextView] id=null text=화물퀵서비스 desc=null
+      [TextView] id=null text=· desc=null
+      [View] id=null text=null desc=법인신청접수
+        [TextView] id=null text=법인신청접수 desc=null
+      [TextView] id=null text=· desc=null
+      [View] id=null text=null desc=하나로퀵후기
+        [TextView] id=null text=하나로퀵후기 desc=null
+      [View] id=null text=null desc=10분배차 퀵배송 하나로퀵서비스물류 25년전통이사 서류퀵서비스 퀵 접수하세요.
+        [TextView] id=null text=10분배차 퀵배송 하나로퀵서비스물류 25년전통이사 서류퀵서비스 퀵 접수하세요. desc=null
+      [View] id=null text=null desc=[1]
+        [TextView] id=null text=[1] desc=null
+      [TextView] id=null text= 과거 책에선 거울잉어로 불렀다. desc=null
+      [View] id=null text=null desc=[2]
+        [TextView] id=null text=[2] desc=null
+      [TextView] id=null text= 가죽 잉어는  desc=null
+      [View] id=null text=null desc=중세
+        [TextView] id=null text=중세 desc=null
+      [View] id=null text=null desc=독일
+        [TextView] id=null text=독일 desc=null
+      [TextView] id=null text=의  desc=null
+      [View] id=null text=null desc=수도자
+        [TextView] id=null text=수도자 desc=null
+      [TextView] id=null text=들이 비늘 벗기는 작업을 쉽게 하기 위해 개량한 잉어로 비늘이 없다. desc=null
+      [View] id=null text=null desc=[3]
+        [TextView] id=null text=[3] desc=null
+      [TextView] id=null text= 실제 모습을 보면 비늘이 생기다 말아서, 마치 병든 생선처럼 보이기도 한다. desc=null
+      [View] id=null text=null desc=[4]
+        [TextView] id=null text=[4] desc=null
+      [TextView] id=null text= 1960~1970년대 당시에는 식량 조달이 국가적 과제였다. 생태 환경 파괴종으로 욕을 먹는  desc=null
+      [View] id=null text=null desc=배스
+        [TextView] id=null text=배스 desc=null
+      [TextView] id=null text=도 단백질 식량 조달 목적으로 들어온 것이다. desc=null
+      [View] id=null text=null desc=[5]
+        [TextView] id=null text=[5] desc=null
+      [TextView] id=null text= 낚은 이는 붕어 릴 낚시 채비에 합사 1호 줄로 거대한 향어를 끌어냈다. 바늘이 입과 꼬리 두 군데에 걸린 덕에 가는 줄로 끌어낼 수 있었다고 desc=null
+      [View] id=null text=null desc=[6]
+        [TextView] id=null text=[6] desc=null
+      [TextView] id=null text= 비늘을 보면 쉽게 알 수 있는데 비늘이 전신에 다 있지만 기본 잉어와는 달리 작고 가지런한 게 아니라 크고 불규칙한  desc=null
+      [TextView] id=null text=은근 징그러운 desc=null
+      [TextView] id=null text= 티가 난다면 향잉어일 가능성이 높다. desc=null
+      [View] id=null text=null desc=[7]
+        [TextView] id=null text=[7] desc=null
+      [TextView] id=null text= 이 쪽은 자연 교잡종은 아니고, 중국에서 잡종을 수입한 것이다. 다만 붕어도 같은 잉어목 잉어과이며 유연 관계가 가까워서, 국내 환경에서 자연 desc=null
+      [View] id=null text=null desc=[8]
+        [TextView] id=null text=[8] desc=null
+      [TextView] id=null text= 잉어보다 잔가시가 적은 것이지, 고등어나 넙치 정도로 적은 건 아니다. 일단 덩치가 커서 가시도 크기에 발라 먹는 데 어려움은 없다. desc=null
+      [View] id=null text=null desc=[9]
+        [TextView] id=null text=[9] desc=null
+      [TextView] id=null text= 수율이 무척 좋은지 1미터 가까운 큰 향어로 회 뜨면 15명 정도는 먹을 수 있다고 한다. desc=null
+      [View] id=null text=null desc=[10]
+        [TextView] id=null text=[10] desc=null
+      [TextView] id=null text= 두께가 1~1.5 mm나 된다.  desc=null
+      [View] id=null text=null desc=메기
+        [TextView] id=null text=메기 desc=null
+      [TextView] id=null text=의 점막을 생각하면 비슷하다. 위의  desc=null
+      [View] id=null text=null desc=나는 자연인이다
+        [TextView] id=null text=나는 자연인이다 desc=null
+      [TextView] id=null text= 동영상에서처럼 소금으로 문질러 제거하면 된다. desc=null
+      [View] id=null text=null desc=[11]
+        [TextView] id=null text=[11] desc=null
+      [TextView] id=null text= 잉어 회는 수천 년 전 중국인이 가장 선호했던 회다. desc=null
+      [View] id=null text=null desc=[12]
+        [TextView] id=null text=[12] desc=null
+      [TextView] id=null text= 회로 먹었을 때만 그렇고, 탕으로 먹으면 아무래도 뼈를 끓이기 때문에 다른 생선마냥 비린내가 올라온다. 그래도 여타 생선들에 비하면 강하지 않 desc=null
+      [View] id=null text=null desc=[13]
+        [TextView] id=null text=[13] desc=null
+      [TextView] id=null text= 오히려 숭어가 흙냄새가 좀 나는 편이다. 숭어는 넓적한 머리로 모래나 펄 바닥을 훑으면서 먹이활동을 하기 때문에 바닷물고기치고는 흙냄새가 많이 desc=null
+      [View] id=null text=null desc=[14]
+        [TextView] id=null text=[14] desc=null
+      [TextView] id=null text= 일부 연구에서는 점액 등의 이유로 붕어,  desc=null
+      [View] id=null text=null desc=잉어
+        [TextView] id=null text=잉어 desc=null
+      [TextView] id=null text=, 향어 등은 간흡충의 대상이 아니고, 참붕어 등만 걸린다는 결과가 나온 적도 있다. 하지만 현재 주류 연구는 아니므로 어디까지 믿을지는 개인의 desc=null
+      [View] id=null text=null desc=[15]
+        [TextView] id=null text=[15] desc=null
+      [TextView] id=null text= 절대 맛이 나쁘다는 표현이 아니다. 일반적인 생선회에 비해 맛이 좀 덜하다는 정도. 즉 맛에 공백이 좀 있다는 의미다. desc=null
+      [View] id=null text=null desc=[16]
+        [TextView] id=null text=[16] desc=null
+      [TextView] id=null text= 머리를 일정 비율 포함. desc=null
+      [View] id=null text=null desc=[17]
+        [TextView] id=null text=[17] desc=null
+      [TextView] id=null text= 2020년 기준 4 kg 회동저수지 오륜대 쪽 8만 원 내외, 김해 민물회 체인점 기준 5.5만 원. desc=null
+      [View] id=null text=null desc=[18]
+        [TextView] id=null text=[18] desc=null
+      [TextView] id=null text= 양식 성공으로 싸졌다는 광어나 우럭 같은 어종보다 더 싸다. 살이 잘 찌고, 잡식성이라 사료값이 덜 드는 이유도 있을 듯. desc=null
+      [TextView] id=null text=이 저작물은  desc=null
+      [View] id=null text=null desc=CC BY-NC-SA 2.0 KR
+        [TextView] id=null text=CC BY-NC-SA 2.0 KR desc=null
+      [TextView] id=null text=에 따라 이용할 수 있습니다. (단, 라이선스가 명시된 일부 문서 및 삽화 제외) desc=null
+      [TextView] id=null text=기여하신 문서의 저작권은 각 기여자에게 있으며, 각 기여자는 기여하신 부분의 저작권을 갖습니다. desc=null
+      [TextView] id=null text=나무위키는 백과사전이 아니며 검증되지 않았거나, 편향적이거나, 잘못된 서술이 있을 수 있습니다. desc=null
+      [TextView] id=null text=나무위키는 위키위키입니다. 여러분이 직접 문서를 고칠 수 있으며, 다른 사람의 의견을 원할 경우 직접 토론을 발제할 수 있습니다. desc=null
+      [View] id=null text=null desc=RecentChanges
+      [View] id=null text=null desc=헤비(팀 포트리스 2) 11분 전
+        [TextView] id=null text=헤비(팀 포트리스 2) desc=null
+        [TextView] id=null text=11분 전 desc=null
+      [View] id=null text=null desc=명수는 12살 11분 전
+        [TextView] id=null text=명수는 12살 desc=null
+        [TextView] id=null text=11분 전 desc=null
+      [View] id=null text=null desc=팝콘플래닛 11분 전
+        [TextView] id=null text=팝콘플래닛 desc=null
+        [TextView] id=null text=11분 전 desc=null
+      [View] id=null text=null desc=홍준기(1994) 12분 전
+        [TextView] id=null text=홍준기(1994) desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=가요무대/방영 목록/2019년 12분 전
+        [TextView] id=null text=가요무대/방영 목록/2019년 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=Wizard West/마법주문 12분 전
+        [TextView] id=null text=Wizard West/마법주문 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=마비노기/사건 사고 12분 전
+        [TextView] id=null text=마비노기/사건 사고 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=젠하이저 HD 600 12분 전
+        [TextView] id=null text=젠하이저 HD 600 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=수원 kt 소닉붐/2022-23 시즌/5라운드 12분 전
+        [TextView] id=null text=수원 kt 소닉붐/2022-23 시즌/5라운드 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=쿠키런: 킹덤/쿠키/미출시 쿠키 전망 12분 전
+        [TextView] id=null text=쿠키런: 킹덤/쿠키/미출시 쿠키 전망 desc=null
+        [TextView] id=null text=12분 전 desc=null
+      [View] id=null text=null desc=나무위키 뷰어 - Play Store
+      [View] id=null text=null desc=나무위키 뷰어 - App Store
+      [TextView] id=null text=namu.wiki desc=null
+      [View] id=null text=null desc=Contáctenos
+        [TextView] id=null text=Contáctenos desc=null
+      [View] id=null text=null desc=Términos de uso
+        [TextView] id=null text=Términos de uso desc=null
+      [TextView] id=null text=Operado por umanle S.R.L. desc=null
+      [TextView] id=null text=Hecho con ❤️ en Asunción, República del Paraguay desc=null
+      [TextView] id=null text=Su zona horaria es  desc=null
+      [TextView] id=null text=Asia/Seoul desc=null
+      [TextView] id=null text=Impulsado por the seed engine desc=null
+      [TextView] id=null text=This site is protected by reCAPTCHA and the Google  desc=null
+      [View] id=null text=null desc=Privacy Policy
+        [TextView] id=null text=Privacy Policy desc=null
+      [TextView] id=null text= and  desc=null
+      [View] id=null text=null desc=Terms of Service
+        [TextView] id=null text=Terms of Service desc=null
+      [TextView] id=null text= apply. This site is protected by hCaptcha and its  desc=null
+      [View] id=null text=null desc=Privacy Policy
+        [TextView] id=null text=Privacy Policy desc=null
+      [TextView] id=null text= and  desc=null
+      [View] id=null text=null desc=Terms of Service
+        [TextView] id=null text=Terms of Service desc=null
+      [TextView] id=null text= apply. desc=null
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#toc
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+      [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=namu.wiki/w/향어 desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=31개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

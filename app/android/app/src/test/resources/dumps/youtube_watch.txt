@@ -1,0 +1,53 @@
+  [ViewGroup] id=reel_time_bar text=null desc=null
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [FrameLayout] id=watch_player text=null desc=동영상 플레이어
+          [ViewGroup] id=watch_while_time_bar_view_overlay text=null desc=null
+        [ViewGroup] id=watch_while_time_bar_view text=null desc=null
+          [SeekBar] id=null text=null desc=8분 41초 중 0분 1초
+        [ViewGroup] id=engagement_panel_wrapper text=null desc=null
+        [ViewGroup] id=watch_panel text=null desc=null
+          [RecyclerView] id=watch_list text=null desc=null
+              [ViewGroup] id=null text=통나무 강아지 | 견종백과 노리치 테리어편 desc=통나무 강아지 | 견종백과 노리치 테리어편
+              [ViewGroup] id=null text=@Bodeumofficial   desc=@Bodeumofficial  
+              [ViewGroup] id=null text=좋아요 2.5만개. 조회수 193만회. 1년 전. #강형욱 동영상 보기 더보기 desc=좋아요 2.5만개. 조회수 193만회. 1년 전. #강형욱 동영상 보기 더보기
+                [Button] id=null text=null desc=강형욱의 보듬TV 구독자 227만명
+                  [Button] id=null text=null desc=이 채널 가입
+                    [ViewGroup] id=null text=가입 desc=가입
+                  [Button] id=null text=null desc=현재 설정은 맞춤설정 알림 수신입니다. 강형욱의 보듬TV 채널의 알림 설정을 변경하려면 탭하세요.
+                    [ToggleButton] id=null text=null desc=다른 사용자 25,256명과 함께 이 동영상에 좋아요 표시
+                    [ToggleButton] id=null text=null desc=동영상에 싫어요 표시
+                    [Button] id=null text=null desc=공유
+                    [Button] id=null text=null desc=추가 작업
+                [ViewGroup] id=null text=댓글 desc=댓글
+                [ViewGroup] id=null text=1.3천 desc=1.3천
+                    [ViewGroup] id=null text=훈련사님 태오 예뻐해주셔서 감사합니다🧡
+초대해주신 덕분에 가족들과 시간 보냈어요!
+
+태오 예쁜 모습 담아주신 제작진 분들께도 감사합니다~
+
+
+ desc=훈련사님 태오 예뻐해주셔서 감사합니다🧡
+초대해주신 덕분에 가족들과 시간 보냈어요!
+
+태오 예쁜 모습 담아주신 제작진 분들께도 감사합니다~
+
+
+                  [ViewGroup] id=null text=훈련사님 태오 예뻐해주셔서 감사합니다🧡
+초대해주신 덕분에 가족들과 시간 보냈어요!
+
+태오 예쁜 모습 담아주신 제작진 분들께도 감사합니다~
+
+
+ desc=훈련사님 태오 예뻐해주셔서 감사합니다🧡
+초대해주신 덕분에 가족들과 시간 보냈어요!
+
+태오 예쁜 모습 담아주신 제작진 분들께도 감사합니다~
+
+
+            [Button] id=null text=null desc=스폰서 - 중국 숙소를 찾아보세요
+중국에서 꼭 둘러봐야 할 숙소 근처 주요 명소
+Trip.com - 예약하기 - 새 창에서 링크 열림
+              [Button] id=null text=null desc=옵션 더보기
+              [Button] id=null text=null desc=예약하기

@@ -1,0 +1,37 @@
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [ViewGroup] id=watch_while_layout_coordinator_layout text=null desc=null
+          [ScrollView] id=browse_fragment_layout_coordinator_layout text=null desc=null
+            [FrameLayout] id=nerd_stats_container text=null desc=null
+            [RecyclerView] id=reel_recycler text=null desc=null
+              [FrameLayout] id=reel_player_page_container text=null desc=null
+                      [Button] id=null text=null desc=제품 보기
+                        [Button] id=null text=null desc=삼성전자 갤럭시 Z Fold8 자급제 크림 512GB, ₩2,303,300 , 판매처: 쿠팡!
+                        [ImageView] id=null text=null desc=@평양-냉면 채널로 이동
+                        [ViewGroup] id=null text=@평양-냉면 desc=@평양-냉면
+                          [Button] id=null text=@평양-냉면 desc=null
+                        [ViewGroup] id=null text=아이폰 듀오를 '저격한' 삼성의 새로운 광고 desc=아이폰 듀오를 '저격한' 삼성의 새로운 광고
+                      [ViewGroup] id=null text=수수료 지급 desc=수수료 지급
+                        [Button] id=null text=수수료 지급 desc=null
+                    [Button] id=null text=null desc=이제야 밝혀진 삼성 '애플 축하 광고'의 의미
+                      [ViewGroup] id=null text=이제야 밝혀진 삼성 '애플 축하 광고'의 의미 desc=이제야 밝혀진 삼성 '애플 축하 광고'의 의미
+                    [RadioButton] id=null text=null desc=다른 사용자 3.5만명과 함께 이 동영상에 좋아요 표시
+                    [Button] id=null text=null desc=댓글 1,722개 보기
+                    [RadioButton] id=null text=null desc=저장
+                    [Button] id=null text=null desc=동영상 공유
+                    [Button] id=null text=null desc=리믹스
+                    [Button] id=null text=null desc=이 사운드를 사용하는 동영상 더보기
+            [FrameLayout] id=toolbar_container text=null desc=null
+              [FrameLayout] id=collapsing_header_container text=null desc=null
+              [ViewGroup] id=toolbar text=null desc=null
+                [ImageButton] id=null text=null desc=위로 이동
+                  [Button] id=null text=null desc=검색
+                  [Button] id=null text=null desc=추가 작업
+        [HorizontalScrollView] id=pivot_bar text=null desc=null
+            [Button] id=null text=null desc=홈
+            [Button] id=null text=null desc=Shorts
+            [Button] id=null text=null desc=만들기
+            [Button] id=null text=null desc=내 페이지
+  [ViewGroup] id=reel_time_bar text=null desc=null
+    [SeekBar] id=null text=null desc=0분 32초 중 0분 0초

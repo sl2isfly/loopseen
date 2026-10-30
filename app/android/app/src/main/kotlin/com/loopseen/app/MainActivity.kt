@@ -1,0 +1,80 @@
+package com.loopseen.app
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import com.loopseen.app.collect.CaptureDb
+import com.loopseen.app.collect.CollectorService
+import com.loopseen.app.collect.Health
+import com.loopseen.app.collect.HealthWorker
+import com.loopseen.app.collect.Prefs
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private val main = Handler(Looper.getMainLooper())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        HealthWorker.schedule(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        debugHooks(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        debugHooks(intent)
+    }
+
+    // 디버그 빌드에서만: adb로 점검을 바로 돌려 알림 확인 (6시간 주기 작업은 강제 실행해도 일정 전엔 안 돎)
+    //   adb shell am start -n com.loopseen.app/.MainActivity --ez health_check_now true
+    //   adb shell am start -n com.loopseen.app/.MainActivity --es stale_test com.google.android.youtube
+    private fun debugHooks(intent: Intent?) {
+        if (intent == null || applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        if (intent.getBooleanExtra("health_check_now", false)) HealthWorker.runNow(this)
+        intent.getStringExtra("stale_test")?.let { Health.notifyStale(this, it) }
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        MethodChannel(messenger, "loopseen/control").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getEnabledApps" -> result.success(Prefs.enabledApps(this).toList())
+                "setEnabledApps" -> {
+                    Prefs.setEnabledApps(this, call.argument<List<String>>("apps").orEmpty().toSet())
+                    result.success(null)
+                }
+                "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
+                "openAccessibilitySettings" -> {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    result.success(null)
+                }
+                "dbPath" -> result.success(getDatabasePath(CaptureDb.NAME).absolutePath)
+                else -> result.notImplemented()
+            }
+        }
+
+        EventChannel(messenger, "loopseen/events").setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
+                CollectorService.onInsert = { id -> main.post { sink.success(id) } }
+            }
+
+            override fun onCancel(arguments: Any?) {
+                CollectorService.onInsert = null
+            }
+        })
+    }
+
+}

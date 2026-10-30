@@ -1,0 +1,26 @@
+import 'package:flutter/services.dart';
+
+/// Kotlin 쪽(MainActivity) 채널 래퍼.
+class NativeBridge {
+  static const _control = MethodChannel('loopseen/control');
+  static const _events = EventChannel('loopseen/events');
+
+  static Future<List<String>> enabledApps() async =>
+      (await _control.invokeListMethod<String>('getEnabledApps')) ?? [];
+
+  static Future<void> setEnabledApps(List<String> apps) =>
+      _control.invokeMethod('setEnabledApps', {'apps': apps});
+
+  static Future<bool> isServiceEnabled() async =>
+      (await _control.invokeMethod<bool>('isServiceEnabled')) ?? false;
+
+  static Future<void> openAccessibilitySettings() =>
+      _control.invokeMethod('openAccessibilitySettings');
+
+  static Future<String> dbPath() async =>
+      (await _control.invokeMethod<String>('dbPath'))!;
+
+  /// 새로 저장된 행 id
+  static Stream<int> inserts() =>
+      _events.receiveBroadcastStream().map((e) => e as int);
+}

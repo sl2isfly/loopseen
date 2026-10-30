@@ -1,0 +1,43 @@
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [ViewGroup] id=watch_while_layout_coordinator_layout text=null desc=null
+          [ScrollView] id=browse_fragment_layout_coordinator_layout text=null desc=null
+            [FrameLayout] id=toolbar_container text=null desc=null
+              [FrameLayout] id=collapsing_header_container text=null desc=null
+                [ViewGroup] id=null text=null desc=하늘음표
+                [ViewGroup] id=null text=null desc=구독자 3.38만명
+                [ViewGroup] id=null text=null desc=설명: 주로 멜로딕한 노래를 업로드합니다:)... 탭하여 자세히 알아보세요.
+                  [ViewGroup] id=null text=null desc=하늘음표을(를) 구독합니다.
+              [ViewGroup] id=toolbar text=null desc=null
+                [ImageButton] id=null text=null desc=위로 이동
+                [TextView] id=null text=하늘음표 desc=null
+                [ImageView] id=menu_item_view text=null desc=검색
+                [ImageView] id=menu_item_view text=null desc=더보기
+            [HorizontalScrollView] id=tabs_bar text=null desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=홈
+                  [TextView] id=text text=홈 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=동영상
+                  [TextView] id=text text=동영상 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=재생목록
+                  [TextView] id=text text=재생목록 desc=null
+                [Button] id=tabs_bar_text_tab_view text=null desc=게시물
+                  [TextView] id=text text=게시물 desc=null
+            [ViewPager] id=view_pager text=null desc=null
+              [RecyclerView] id=results text=null desc=null
+                  [ViewGroup] id=null text=null desc=추천
+                      [ViewGroup] id=null text=null desc=Porter Robinson - Is There Really No Happiness? 한글가사 - 3분 20초 -  - 하늘음표 - 조회수 2.9만회 - 2년 전 - 동영상 재생
+                          [ImageView] id=null text=null desc=작업 메뉴
+                      [ViewGroup] id=null text=null desc=Mike Perry - Lie 한글가사 - 2분 33초 -  - 하늘음표 - 조회수 1.3만회 - 1년 전 - 동영상 재생
+                          ~[ImageView] id=null text=null desc=작업 메뉴
+                  [ViewGroup] id=null text=null desc=동영상
+                [ViewGroup] id=null text=null desc=Madeon - Dancing On Your Grave 한글가사 - 4분 - 채널로 이동 - 하늘음표 - 조회수 9.1천회 - 6일 전 - 동영상 재생
+                  [ImageView] id=null text=null desc=작업 메뉴
+                ~[ViewGroup] id=null text=null desc=Kygo, Max McNown - Take Me Back 한글가사 - 3분 19초 - 채널로 이동 - 하늘음표 - 조회수 1.8만회 - 1개월 전 - 동영상 재생
+                  ~[ImageView] id=null text=null desc=작업 메뉴
+              ~[RecyclerView] id=results text=null desc=null
+        [HorizontalScrollView] id=pivot_bar text=null desc=null
+            [Button] id=null text=null desc=홈
+            [Button] id=null text=null desc=Shorts
+            [Button] id=null text=null desc=만들기
+            [Button] id=null text=null desc=내 페이지

@@ -1,0 +1,151 @@
+  [ScrollView] id=root text=null desc=null
+    [FrameLayout] id=webview_navi_close_button text=null desc=닫기 버튼
+    [LinearLayout] id=webview_navi_center text=null desc=null
+      [EditText] id=webview_navi_address_bar text=ko.wikipedia.org desc=null
+      [ImageButton] id=webview_navi_font_size_button text=null desc=글자 크기 조정
+    [FrameLayout] id=webview_navi_share_button text=null desc=채팅방에 보내기 버튼
+    [FrameLayout] id=webview_navi_store_page_button text=null desc=페이지 접기 버튼
+        [Button] id=main-menu-input text=null desc=null
+        [View] id=null text=null desc=%EC%9C%84%ED%82%A4%EB%B0%B1%EA%B3%BC:%EB%8C%80%EB%AC%B8
+        [Button] id=searchIcon text=검색 desc=null
+        [Button] id=minerva-user-menu-checkbox text=null desc=null
+        [View] id=null text=null desc=2026년 위키백과 아시아의 달
+          [TextView] id=null text=2026년 위키백과 아시아의 달 desc=null
+        [TextView] id=null text= 에디터톤이 11월 한달동안 진행됩니다. desc=null
+        [TextView] id=null text=멸치과 desc=null
+        [Button] id=null text=언어 desc=null
+        [Button] id=ca-bookmark text=저장 desc=null
+        [Button] id=ca-edit text=편집 desc=null
+        [View] id=null text=null desc=PDF 다운로드
+          [TextView] id=null text=PDF 다운로드 desc=null
+        [View] id=null text=null desc=위키백과:동음이의어 문서
+        [TextView] id=null text=멸치 desc=null
+        [TextView] id=null text=는 여기로 연결됩니다. 한국에서 "멸치"로 불리는 동물 종에 대해서는  desc=null
+        [View] id=null text=null desc=멸치 (종)
+          [TextView] id=null text=멸치 (종) desc=null
+        [TextView] id=null text= 문서를 참고하십시오. desc=null
+        [TextView] id=null text=멸치과 desc=null
+        [TextView] id=null text=는  desc=null
+        [View] id=mwCQ text=null desc=청어목
+          [TextView] id=null text=청어목 desc=null
+        [TextView] id=null text=의 한 과이다. 태평양, 대서양, 인도양에 걸쳐 16속(屬), 140여종이 존재한다. 본문에서는 편의상 '멸치류'로 지칭하겠다. desc=null
+        [TextView] id=null text=멸치과 desc=null
+        [View] id=null text=null desc=File:Anchovy_closeup
+        [View] id=null text=null desc=생물 분류
+          [TextView] id=null text=생물 분류 desc=null
+        [View] id=null text=null desc=ℹ️
+          [TextView] id=null text=ℹ️ desc=null
+        [TextView] id=null text=계: desc=null
+        [View] id=null text=null desc=동물계
+          [TextView] id=null text=동물계 desc=null
+        [TextView] id=null text=문: desc=null
+        [View] id=null text=null desc=척삭동물문
+          [TextView] id=null text=척삭동물문 desc=null
+        [TextView] id=null text=강: desc=null
+        [View] id=null text=null desc=조기어강
+          [TextView] id=null text=조기어강 desc=null
+        [TextView] id=null text=목: desc=null
+        [View] id=null text=null desc=청어목
+          [TextView] id=null text=청어목 desc=null
+        [TextView] id=null text=과: desc=null
+        [TextView] id=null text=멸치과 desc=null
+        [TextView] id=null text=(Engraulidae) desc=null
+        [TextView] id=null text=속 desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Amazonsprattus desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Anchoa desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Anchovia desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Anchiovella desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Cetengraulis desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=웅어속
+          [TextView] id=null text=웅어속 desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=Coilia desc=null
+        [TextView] id=null text=) desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Encrasicholina desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=멸치속
+          [TextView] id=null text=멸치속 desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=Engraulis desc=null
+        [TextView] id=null text=) desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Jurengraulis desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Lycengraulis desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Lycothrissa desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Papuengraulis desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Pterengraulis desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=반지속
+          [TextView] id=null text=반지속 desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=Setipinna desc=null
+        [TextView] id=null text=) desc=null
+        [TextView] id=null text=•  desc=null
+        [TextView] id=null text=Stolephorus desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=풀반지속
+          [TextView] id=null text=풀반지속 desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=Thryssa desc=null
+        [TextView] id=null text=) desc=null
+        [TextView] id=null text=설명 desc=null
+        [TextView] id=null text=분포 desc=null
+        [TextView] id=null text=주요 포식자 desc=null
+        [TextView] id=null text=소비 desc=null
+        [TextView] id=null text=한국의 멸치과 동물 desc=null
+        [TextView] id=null text=전 세계 주요 멸치과 어종 desc=null
+        [TextView] id=null text=계통 분류 desc=null
+        [TextView] id=null text=각주 desc=null
+        [View] id=null text=null desc=~2026-52531-01님이 25일 전에 마지막으로 편집함
+          [TextView] id=null text=~2026-52531-01 desc=null
+          [TextView] id=null text=님이  desc=null
+          [TextView] id=null text=25일 전에 마지막으로 편집함 desc=null
+        [View] id=null text=null desc=www.wikimedia
+        [View] id=null text=null desc=www.mediawiki
+        [TextView] id=null text=이 문서는  desc=null
+        [View] id=null text=null desc=Parsoid
+          [TextView] id=null text=Parsoid desc=null
+        [TextView] id=null text=로 렌더링되었습니다. desc=null
+        [TextView] id=null text=• desc=null
+        [TextView] id=null text=별도로 명시하지 않은 경우, 내용은  desc=null
+        [View] id=null text=null desc=CC BY-SA 4.0
+          [TextView] id=null text=CC BY-SA 4.0 desc=null
+        [TextView] id=null text=에 따라 사용할 수 있습니다. desc=null
+        [View] id=null text=null desc=개인정보처리방침
+          [TextView] id=null text=개인정보처리방침 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=법률 및 안전 관련 문의
+          [TextView] id=null text=법률 및 안전 관련 문의 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=행동 강령
+          [TextView] id=null text=행동 강령 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=개발자
+          [TextView] id=null text=개발자 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=통계
+          [TextView] id=null text=통계 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=쿠키 정책
+          [TextView] id=null text=쿠키 정책 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=null text=null desc=이용 약관
+          [TextView] id=null text=이용 약관 desc=null
+        [TextView] id=null text=• desc=null
+        [View] id=mw-mf-display-toggle text=null desc=데스크톱 보기
+          [TextView] id=null text=데스크톱 보기 desc=null
+  ~[ImageButton] id=back text=null desc=이전
+  ~[ImageButton] id=forward text=null desc=다음
+  ~[ImageButton] id=refresh text=null desc=새로고침
+  [ImageButton] id=more text=null desc=더보기 버튼

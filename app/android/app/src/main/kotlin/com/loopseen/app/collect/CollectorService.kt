@@ -1,0 +1,183 @@
+package com.loopseen.app.collect
+
+import android.accessibilityservice.AccessibilityService
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import com.loopseen.app.collect.rules.KakaoBrowserRule
+import com.loopseen.app.collect.rules.Rules
+import java.io.File
+
+// legacy/a11y-probe의 ProbeAccessibilityService(v4) 흐름 기반. 덤프 로그 대신 추출 → 필터 → 저장.
+class CollectorService : AccessibilityService() {
+    companion object {
+        @Volatile var instance: CollectorService? = null
+        // 저장 후 새 행 id 알림 (Flutter 화면이 열려 있을 때만 연결됨)
+        @Volatile var onInsert: ((Long) -> Unit)? = null
+        private const val TAG = "Loopseen"
+        private const val DUMP_TAG = "LoopseenDump"
+        private const val THROTTLE_MS = 3000L
+        private const val CHROME = "com.android.chrome"
+    }
+
+    private lateinit var db: CaptureDb
+    private val filter = SensitiveFilter(Apps.sensitive)
+    private val deduper = Deduper()
+    private val stale = StaleWatch()
+    private var enabled: Set<String> = emptySet()
+    private var lastDumpAt = 0L
+    private var lastSensitivePkg: String? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var trailingPending = false
+    private var trailingPkg: String? = null
+    private var kakaoBrowser = false
+    private var kakaoCheckedAt = 0L
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        enabled = Prefs.enabledApps(this)
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+        db = CaptureDb(this)
+        enabled = Prefs.enabledApps(this)
+        getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
+        // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
+        val seeded = try {
+            db.since(System.currentTimeMillis() - 10 * 60_000L).onEach { (id, c) -> deduper.saved(c, id) }.size
+        } catch (e: Exception) { Log.w(TAG, "seed failed", e); 0 }
+        Log.d(TAG, "collector connected, enabled=$enabled seeded=$seeded")
+    }
+
+    override fun onDestroy() {
+        instance = null
+        handler.removeCallbacksAndMessages(null)
+        getSharedPreferences("loopseen_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefListener)
+        if (::db.isInitialized) db.close()
+        super.onDestroy()
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) return
+        val type = event.eventType
+        if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return
+        val evPkg = event.packageName?.toString() ?: return
+        if (evPkg in Apps.ignored) return
+
+        // 카톡 인앱 브라우저인지는 주소창 뷰 ID가 있는지로만 판단 (ID로 찾기만 하고 채팅 화면 글자는 읽지 않음).
+        // 화면 전환 이벤트의 className은 액티비티 이름일 때도, FrameLayout일 때도 있어서 못 믿음 (S25 실측).
+        if (evPkg == Apps.KAKAO && Apps.KAKAO in enabled) {
+            val now = System.currentTimeMillis()
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || now - kakaoCheckedAt >= THROTTLE_MS) {
+                kakaoCheckedAt = now
+                val was = kakaoBrowser
+                kakaoBrowser = rootInActiveWindow?.let {
+                    it.packageName == Apps.KAKAO && it.findAccessibilityNodeInfosByViewId(KakaoBrowserRule.ADDRESS_BAR_ID).isNotEmpty()
+                } ?: false
+                if (was != kakaoBrowser) Log.d(TAG, "kakao browser=$kakaoBrowser")
+            }
+        }
+
+        // 민감 앱: 화면은 안 읽고 앱 전환 때 한 번만 앱+시간 기록 (세션이 끊기지 않게)
+        if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) {
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evPkg != lastSensitivePkg) {
+                lastSensitivePkg = evPkg
+                save(Capture(evPkg, null, null, null, null, System.currentTimeMillis()))
+            }
+            return
+        }
+        lastSensitivePkg = null
+        if (evPkg !in enabled) return
+
+        val now = System.currentTimeMillis()
+        val wait = THROTTLE_MS - (now - lastDumpAt)
+        if (wait > 0) {
+            // 쓰로틀 중 들어온 마지막 화면도 놓치지 않게 창이 끝날 때 한 번 더 읽음
+            // (유튜브 재생 화면은 로딩 이벤트가 몰려 온 뒤 조용해져서, 이게 없으면 다 그려진 화면을 못 읽음)
+            trailingPkg = evPkg
+            if (!trailingPending) {
+                trailingPending = true
+                handler.postDelayed({ trailingPending = false; trailingPkg?.let(::read) }, wait)
+            }
+            return
+        }
+        read(evPkg)
+    }
+
+    // 카톡 토글이 켜져 있고 지금 인앱 브라우저 화면일 때만 true
+    private fun isBrowserScreen(pkg: String) = pkg == Apps.KAKAO && kakaoBrowser && pkg in enabled
+
+    private fun read(evPkg: String) {
+        if (evPkg !in enabled) return
+        // 쓰로틀 뒤 다시 읽는 사이에 채팅으로 돌아갔을 수 있음
+        if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) return
+        val now = System.currentTimeMillis()
+        lastDumpAt = now
+        val root = rootInActiveWindow ?: return
+        // 이벤트 패키지가 아니라 실제로 읽은 루트의 패키지로 판정 (앱 전환 순간 어긋남 방지)
+        val pkg = root.packageName?.toString() ?: return
+        if (pkg != evPkg) return
+
+        val nodes = mutableListOf<Node>()
+        collect(root, 0, nodes)
+        // 크롬은 주소창을 트리 맨 끝에 둬서 긴 문서에선 700개 상한에 잘린다(위키 메기, S25 실측) → ID로 따로 찾아 붙임
+        if (pkg == CHROME && nodes.none { it.shortId == "url_bar" }) {
+            root.findAccessibilityNodeInfosByViewId("$CHROME:id/url_bar").firstOrNull()?.let {
+                nodes += Node(it.text?.toString(), null, it.viewIdResourceName, it.className?.toString(), 0, it.isVisibleToUser)
+            }
+        }
+        if (File(filesDir, "dump_on").exists()) dump(pkg, nodes)
+        val c = Rules.extract(pkg, nodes, now)
+        // 규칙이 뭔가 뽑았으면(중복이라 안 저장돼도) 규칙은 살아 있음. 계속 못 뽑으면 앱 업데이트로 깨졌을 수 있음
+        if (c == null) {
+            if (pkg !in Apps.sensitive && stale.onRead(pkg, now)) Health.notifyStale(this, pkg)
+            return
+        }
+        stale.onSaved(pkg)
+        save(c, browserScreen = pkg in Apps.sensitive)
+    }
+
+    // 개발용: files/dump_on 파일이 있을 때만 노드 구조를 로그로 남긴다(규칙 만들 때 참고)
+    private fun dump(pkg: String, nodes: List<Node>) {
+        Log.d(DUMP_TAG, "=== DUMP pkg=$pkg nodes=${nodes.size}")
+        for (n in nodes) {
+            if (n.text == null && n.desc == null && n.id == null) continue
+            Log.d(DUMP_TAG, "${"  ".repeat(n.depth)}${if (n.visible) "" else "~"}[${n.cls?.substringAfterLast('.')}] id=${n.id?.substringAfter(":id/")} text=${n.text?.take(400)} desc=${n.desc?.take(400)}")
+        }
+        Log.d(DUMP_TAG, "=== END")
+    }
+
+    private fun save(raw: Capture, browserScreen: Boolean = false) {
+        val c = filter.apply(raw, browserScreen)
+        try {
+            val id = when (val d = deduper.decide(c)) {
+                Decision.Skip -> return
+                Decision.Insert -> db.insert(c).also { deduper.saved(c, it) }
+                is Decision.Update -> d.id.also { db.replace(it, c); deduper.saved(c, it, replaced = it) }
+            }
+            Log.d(TAG, "saved id=$id pkg=${c.pkg} title=${c.title?.take(40)}")
+            onInsert?.invoke(id)
+        } catch (e: Exception) {
+            Log.w(TAG, "insert failed", e)
+        }
+    }
+
+    private fun collect(node: AccessibilityNodeInfo?, depth: Int, out: MutableList<Node>) {
+        if (node == null || depth > 16 || out.size > 700) return
+        out += Node(
+            node.text?.toString()?.takeIf { it.isNotBlank() },
+            node.contentDescription?.toString()?.takeIf { it.isNotBlank() },
+            node.viewIdResourceName,
+            node.className?.toString(),
+            depth,
+            node.isVisibleToUser,
+        )
+        for (i in 0 until node.childCount) collect(node.getChild(i), depth + 1, out)
+    }
+
+    override fun onInterrupt() {}
+}

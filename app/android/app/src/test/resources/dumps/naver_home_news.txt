@@ -1,0 +1,655 @@
+  [ViewPager] id=mainPager text=null desc=null
+      [ViewGroup] id=homeScrollContainer text=null desc=null
+        [RecyclerView] id=nativeHomeRecycler text=null desc=null
+            [ViewGroup] id=adLayout text=null desc=null
+              [FrameLayout] id=null text=null desc=자리톡 월세환급 서비스 안내
+                [ImageView] id=null text=null desc=광고 이미지
+            [RecyclerView] id=recycler_view text=null desc=null
+                [TextView] id=weatherText text=맑음 desc=null
+                [TextView] id=temperature text=14.1° desc=null
+                [TextView] id=regionName text=서울 desc=null
+                [Button] id=firstContentLayout text=null desc=1,325.10, 하락 0.14%, 미국USD
+                  [TextView] id=priceTextView text=1,325.10 desc=null
+                  [TextView] id=rateTextView text=0.14% desc=하락 0.14%
+                  [TextView] id=nameTextView text=미국USD desc=null
+                [Button] id=firstContentLayout text=null desc=7,676.77, 상승 0.70%, S&P 500
+                  [TextView] id=priceTextView text=7,676.77 desc=null
+                  [TextView] id=rateTextView text=0.70% desc=상승 0.70%
+                  [TextView] id=nameTextView text=S&P 500 desc=null
+              [TextView] id=titleTextView text=멤버십이라면 넾다 혜택 더블 폭발! desc=null
+          [Button] id=content text=null desc=엔돌핀, 종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과?
+            [ImageView] id=moreButton text=null desc=종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과?, 옵션 더보기
+            [TextView] id=channelTitle text=엔돌핀 desc=null
+            [TextView] id=title text=종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과? desc=null
+          [Button] id=content text=null desc=악동 김블루, 읽기만해도 기빨리는 게시글 #김블루
+            [ImageView] id=moreButton text=null desc=읽기만해도 기빨리는 게시글 #김블루, 옵션 더보기
+            [TextView] id=channelTitle text=악동 김블루 desc=null
+            [TextView] id=title text=읽기만해도 기빨리는 게시글 #김블루 desc=null
+          [Button] id=content text=null desc=더쉬운찬 theeasychan, #더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박
+            [ImageView] id=moreButton text=null desc=#더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박 문질러가며 깨끗이 씻어 준비합니
+            [TextView] id=channelTitle text=더쉬운찬 theeasychan desc=null
+            [TextView] id=title text=#더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박 문질러가며 깨끗이 씻어 준비합니 desc=null
+          [ViewGroup] id=rank4AdAssetContainer text=null desc=null
+            [FrameLayout] id=rank4AdMedia text=null desc=null
+              [ImageView] id=null text=null desc=광고 이미지
+            [FrameLayout] id=rank4AdChoices text=null desc=null
+              [ImageView] id=null text=null desc=광고 옵션
+            [ImageView] id=channelThumbnail text=null desc=광고 이미지
+            [TextView] id=channelTitle text=가연 desc=null
+            [TextView] id=adText text=광고 desc=null
+            [TextView] id=title text=간단 테스트로 이상형 확인하기 desc=null
+      [ViewGroup] id=searchBarRootView text=null desc=검색어 또는 URL 입력, 버튼
+        [ViewGroup] id=customSearchBarLogoViewGroup text=null desc=네이버, 버튼
+        [FrameLayout] id=searchBarLensViewGroup text=null desc=렌즈 검색, 버튼
+        [FrameLayout] id=searchBarAiViewGroup text=null desc=AI 검색, 버튼
+      [ImageView] id=notiImageView text=null desc=알림, 새 항목, 5개 있음
+      [ImageView] id=slideMenuView text=null desc=메뉴
+      [ViewGroup] id=payView text=null desc=null
+        [ImageView] id=payImageView text=null desc=네이버페이, 버튼
+    [HorizontalScrollView] id=categoryTab text=null desc=null
+        [TextView] id=titleTextView text=뉴스 desc=선택됨 뉴스 2 페이지 중, 1 페이지
+        [TextView] id=titleTextView text=엔터 desc=엔터
+        [TextView] id=titleTextView text=스포츠 desc=스포츠
+        [ImageView] id=bitmapTitleImageView text=null desc=AND2BLE 쇼케이스
+        [TextView] id=titleTextView text=쇼핑 desc=쇼핑
+        [TextView] id=titleTextView text=경제 desc=경제
+        [TextView] id=titleTextView text=패션뷰티 desc=패션뷰티
+        [TextView] id=titleTextView text=여행맛집 desc=여행맛집
+        [TextView] id=titleTextView text=카·테크 desc=카·테크
+        [TextView] id=titleTextView text=지식 desc=지식
+        [TextView] id=titleTextView text=리빙푸드 desc=리빙푸드
+        [TextView] id=titleTextView text=건강 desc=건강
+        [TextView] id=titleTextView text=게임 desc=게임
+        [TextView] id=titleTextView text=웹툰 desc=웹툰
+        [TextView] id=titleTextView text=우리동네 desc=우리동네
+      [ImageView] id=editPanelButton text=null desc=판관리
+    [ViewGroup] id=searchBarViewSquare text=null desc=검색어 또는 URL 입력, 버튼
+      [ImageView] id=searchBarLogoImageView text=null desc=네이버, 버튼
+      [ImageView] id=searchBarSearchIconImageView text=null desc=검색
+    [ViewPager] id=pagerContents text=null desc=null
+      [WebView] id=webview text=null desc=null
+          [WebView] id=null text=NAVER desc=null
+            [TextView] id=null text=언론사편집 desc=null
+            [View] id=null text=null desc=기자
+              [TextView] id=null text=기자 desc=null
+            [View] id=null text=null desc=연재
+              [TextView] id=null text=연재 desc=null
+            [View] id=null text=null desc=MY
+              [TextView] id=null text=MY desc=null
+            [TextView] id=null text=속보 desc=null
+            [View] id=null text=null desc=전국 곳곳 한파주의보...“밤 9시부터 기온 뚝” 경기일보
+              [TextView] id=null text=전국 곳곳 한파주의보...“밤 9시부터 기온 뚝” desc=null
+              [TextView] id=null text=경기일보 desc=null
+            [View] id=null text=null desc=민주 "주진우, 의원직 내려놓고 사이버 레커로 전향하라" 맹공 부산일보
+              [TextView] id=null text=민주 "주진우, 의원직 내려놓고 사이버 레커로 전향하라" 맹공 desc=null
+              [TextView] id=null text=부산일보 desc=null
+            [View] id=null text=null desc=정부 “1인당 국민소득 4만 달러 눈앞” 한경비즈니스
+              [TextView] id=null text=정부 “1인당 국민소득 4만 달러 눈앞” desc=null
+              [TextView] id=null text=한경비즈니스 desc=null
+            [View] id=null text=null desc=與 "'무책임한 의혹제기' 주진우, 사이버 레커로 전향하라" 직격 국제신문
+              [TextView] id=null text=與 "'무책임한 의혹제기' 주진우, 사이버 레커로 전향하라" 직격 desc=null
+              [TextView] id=null text=국제신문 desc=null
+            [View] id=null text=null desc='중수청장 국무회의 참석'.. 李 대통령 "비정상의 정상화" 전주MBC
+              [TextView] id=null text='중수청장 국무회의 참석'.. 李 대통령 "비정상의 정상화" desc=null
+              [TextView] id=null text=전주MBC desc=null
+            [Button] id=null text=  속보 닫기 desc=null
+            [View] id=null text=null desc=연합뉴스 10월 27일 11:33
+              [TextView] id=null text=연합뉴스 desc=null
+              [TextView] id=null text=10월 27일 11:33 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=李대통령, 중수청장 국무회의 참석에 "비정상의 정상화"
+              [TextView] id=null text=李대통령, 중수청장 국무회의 참석에 "비정상의 정상화" desc=null
+            [View] id=null text=null desc='사후 계엄선포문' 강의구 前부속실장 징역 1년 6개월 확정
+              [TextView] id=null text='사후 계엄선포문' 강의구 前부속실장 징역 1년 6개월 확정 desc=null
+            [View] id=null text=null desc=공무원연금 수령나이 65세까지 상향 합헌…4대4로 '팽팽'
+              [TextView] id=null text=공무원연금 수령나이 65세까지 상향 합헌…4대4로 '팽팽' desc=null
+            [View] id=null text=null desc=수형자가 유유히 교도소 정문 걸어나갔다? 천안서 '황당' 해프닝
+              [TextView] id=null text=수형자가 유유히 교도소 정문 걸어나갔다? 천안서 '황당' 해프닝 desc=null
+            [View] id=null text=null desc=뉴시스 10월 27일 11:46
+              [TextView] id=null text=뉴시스 desc=null
+              [TextView] id=null text=10월 27일 11:46 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=이 대통령 "유럽 시위 반면교사 삼아 내수 개선 총력…주택착공 실적도 높여야"(종합)
+              [TextView] id=null text=이 대통령 "유럽 시위 반면교사 삼아 내수 개선 총력…주택착공 실적도 높여야"(종합) desc=null
+            [View] id=null text=null desc='월급 순삭' 韓직장인 월급 중앙값 371만원…한 달 뒤 11만원 남아
+              [TextView] id=null text='월급 순삭' 韓직장인 월급 중앙값 371만원…한 달 뒤 11만원 남아 desc=null
+            [View] id=null text=null desc=임성근 징역 3년 확정…채상병 유족 "형량, 원통함 금할 수 없어"(종합)
+              [TextView] id=null text=임성근 징역 3년 확정…채상병 유족 "형량, 원통함 금할 수 없어"(종합) desc=null
+            [View] id=null text=null desc=네타냐후, 총선 앞두고 이란 위협 강조…군사행동 압박 의혹도
+              [TextView] id=null text=네타냐후, 총선 앞두고 이란 위협 강조…군사행동 압박 의혹도 desc=null
+            [View] id=null text=null desc=YTN 10월 27일 11:44
+              [TextView] id=null text=YTN desc=null
+              [TextView] id=null text=10월 27일 11:44 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=  영상 이 대통령 "국무회의 참석, 정치적 중립 상관 없어...중수청 자율적으로 오라"
+              [TextView] id=null text=영상 desc=null
+              [TextView] id=null text=이 대통령 "국무회의 참석, 정치적 중립 상관 없어...중수청 자율적으로 오라" desc=null
+            [View] id=null text=null desc=김건희 추가 구속되나...오늘 오후 대법원 영장 심사
+              [TextView] id=null text=김건희 추가 구속되나...오늘 오후 대법원 영장 심사 desc=null
+            [View] id=null text=null desc=임성근 대법원 징역 3년 확정...채상병 순직 3년 3개월 만
+              [TextView] id=null text=임성근 대법원 징역 3년 확정...채상병 순직 3년 3개월 만 desc=null
+            [View] id=null text=null desc=인천 마전동 상가에서 가스 폭발...4명 부상
+              [TextView] id=null text=인천 마전동 상가에서 가스 폭발...4명 부상 desc=null
+            [TextView] id=null text=방송뉴스 desc=null
+            [Button] id=null text=  방송뉴스 도움말 desc=null
+            [View] id=null text=null desc=LIVE YTN
+              [TextView] id=null text=LIVE desc=null
+              [TextView] id=null text=YTN desc=null
+            [View] id=null text=null desc=LIVE KBS
+              [TextView] id=null text=LIVE desc=null
+              [TextView] id=null text=KBS desc=null
+            [View] id=null text=null desc=LIVE SBS
+              [TextView] id=null text=LIVE desc=null
+              [TextView] id=null text=SBS desc=null
+            [View] id=null text=null desc=LIVE 연합뉴스TV
+              [TextView] id=null text=LIVE desc=null
+              [TextView] id=null text=연합뉴스TV desc=null
+            [View] id=null text=null desc=SBS 10월 27일 11:23
+              [TextView] id=null text=SBS desc=null
+              [TextView] id=null text=10월 27일 11:23 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=이 대통령 "다시는 국가의 부재로 억울한 죽음 반복되지 않아야"
+              [TextView] id=null text=이 대통령 "다시는 국가의 부재로 억울한 죽음 반복되지 않아야" desc=null
+            [View] id=null text=null desc='채상병 순직' 임성근 징역 3년형 확정…사고 1196일 만
+              [TextView] id=null text='채상병 순직' 임성근 징역 3년형 확정…사고 1196일 만 desc=null
+            [View] id=null text=null desc=한라산 하산하던 50대 쓰러져…심정지 상태로 병원 이송
+              [TextView] id=null text=한라산 하산하던 50대 쓰러져…심정지 상태로 병원 이송 desc=null
+            [View] id=null text=null desc=무려 660kg 훔쳐가놓고…내놓은 '황당 주장'
+              [TextView] id=null text=무려 660kg 훔쳐가놓고…내놓은 '황당 주장' desc=null
+            [View] id=null text=null desc=KBS 10월 27일 11:37
+              [TextView] id=null text=KBS desc=null
+              [TextView] id=null text=10월 27일 11:37 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=[속보] 대법, ‘해병 순직’ 임성근 전 사단장 징역 3년 확정
+              [TextView] id=null text=[속보] 대법, ‘해병 순직’ 임성근 전 사단장 징역 3년 확정 desc=null
+            [View] id=null text=null desc=[단독] 성과금도 ‘군인 몰아주기’…군무원은 3백만 원까지 ‘차별’
+              [TextView] id=null text=[단독] 성과금도 ‘군인 몰아주기’…군무원은 3백만 원까지 ‘차별’ desc=null
+            [View] id=null text=null desc=이태원 참사 4주기 앞두고…이 대통령 “국가 부재로 억울한 죽음 반복 안 돼” [지금뉴스]
+              [TextView] id=null text=이태원 참사 4주기 앞두고…이 대통령 “국가 부재로 억울한 죽음 반복 안 돼” [지금뉴스] desc=null
+            [View] id=null text=null desc=15년 전 아들 따라 모은 포켓몬 카드…경매서 28억 낙찰 [잇슈 SNS]
+              [TextView] id=null text=15년 전 아들 따라 모은 포켓몬 카드…경매서 28억 낙찰 [잇슈 SNS] desc=null
+            [TextView] id=null text=이슈NOW를 구독해보세요 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [View] id=null text=null desc=구독 설정
+              [TextView] id=null text=구독 설정 desc=null
+            [View] id=null text=null desc=> 이재명 정부 JTBC
+              [TextView] id=null text=> desc=null
+              [TextView] id=null text=이재명 정부 desc=null
+              [TextView] id=null text=JTBC desc=null
+            [ToggleButton] id=null text=  구독 desc=null
+            [View] id=null text=null desc=10월 27일 11:25 이 대통령, 중수청장에 "한 달에 한 번쯤은 국무회의 오라"
+              [TextView] id=null text=10월 27일 11:25 desc=null
+              [TextView] id=null text=이 대통령, 중수청장에 "한 달에 한 번쯤은 국무회의 오라" desc=null
+            [View] id=null text=null desc=  동영상 10월 27일 07:45 이 대통령 "농지 빼앗는 조사 아냐"…CPTPP는 "피할 수 없어"
+              [TextView] id=null text=동영상 desc=null
+              [TextView] id=null text=10월 27일 07:45 desc=null
+              [TextView] id=null text=이 대통령 "농지 빼앗는 조사 아냐"…CPTPP는 "피할 수 없어" desc=null
+            [View] id=null text=null desc=10월 26일 21:22 국방장관 "전작권 전환 연도, 한·미 긴밀히 협의 중"
+              [TextView] id=null text=10월 26일 21:22 desc=null
+              [TextView] id=null text=국방장관 "전작권 전환 연도, 한·미 긴밀히 협의 중" desc=null
+            [TextView] id=null text=#이재명정부 desc=null
+            [View] id=null text=null desc=> 2차 종합특검 머니투데이
+              [TextView] id=null text=> desc=null
+              [TextView] id=null text=2차 종합특검 desc=null
+              [TextView] id=null text=머니투데이 desc=null
+            [ToggleButton] id=null text=  구독 desc=null
+            [View] id=null text=null desc=> 12·3 내란사태 후폭풍 노컷뉴스
+              [TextView] id=null text=> desc=null
+              [TextView] id=null text=12·3 내란사태 후폭풍 desc=null
+              [TextView] id=null text=노컷뉴스 desc=null
+            [ToggleButton] id=null text=  구독 desc=null
+            [View] id=null text=null desc=> 특검 강원도민일보
+              [TextView] id=null text=> desc=null
+              [TextView] id=null text=특검 desc=null
+              [TextView] id=null text=강원도민일보 desc=null
+            [ToggleButton] id=null text=  구독 desc=null
+            [View] id=null text=null desc=> 흔들리는 유럽 머니투데이
+              [TextView] id=null text=> desc=null
+              [TextView] id=null text=흔들리는 유럽 desc=null
+              [TextView] id=null text=머니투데이 desc=null
+            [ToggleButton] id=null text=  구독 desc=null
+            [Button] id=null text=다른 이슈 더보기   현재 1 /   전체 5 desc=null
+            [View] id=null text=null desc=MBN 10월 27일 11:30
+              [TextView] id=null text=MBN desc=null
+              [TextView] id=null text=10월 27일 11:30 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=특검, 올림픽공원 핸드볼경기장 압수수색…선거서류·CCTV 확보
+              [TextView] id=null text=특검, 올림픽공원 핸드볼경기장 압수수색…선거서류·CCTV 확보 desc=null
+            [View] id=null text=null desc=[속보] '사후 계엄선포문' 강의구 전 부속실장 징역 1년 6개월 확정
+              [TextView] id=null text=[속보] '사후 계엄선포문' 강의구 전 부속실장 징역 1년 6개월 확정 desc=null
+            [View] id=null text=null desc='로또 청약' 당첨된 걸그룹 멤버, 아파트 목격담 화제
+              [TextView] id=null text='로또 청약' 당첨된 걸그룹 멤버, 아파트 목격담 화제 desc=null
+            [View] id=null text=null desc="차도, 몸도 괜찮네요"…충돌 사고 뜻밖에 문자 '뭉클' [포크뉴스]
+              [TextView] id=null text="차도, 몸도 괜찮네요"…충돌 사고 뜻밖에 문자 '뭉클' [포크뉴스] desc=null
+            [View] id=null text=null desc=MBC 10월 27일 11:35
+              [TextView] id=null text=MBC desc=null
+              [TextView] id=null text=10월 27일 11:35 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=[속보] '사후 계엄선포문' 강의구 전 대통령실 부속실장, 징역 1년 6개월 확정
+              [TextView] id=null text=[속보] '사후 계엄선포문' 강의구 전 대통령실 부속실장, 징역 1년 6개월 확정 desc=null
+            [View] id=null text=null desc="조용히 해라" 아파트 도서관서 초등생 흉기 위협한 20대 남성 검거
+              [TextView] id=null text="조용히 해라" 아파트 도서관서 초등생 흉기 위협한 20대 남성 검거 desc=null
+            [View] id=null text=null desc="내 아이 약 못 사게 해주세요"‥약국·당국에 읍소했지만 '속수무책'
+              [TextView] id=null text="내 아이 약 못 사게 해주세요"‥약국·당국에 읍소했지만 '속수무책' desc=null
+            [View] id=null text=null desc="5.18은 거절했어야! 불매"‥또 배우 향해 터진 공격
+              [TextView] id=null text="5.18은 거절했어야! 불매"‥또 배우 향해 터진 공격 desc=null
+            [TextView] id=null text=언론사별 심층기획 desc=null
+            [View] id=null text=null desc=오세훈 항소심 무죄 한겨레
+              [TextView] id=null text=오세훈 항소심 무죄 desc=null
+              [TextView] id=null text=한겨레 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=오세훈, ‘법원 응원’ 야당 의원들과 만찬…“통합도 정치도 잘하자”
+              [TextView] id=null text=오세훈, ‘법원 응원’ 야당 의원들과 만찬…“통합도 정치도 잘하자” desc=null
+            [View] id=null text=null desc=한겨레
+              [TextView] id=null text=한겨레 desc=null
+            [View] id=null text=null desc=‘오세훈 무죄’에 민주 “조희대 탄핵”…국힘 “이 대통령 재판 속개” 맞서
+              [TextView] id=null text=‘오세훈 무죄’에 민주 “조희대 탄핵”…국힘 “이 대통령 재판 속개” 맞서 desc=null
+            [View] id=null text=null desc=한겨레
+              [TextView] id=null text=한겨레 desc=null
+            [View] id=null text=null desc=한경 프리미엄9 한국경제
+              [TextView] id=null text=한경 프리미엄9 desc=null
+              [TextView] id=null text=한국경제 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=[단독] "연 4% 이자가 어디냐"…삼성전자도 수십조 굴린다
+              [TextView] id=null text=[단독] "연 4% 이자가 어디냐"…삼성전자도 수십조 굴린다 desc=null
+            [View] id=null text=null desc=한국경제
+              [TextView] id=null text=한국경제 desc=null
+            [View] id=null text=null desc=[단독] 에코프로, 中 배터리사에 양극재 조단위 납품
+              [TextView] id=null text=[단독] 에코프로, 中 배터리사에 양극재 조단위 납품 desc=null
+            [View] id=null text=null desc=한국경제
+              [TextView] id=null text=한국경제 desc=null
+            [View] id=null text=null desc=correct
+            [View] id=null text=null desc=한국경제TV 10월 27일 11:16
+              [TextView] id=null text=한국경제TV desc=null
+              [TextView] id=null text=10월 27일 11:16 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc="계좌 열어보느니 묵혀두고 관망"…투자자들 달려간 곳
+              [TextView] id=null text="계좌 열어보느니 묵혀두고 관망"…투자자들 달려간 곳 desc=null
+            [View] id=null text=null desc=대만 증시 56% 뛰었는데…한국이 놓친 결정적 차이
+              [TextView] id=null text=대만 증시 56% 뛰었는데…한국이 놓친 결정적 차이 desc=null
+            [View] id=null text=null desc="시끄럽게 떠든다"...20대 남성, '초등생 2명' 흉기로 위협했다 (종합)
+              [TextView] id=null text="시끄럽게 떠든다"...20대 남성, '초등생 2명' 흉기로 위협했다 (종합) desc=null
+            [View] id=null text=null desc="70 넘으면 나가라" 이어 또…연말 분위기 뒤숭숭한 MS [글로벌 pick]
+              [TextView] id=null text="70 넘으면 나가라" 이어 또…연말 분위기 뒤숭숭한 MS [글로벌 pick] desc=null
+            [View] id=null text=null desc=SBS Biz 10월 27일 10:36
+              [TextView] id=null text=SBS Biz desc=null
+              [TextView] id=null text=10월 27일 10:36 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=  영상 정보 새나가도 제때 몰랐다…KB 해킹 피해 2천명 더 나와
+              [TextView] id=null text=영상 desc=null
+              [TextView] id=null text=정보 새나가도 제때 몰랐다…KB 해킹 피해 2천명 더 나와 desc=null
+            [View] id=null text=null desc=코스피 4%대 급등…매수 사이드카 발동
+              [TextView] id=null text=코스피 4%대 급등…매수 사이드카 발동 desc=null
+            [View] id=null text=null desc=월급은 계좌를 스칠 뿐…닷새 후 평균 잔액 35%
+              [TextView] id=null text=월급은 계좌를 스칠 뿐…닷새 후 평균 잔액 35% desc=null
+            [View] id=null text=null desc=가을철 밥상 부담 커지나…꽃게·전어 2배 '껑충'
+              [TextView] id=null text=가을철 밥상 부담 커지나…꽃게·전어 2배 '껑충' desc=null
+            [TextView] id=null text=기자를 구독해보세요 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [View] id=null text=null desc=구독 설정
+              [TextView] id=null text=구독 설정 desc=null
+            [View] id=null text=null desc=국립창극단 완창판소리 '서진희의 심청가' 내달 공연
+              [TextView] id=null text=국립창극단 완창판소리 '서진희의 심청가' 내달 공연 desc=null
+            [View] id=null text=null desc=조윤희 기자
+              [TextView] id=null text=조윤희 기자 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=KCC글라스 홈씨씨, '비센티 인테리어필름' 리뉴얼 기념 무료 샘플 체험 이벤트 마련
+              [TextView] id=null text=KCC글라스 홈씨씨, '비센티 인테리어필름' 리뉴얼 기념 무료 샘플 체험 이벤트 마련 desc=null
+            [View] id=null text=null desc=전시윤 기자
+              [TextView] id=null text=전시윤 기자 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=“보험산업의 사회안전망·생산적금융 지원”
+              [TextView] id=null text=“보험산업의 사회안전망·생산적금융 지원” desc=null
+            [View] id=null text=null desc=정호원 기자
+              [TextView] id=null text=정호원 기자 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=청호나이스, 지식재산처 '직무발명보상 우수기업' 인증 획득
+              [TextView] id=null text=청호나이스, 지식재산처 '직무발명보상 우수기업' 인증 획득 desc=null
+            [View] id=null text=null desc=옥송이 기자
+              [TextView] id=null text=옥송이 기자 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=기자 모두 보기
+              [TextView] id=null text=기자 모두 보기 desc=null
+            [View] id=null text=null desc=뉴스1 10월 27일 11:44
+              [TextView] id=null text=뉴스1 desc=null
+              [TextView] id=null text=10월 27일 11:44 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=李대통령 "국무회의 참석, 정치중립과 관계없어…중수청장 꼭 안와도 돼"(종합)
+              [TextView] id=null text=李대통령 "국무회의 참석, 정치중립과 관계없어…중수청장 꼭 안와도 돼"(종합) desc=null
+            [View] id=null text=null desc=반도체 강세에 코스피·코스닥 4% 급등…코스피 '매수 사이드카'[장중시황]
+              [TextView] id=null text=반도체 강세에 코스피·코스닥 4% 급등…코스피 '매수 사이드카'[장중시황] desc=null
+            [View] id=null text=null desc='채상병 순직' 임성근 징역 3년 확정…유족 "부모 눈물 끝내 외면"(종합)
+              [TextView] id=null text='채상병 순직' 임성근 징역 3년 확정…유족 "부모 눈물 끝내 외면"(종합) desc=null
+            [View] id=null text=null desc='닥터X'가 좌파 드라마?…몸속 46년째 '5·18 총탄' 소재에 좌표찍기
+              [TextView] id=null text='닥터X'가 좌파 드라마?…몸속 46년째 '5·18 총탄' 소재에 좌표찍기 desc=null
+            [View] id=null text=null desc=연합뉴스TV 10월 27일 11:40
+              [TextView] id=null text=연합뉴스TV desc=null
+              [TextView] id=null text=10월 27일 11:40 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=  영상 [속보] 강원·충청·영남·호남 '한파주의보' 발표
+              [TextView] id=null text=영상 desc=null
+              [TextView] id=null text=[속보] 강원·충청·영남·호남 '한파주의보' 발표 desc=null
+            [View] id=null text=null desc='채상병 순직' 임성근 전 사단장 징역 3년 확정…사고 발생 3년 3개월만
+              [TextView] id=null text='채상병 순직' 임성근 전 사단장 징역 3년 확정…사고 발생 3년 3개월만 desc=null
+            [View] id=null text=null desc=선관위 특검, 올공 첫 압수수색…CCTV 사전 확보
+              [TextView] id=null text=선관위 특검, 올공 첫 압수수색…CCTV 사전 확보 desc=null
+            [View] id=null text=null desc=코스피 4%대 급등에 '매수 사이드카' 발동…5,700선 회복
+              [TextView] id=null text=코스피 4%대 급등에 '매수 사이드카' 발동…5,700선 회복 desc=null
+            [TextView] id=null text=연재를 구독해보세요 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [View] id=null text=null desc=구독 설정
+              [TextView] id=null text=구독 설정 desc=null
+            [View] id=null text=null desc=AI 반등장서 삼성전기·삼성전자 담은 ‘상위 1%’…SK하닉은 순매도 1위
+              [TextView] id=null text=AI 반등장서 삼성전기·삼성전자 담은 ‘상위 1%’…SK하닉은 순매도 1위 desc=null
+            [View] id=null text=null desc=주식 초고수는 지금
+              [TextView] id=null text=주식 초고수는 지금 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc="전자전기 제안서에 '비리 사업들' 포함"…'기밀유출'의 산은 어찌 넘으려나
+              [TextView] id=null text="전자전기 제안서에 '비리 사업들' 포함"…'기밀유출'의 산은 어찌 넘으려나 desc=null
+            [View] id=null text=null desc=취재파일
+              [TextView] id=null text=취재파일 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=대구경찰청, 도박자금 세탁하고 수천억 챙긴 일당 적발
+              [TextView] id=null text=대구경찰청, 도박자금 세탁하고 수천억 챙긴 일당 적발 desc=null
+            [View] id=null text=null desc=사건수첩
+              [TextView] id=null text=사건수첩 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=머스크-베이조스, 달 착륙 정면승부…우주급유 VS 다단로켓
+              [TextView] id=null text=머스크-베이조스, 달 착륙 정면승부…우주급유 VS 다단로켓 desc=null
+            [View] id=null text=null desc=곽노필의 미래창
+              [TextView] id=null text=곽노필의 미래창 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=연재 모두 보기
+              [TextView] id=null text=연재 모두 보기 desc=null
+            [View] id=null text=null desc=JTBC 10월 27일 11:11
+              [TextView] id=null text=JTBC desc=null
+              [TextView] id=null text=10월 27일 11:11 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=대법, '채상병 순직' 임성근 전 사단장 징역 3년 확정
+              [TextView] id=null text=대법, '채상병 순직' 임성근 전 사단장 징역 3년 확정 desc=null
+            [View] id=null text=null desc='사후 계엄선포문 작성' 강의구 전 부속실장 징역 1년 6개월 확정
+              [TextView] id=null text='사후 계엄선포문 작성' 강의구 전 부속실장 징역 1년 6개월 확정 desc=null
+            [View] id=null text=null desc=아기 몸에 구더기, 27시간 방치…친모는 '신생아 사망 보험금' 검색했다
+              [TextView] id=null text=아기 몸에 구더기, 27시간 방치…친모는 '신생아 사망 보험금' 검색했다 desc=null
+            [View] id=null text=null desc="존재감 확실하네" 홀로 우뚝 솟은 독도…네이버 지도 호평
+              [TextView] id=null text="존재감 확실하네" 홀로 우뚝 솟은 독도…네이버 지도 호평 desc=null
+            [View] id=null text=null desc=TV조선 10월 27일 11:44
+              [TextView] id=null text=TV조선 desc=null
+              [TextView] id=null text=10월 27일 11:44 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=김지용 중수청장 또 국무회의 참석…李 "비정상의 정상화" 재반박
+              [TextView] id=null text=김지용 중수청장 또 국무회의 참석…李 "비정상의 정상화" 재반박 desc=null
+            [View] id=null text=null desc=[단독] 민주당, 신천지 교인 집단 가입 규모 1만 명 이상 될 듯…오늘 의총서 '규모' 공유
+              [TextView] id=null text=[단독] 민주당, 신천지 교인 집단 가입 규모 1만 명 이상 될 듯…오늘 의총서 '규모' 공유 desc=null
+            [View] id=null text=null desc=[단독] "부패한 냄새" 신고에 드러난 쓸쓸한 죽음…정동영 장관 지역구서 탈북민 고독사
+              [TextView] id=null text=[단독] "부패한 냄새" 신고에 드러난 쓸쓸한 죽음…정동영 장관 지역구서 탈북민 고독사 desc=null
+            [View] id=null text=null desc="소방관 빨대 맞다…왜 영웅 대접하나" 누리꾼 '갑론을박'
+              [TextView] id=null text="소방관 빨대 맞다…왜 영웅 대접하나" 누리꾼 '갑론을박' desc=null
+            [TextView] id=null text=언론사별 심층기획 desc=null
+            [View] id=null text=null desc=소방관 처우 문제 오마이뉴스
+              [TextView] id=null text=소방관 처우 문제 desc=null
+              [TextView] id=null text=오마이뉴스 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=현직 소방관이 느끼는 참담함... 우린 방치된 것이나 다름 없다
+              [TextView] id=null text=현직 소방관이 느끼는 참담함... 우린 방치된 것이나 다름 없다 desc=null
+            [View] id=null text=null desc=오마이뉴스
+              [TextView] id=null text=오마이뉴스 desc=null
+            [View] id=null text=null desc=빨대 대신 국화꽃 한 송이... 소방관들의 절제된 분노
+              [TextView] id=null text=빨대 대신 국화꽃 한 송이... 소방관들의 절제된 분노 desc=null
+            [View] id=null text=null desc=오마이뉴스
+              [TextView] id=null text=오마이뉴스 desc=null
+            [View] id=null text=null desc=뉴스 더 보기 MBC
+              [TextView] id=null text=뉴스 더 보기 desc=null
+              [TextView] id=null text=MBC desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=  재생새간 00:46 [PD수첩 예고] 암살자(들), 누가 선을 넘었는가
+              [TextView] id=null text=재생새간 desc=null
+              [TextView] id=null text=00:46 desc=null
+              [TextView] id=null text=[PD수첩 예고] 암살자(들), 누가 선을 넘었는가 desc=null
+            [View] id=null text=null desc=MBC
+              [TextView] id=null text=MBC desc=null
+            [View] id=null text=null desc=[단독] '납 빼는 주사' 570개, 건강검진 직전 처방 쏟아졌다
+              [TextView] id=null text=[단독] '납 빼는 주사' 570개, 건강검진 직전 처방 쏟아졌다 desc=null
+            [View] id=null text=null desc=MBC
+              [TextView] id=null text=MBC desc=null
+            [View] id=null text=null desc=채널A 10월 27일 11:38
+              [TextView] id=null text=채널A desc=null
+              [TextView] id=null text=10월 27일 11:38 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=이 대통령 “중수청장 국무회의 참석, 비정상의 정상화 일환”
+              [TextView] id=null text=이 대통령 “중수청장 국무회의 참석, 비정상의 정상화 일환” desc=null
+            [View] id=null text=null desc=“김 여사, ‘일반인’ 자격으로 골프 예약…혜택 받지 않았다”
+              [TextView] id=null text=“김 여사, ‘일반인’ 자격으로 골프 예약…혜택 받지 않았다” desc=null
+            [View] id=null text=null desc=박근령 “아버지를 악인으로 2번 돌아가시게 할 순 없다” 영화 ‘암살자(들)’에 ‘작심 발언’ [현장영상]
+              [TextView] id=null text=박근령 “아버지를 악인으로 2번 돌아가시게 할 순 없다” 영화 ‘암살자(들)’에 ‘작심 발언’ [현장영상] desc=null
+            [View] id=null text=null desc=尹 “소설도 개연성 있어야…어쩌다 국가가 이리 망가졌나” [현장영상]
+              [TextView] id=null text=尹 “소설도 개연성 있어야…어쩌다 국가가 이리 망가졌나” [현장영상] desc=null
+            [View] id=null text=null desc=머니투데이 10월 27일 11:44
+              [TextView] id=null text=머니투데이 desc=null
+              [TextView] id=null text=10월 27일 11:44 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=앤트로픽 상장 기대 반도체주 불붙였다...롤러코스피 5700선 공방
+              [TextView] id=null text=앤트로픽 상장 기대 반도체주 불붙였다...롤러코스피 5700선 공방 desc=null
+            [View] id=null text=null desc=신규 전문의 상급종합병원 근무 감소…성인 68.5% "비급여 관리해야"
+              [TextView] id=null text=신규 전문의 상급종합병원 근무 감소…성인 68.5% "비급여 관리해야" desc=null
+            [View] id=null text=null desc=에이치케이, 독일 전시회 성료…"폴란드 딜러망 확보"
+              [TextView] id=null text=에이치케이, 독일 전시회 성료…"폴란드 딜러망 확보" desc=null
+            [View] id=null text=null desc=결혼식 한달만 식물인간 된 며느리...병수발 17년만 시모에게 "엄마"
+              [TextView] id=null text=결혼식 한달만 식물인간 된 며느리...병수발 17년만 시모에게 "엄마" desc=null
+            [TextView] id=null text=언론사별 심층기획 desc=null
+            [View] id=null text=null desc=사진이 '더' 팩트다 더팩트
+              [TextView] id=null text=사진이 '더' 팩트다 desc=null
+              [TextView] id=null text=더팩트 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=고 최형우 전 장관 영결식에서 마주한 여야 대표 [TF사진관]
+              [TextView] id=null text=고 최형우 전 장관 영결식에서 마주한 여야 대표 [TF사진관] desc=null
+            [View] id=null text=null desc=더팩트
+              [TextView] id=null text=더팩트 desc=null
+            [View] id=null text=null desc=구직 응원 메시지 붙이는 장항준 감독-김은희 작가 부부와 이환주 KB국민은행장 [TF사진관]
+              [TextView] id=null text=구직 응원 메시지 붙이는 장항준 감독-김은희 작가 부부와 이환주 KB국민은행장 [TF사진관] desc=null
+            [View] id=null text=null desc=더팩트
+              [TextView] id=null text=더팩트 desc=null
+            [View] id=null text=null desc=심층기획 TV조선
+              [TextView] id=null text=심층기획 desc=null
+              [TextView] id=null text=TV조선 desc=null
+            [Button] id=null text=  구독 desc=null
+            [View] id=null text=null desc=  재생새간 02:07 [단독] 이화영, '200~300쪽' 재심 청구서 작성…형집행정지도 추진
+              [TextView] id=null text=재생새간 desc=null
+              [TextView] id=null text=02:07 desc=null
+              [TextView] id=null text=[단독] 이화영, '200~300쪽' 재심 청구서 작성…형집행정지도 추진 desc=null
+            [View] id=null text=null desc=TV조선
+              [TextView] id=null text=TV조선 desc=null
+            [View] id=null text=null desc=  재생새간 03:18 [뉴스더] 투표지분류기 해킹 여부까지…부정선거 의혹 전반 검증
+              [TextView] id=null text=재생새간 desc=null
+              [TextView] id=null text=03:18 desc=null
+              [TextView] id=null text=[뉴스더] 투표지분류기 해킹 여부까지…부정선거 의혹 전반 검증 desc=null
+            [View] id=null text=null desc=TV조선
+              [TextView] id=null text=TV조선 desc=null
+            [TextView] id=null text=각 언론사가 직접 콘텐츠를 편집합니다. desc=null
+            [Button] id=null text=가   글자작게보기 desc=null
+            [Button] id=null text=가   글자크게보기 desc=null
+            [Button] id=null text=  공유하기 desc=null
+            [Button] id=null text=  최상단으로 이동 desc=null
+            [View] id=null text=null desc=로그아웃
+              [TextView] id=null text=로그아웃 desc=null
+            [View] id=null text=null desc=전체서비스
+              [TextView] id=null text=전체서비스 desc=null
+            [View] id=null text=null desc=PC버전
+              [TextView] id=null text=PC버전 desc=null
+            [View] id=null text=null desc=이용약관
+              [TextView] id=null text=이용약관 desc=null
+            [View] id=null text=null desc=개인정보처리방침
+              [TextView] id=null text=개인정보처리방침 desc=null
+            [View] id=null text=null desc=검색마케팅
+              [TextView] id=null text=검색마케팅 desc=null
+            [TextView] id=null text=청소년 보호 책임자 : 이정규 desc=null
+      [WebView] id=webview text=null desc=null
+          [WebView] id=null text=NAVER desc=null
+            [TextView] id=null text=MY뉴스 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [View] id=null text=null desc=숨김설정
+              [TextView] id=null text=숨김설정 desc=null
+            [TextView] id=null text=보고 싶지 않은 언론사를 desc=null
+            [TextView] id=null text=선택할 수 있어요. desc=null
+            [View] id=null text=  20's desc=null
+            [View] id=null text=  My뉴스 desc=null
+            [TextView] id=null text=속보 desc=null
+            [View] id=null text=null desc=전국 곳곳 한파주의보...“밤 9시부터 기온 뚝” 경기일보
+              [TextView] id=null text=전국 곳곳 한파주의보...“밤 9시부터 기온 뚝” desc=null
+              [TextView] id=null text=경기일보 desc=null
+            [View] id=null text=null desc=민주 "주진우, 의원직 내려놓고 사이버 레커로 전향하라" 맹공 부산일보
+              [TextView] id=null text=민주 "주진우, 의원직 내려놓고 사이버 레커로 전향하라" 맹공 desc=null
+              [TextView] id=null text=부산일보 desc=null
+            [View] id=null text=null desc=정부 “1인당 국민소득 4만 달러 눈앞” 한경비즈니스
+              [TextView] id=null text=정부 “1인당 국민소득 4만 달러 눈앞” desc=null
+              [TextView] id=null text=한경비즈니스 desc=null
+            [View] id=null text=null desc=與 "'무책임한 의혹제기' 주진우, 사이버 레커로 전향하라" 직격 국제신문
+              [TextView] id=null text=與 "'무책임한 의혹제기' 주진우, 사이버 레커로 전향하라" 직격 desc=null
+              [TextView] id=null text=국제신문 desc=null
+            [View] id=null text=null desc='중수청장 국무회의 참석'.. 李 대통령 "비정상의 정상화" 전주MBC
+              [TextView] id=null text='중수청장 국무회의 참석'.. 李 대통령 "비정상의 정상화" desc=null
+              [TextView] id=null text=전주MBC desc=null
+            [Button] id=null text=  속보 닫기 desc=null
+            [TextView] id=null text=20대는 desc=null
+            [TextView] id=null text=오늘 이 뉴스 desc=null
+            [View] id=null text=null desc=[단독] 국내 최대 '제네시스 광주' 문 연다…정의선의 '고객 중심' 전략 거점
+              [TextView] id=null text=[단독] 국내 최대 '제네시스 광주' 문 연다…정의선의 '고객 중심' 전략 거점 desc=null
+            [View] id=null text=null desc=아이뉴스24
+              [TextView] id=null text=아이뉴스24 desc=null
+            [View] id=null text=null desc="집에 있고 싶은데…" 씨 마른 재택근무, 채용공고도 줄었다
+              [TextView] id=null text="집에 있고 싶은데…" 씨 마른 재택근무, 채용공고도 줄었다 desc=null
+            [View] id=null text=null desc=한국경제
+              [TextView] id=null text=한국경제 desc=null
+            [View] id=null text=null desc="3억 더 준비했는데…" 유명 유튜버, 아이폰 듀오에 '당혹' [이슈+] 한국경제
+              [TextView] id=null text="3억 더 준비했는데…" 유명 유튜버, 아이폰 듀오에 '당혹' [이슈+] desc=null
+              [TextView] id=null text=한국경제 desc=null
+            [View] id=null text=null desc=  관련기사개수 70
+              [TextView] id=null text=관련기사개수 desc=null
+              [TextView] id=null text=70 desc=null
+            [View] id=null text=null desc=에버랜드 유튜브 구독자 200만명 돌파…여행·레저업계 최초 서울경제
+              [TextView] id=null text=에버랜드 유튜브 구독자 200만명 돌파…여행·레저업계 최초 desc=null
+              [TextView] id=null text=서울경제 desc=null
+            [View] id=null text=null desc=  AI 요약 제공, 관련기사개수 28
+              [TextView] id=null text=AI 요약 제공, 관련기사개수 desc=null
+              [TextView] id=null text=28 desc=null
+            [View] id=null text=null desc=[속보] '채상병 순직' 임성근 전 사단장 징역 3년 확정 연합뉴스TV
+              [TextView] id=null text=[속보] '채상병 순직' 임성근 전 사단장 징역 3년 확정 desc=null
+              [TextView] id=null text=연합뉴스TV desc=null
+            [View] id=null text=null desc=  관련기사개수 40
+              [TextView] id=null text=관련기사개수 desc=null
+              [TextView] id=null text=40 desc=null
+            [View] id=null text=null desc=룰라 “누구의 뒷마당도 되지 않을것”… ‘親트럼프 우향우’ 멈춰 세운 브라질 동아일보
+              [TextView] id=null text=룰라 “누구의 뒷마당도 되지 않을것”… ‘親트럼프 우향우’ 멈춰 세운 브라질 desc=null
+              [TextView] id=null text=동아일보 desc=null
+            [TextView] id=null text=경제 desc=null
+            [TextView] id=null text= 뉴스 브리핑 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [Button] id=null text=연 3.6% 성장, 반도체 호황에 4% 전망   관련기사개수 70 desc=null
+            [Button] id=null text=셀트리온 3분기 매출·영업이익 역대 최대   관련기사개수 37 desc=null
+            [Button] id=null text=코스피 5700선 회복, 매수 사이드카 발동   관련기사개수 26 desc=null
+            [Button] id=null text=판다 슈바오, 30일부터 첫 공개   new   관련기사개수 28 desc=null
+            [Button] id=null text=SK하이닉스 추가주주환원 60조 전망   관련기사개수 53 desc=null
+            [Button] id=null text=브리핑 더보기   현재 1 /   전체 2 desc=null
+            [TextView] id=null text=20대가 많이 본 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [View] id=null text=null desc=“김포 스타벅스 창밖에 북한군 자주포?”…애기봉 사진 진위 ‘논란’
+              [TextView] id=null text=“김포 스타벅스 창밖에 북한군 자주포?”…애기봉 사진 진위 ‘논란’ desc=null
+            [View] id=null text=null desc=경기일보
+              [TextView] id=null text=경기일보 desc=null
+            [View] id=null text=null desc=[단독] 성과금도 ‘군인 몰아주기’…군무원은 3백만 원까지 ‘차별’
+              [TextView] id=null text=[단독] 성과금도 ‘군인 몰아주기’…군무원은 3백만 원까지 ‘차별’ desc=null
+            [View] id=null text=null desc=KBS
+              [TextView] id=null text=KBS desc=null
+            [View] id=null text=null desc="집에 있고 싶은데…" 씨 마른 재택근무, 채용공고도 줄었다
+              [TextView] id=null text="집에 있고 싶은데…" 씨 마른 재택근무, 채용공고도 줄었다 desc=null
+            [View] id=null text=null desc=한국경제
+              [TextView] id=null text=한국경제 desc=null
+            [View] id=null text=null desc=공무원연금 수령나이 65세까지 상향 합헌…4대4로 '팽팽'
+              [TextView] id=null text=공무원연금 수령나이 65세까지 상향 합헌…4대4로 '팽팽' desc=null
+            [View] id=null text=null desc=연합뉴스
+              [TextView] id=null text=연합뉴스 desc=null
+            [View] id=null text=null desc=“니하오, 니하오” 조롱에 손흥민 멈춰섰다…인종차별 영상 발칵
+              [TextView] id=null text=“니하오, 니하오” 조롱에 손흥민 멈춰섰다…인종차별 영상 발칵 desc=null
+            [View] id=null text=null desc=중앙일보
+              [TextView] id=null text=중앙일보 desc=null
+            [TextView] id=null text=20대 요즘 키워드 desc=null
+            [ToggleButton] id=null text=  도움말 desc=null
+            [Button] id=null text=  키워드 내 기사 목록 desc=null
+            [TextView] id=null text=# desc=null
+            [TextView] id=null text=포스코 노사 desc=null
+            [View] id=null text=null desc=내달 2일부터 무기한파업 예고했는데…포스코 노사 교섭은 '아직'
+              [TextView] id=null text=내달 2일부터 무기한파업 예고했는데…포스코 노사 교섭은 '아직' desc=null
+            [View] id=null text=null desc=뉴스1
+              [TextView] id=null text=뉴스1 desc=null
+            [View] id=null text=null desc=포스코 노사 28차례 교섭에도 평행선…노조 무기한 파업 예고
+              [TextView] id=null text=포스코 노사 28차례 교섭에도 평행선…노조 무기한 파업 예고 desc=null
+            [View] id=null text=null desc=연합뉴스
+              [TextView] id=null text=연합뉴스 desc=null
+            [View] id=null text=null desc=포스코 노사 협상 장기화…노조, 다음 달 '무기한 파업' 예고
+              [TextView] id=null text=포스코 노사 협상 장기화…노조, 다음 달 '무기한 파업' 예고 desc=null
+            [View] id=null text=null desc=SBS Biz
+              [TextView] id=null text=SBS Biz desc=null
+            [Button] id=null text=  키워드 내 기사 목록 desc=null
+            [TextView] id=null text=# desc=null
+            [TextView] id=null text=부산시설공단 이사장 desc=null
+            [View] id=null text=null desc=전재수, 부산시설공단 이사장 후보자 지명 철회…“소통·협치 우선 고려”
+              [TextView] id=null text=전재수, 부산시설공단 이사장 후보자 지명 철회…“소통·협치 우선 고려” desc=null
+            [View] id=null text=null desc=전재수, 부산시설공단 이사장 후보자 지명 철회…“소통·협치 우선 고려”
+              [TextView] id=null text=전재수, 부산시설공단 이사장 후보자 지명 철회…“소통·협치 우선 고려” desc=null
+            [View] id=null text=null desc=서울신문
+              [TextView] id=null text=서울신문 desc=null
+            [View] id=null text=null desc=‘보은·낙하산 인사’ 논란에 결국 백기…부산시설공단 이사장 후보자 자진사퇴…시의회와 갈등 일단락?
+              [TextView] id=null text=‘보은·낙하산 인사’ 논란에 결국 백기…부산시설공단 이사장 후보자 자진사퇴…시의회와 갈등 일단락? desc=null
+            [View] id=null text=null desc=문화일보
+              [TextView] id=null text=문화일보 desc=null
+            [View] id=null text=null desc=부산시설공단 이사장 후보자 지명 철회…"자진사퇴 의사 수용"
+              [TextView] id=null text=부산시설공단 이사장 후보자 지명 철회…"자진사퇴 의사 수용" desc=null
+            [View] id=null text=null desc=연합뉴스
+              [TextView] id=null text=연합뉴스 desc=null
+            [Button] id=null text=  키워드 내 기사 목록 desc=null
+            [TextView] id=null text=# desc=null
+            [TextView] id=null text=유엔 안보리 desc=null
+            [View] id=null text=null desc=북한, 유엔 안보리에 "지뢰 폭발은 한국 자작극"…군사 대응 경고
+              [TextView] id=null text=북한, 유엔 안보리에 "지뢰 폭발은 한국 자작극"…군사 대응 경고 desc=null
+            [View] id=null text=null desc=북한, 유엔 안보리에 "지뢰 폭발은 한국 자작극"…군사 대응 경고
+              [TextView] id=null text=북한, 유엔 안보리에 "지뢰 폭발은 한국 자작극"…군사 대응 경고 desc=null
+            [View] id=null text=null desc=주간조선
+              [TextView] id=null text=주간조선 desc=null
+            [View] id=null text=null desc=北, 유엔 안보리에 서한…“지뢰폭발은 한국 자작극” 주장
+              [TextView] id=null text=北, 유엔 안보리에 서한…“지뢰폭발은 한국 자작극” 주장 desc=null
+            [View] id=null text=null desc=조세일보
+              [TextView] id=null text=조세일보 desc=null
+            [Button] id=null text=  키워드 내 기사 목록 desc=null
+            [TextView] id=null text=# desc=null
+            [TextView] id=null text=유튜브 desc=null
+            [View] id=null text=null desc=유튜브 가족 할인 '쏙' 빠진 한국..."왜 한국만" 불만에 구글이 내놓은 해명 [자막뉴스]
+              [TextView] id=null text=유튜브 가족 할인 '쏙' 빠진 한국..."왜 한국만" 불만에 구글이 내놓은 해명 [자막뉴스] desc=null
+            [View] id=null text=null desc=  재생새간 02:32 유튜브 가족 할인 '쏙' 빠진 한국..."왜 한국만" 불만에 구글이 내놓은 해명 [자막뉴스]
+              [TextView] id=null text=재생새간 desc=null
+              [TextView] id=null text=02:32 desc=null
+              [TextView] id=null text=유튜브 가족 할인 '쏙' 빠진 한국..."왜 한국만" 불만에 구글이 내놓은 해명 [자막뉴스] desc=null
+            [View] id=null text=null desc=YTN
+              [TextView] id=null text=YTN desc=null
+            [View] id=null text=null desc=판다 인기에… 에버랜드 유튜브 구독 200만명 돌파
+              [TextView] id=null text=판다 인기에… 에버랜드 유튜브 구독 200만명 돌파 desc=null
+            [View] id=null text=null desc=서울신문
+              [TextView] id=null text=서울신문 desc=null
+            [View] id=null text=null desc=유튜브로 배운 AI 해커, 대기업·병원 뚫었다
+              [TextView] id=null text=유튜브로 배운 AI 해커, 대기업·병원 뚫었다 desc=null
+            [View] id=null text=null desc=뉴시스
+              [TextView] id=null text=뉴시스 desc=null
+            [Button] id=null text=  키워드 내 기사 목록 desc=null
+            [TextView] id=null text=# desc=null
+            [TextView] id=null text=아이폰 듀오 desc=null
+            [View] id=null text=null desc=329만원 애플 첫 폴더블폰 '아이폰 듀오'…출시 직후 화면 파손 주장
+              [TextView] id=null text=329만원 애플 첫 폴더블폰 '아이폰 듀오'…출시 직후 화면 파손 주장 desc=null
+            [View] id=null text=null desc=329만원 애플 첫 폴더블폰 '아이폰 듀오'…출시 직후 화면 파손 주장
+              [TextView] id=null text=329만원 애플 첫 폴더블폰 '아이폰 듀오'…출시 직후 화면 파손 주장 desc=null
+            [View] id=null text=null desc=강원도민일보
+              [TextView] id=null text=강원도민일보 desc=null
+            [View] id=null text=null desc=아이폰 듀오 파손 논란 속 국내 힌지업체 "우리 부품 결함 아냐"
+              [TextView] id=null text=아이폰 듀오 파손 논란 속 국내 힌지업체 "우리 부품 결함 아냐" desc=null
+            [View] id=null text=null desc=뉴시스
+              [TextView] id=null text=뉴시스 desc=null
+            [View] id=null text=null desc=  재생새간 03:55 '329만 원' 돈값 못 하나…애플 '아이폰 듀오' 화면 '쩍'[랭킹뉴스]
+              [TextView] id=null text=재생새간 desc=null

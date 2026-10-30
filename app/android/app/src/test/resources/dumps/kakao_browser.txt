@@ -1,0 +1,109 @@
+      [LinearLayout] id=action_bar_root text=null desc=null
+        [FrameLayout] id=android:id/content text=null desc=null
+          [FrameLayout] id=protection text=null desc=null
+            [FrameLayout] id=root_view text=null desc=null
+              [FrameLayout] id=webview_content text=null desc=null
+                [ScrollView] id=root text=null desc=null
+                  [LinearLayout] id=appbar_layout text=null desc=null
+                      [LinearLayout] id=webview_navi_controls text=null desc=null
+                        [FrameLayout] id=webview_navi_close_button text=null desc=닫기 버튼
+                        [LinearLayout] id=webview_navi_center text=null desc=null
+                            [EditText] id=webview_navi_address_bar text=blog.enlyth.com desc=null
+                            [ImageView] id=navi_gradient text=null desc=null
+                          [ImageButton] id=webview_navi_font_size_button text=null desc=글자 크기 조정
+                        [FrameLayout] id=webview_navi_share_button text=null desc=채팅방에 보내기 버튼
+                        [FrameLayout] id=webview_navi_store_page_button text=null desc=페이지 접기 버튼
+                      [View] id=webview_underline text=null desc=null
+                  [RelativeLayout] id=webview_layout text=null desc=null
+                        [View] id=null text=null desc=enlyth.
+                          [TextView] id=null text=enlyth desc=null
+                          [TextView] id=null text=. desc=null
+                        [View] id=null text=null desc=posts
+                          [TextView] id=null text=posts desc=null
+                        [View] id=null text=null desc=tags
+                          [TextView] id=null text=tags desc=null
+                        [View] id=null text=null desc=rss
+                          [TextView] id=null text=rss desc=null
+                        [Button] id=theme-toggle text=null desc=Toggle colour theme
+                        [TextView] id=null text=Oldest GUI application that still runs on Windows 11 desc=null
+                        [TextView] id=null text=26 October 2026 desc=null
+                        [TextView] id=null text=· desc=null
+                        [TextView] id=null text=2 min read desc=null
+                        [View] id=null text=null desc=#windows
+                          [TextView] id=null text=#windows desc=null
+                        [View] id=null text=null desc=#gui
+                          [TextView] id=null text=#gui desc=null
+                        [TextView] id=null text=Early investigation desc=null
+                        [TextView] id=null text=For a while I’ve been wondering about a silly question, which is, what’s the oldest application with a GUI that will still run on Windows 11 without modifications or emulation. desc=null
+                        [TextView] id=null text=Given Windows’ excellent backwards compatibility, I expected the answer to be something impressively old. desc=null
+                        [TextView] id=null text=Sadly, Windows 11 can’t run 16-bit Windows programs by itself, because 64-bit Windows has no  desc=null
+                        [View] id=null text=null desc=NTVDM
+                          [TextView] id=null text=NTVDM desc=null
+                        [TextView] id=null text=, so we’re going to have to find something from the early NT era. desc=null
+                        [TextView] id=null text=I remember asking this question a while ago on an anonymous forum, where someone pointed me to  desc=null
+                        [View] id=null text=null desc=Win32s
+                          [TextView] id=null text=Win32s desc=null
+                        [TextView] id=null text=, and suggested to find an early release version of it with  desc=null
+                        [TextView] id=null text=FREECELL.exe desc=null
+                        [TextView] id=null text=. desc=null
+                        [TextView] id=null text=So I did exactly that, and lo and behold,  desc=null
+                        [TextView] id=null text=FREECELL.EXE desc=null
+                        [TextView] id=null text= with a date modified of  desc=null
+                        [TextView] id=null text=22-Feb-93 desc=null
+                        [TextView] id=null text= running and fully playable, without any changes on the latest version of Windows 11: desc=null
+                        [TextView] id=null text=At the time of this post, that’s a 33 years and 8 months old application, which is impressively almost as old as me. desc=null
+                        [TextView] id=null text=So I kinda thought “cool”, considered this a solved mystery and forgot about it shortly afterwards. But for some reason, this question popped into my mind again lately and this time I decided to dig deeper to see if I can find something older. desc=null
+                        [TextView] id=null text=Further efforts desc=null
+                        [TextView] id=null text=Digging through old Windows versions on the Internet Archive, I found some early NT 3.1 pre-release versions that seemed promising, but the main issue seemed to be either incompatibility with today’s executable format or API changes that came later in development. desc=null
+                        [TextView] id=null text=The earliest 1991 versions used a draft PE format not compatible with modern Windows, and builds up to mid-1992 assumed the  desc=null
+                        [View] id=null text=null desc=cdecl
+                          [TextView] id=null text=cdecl desc=null
+                        [TextView] id=null text= calling convention instead of  desc=null
+                        [TextView] id=null text=stdcall desc=null
+                        [TextView] id=null text= for Windows API calls, so arguments would get removed twice, as such: desc=null
+                        [TextView] id=null text=push hwnd          ; 4 bytes of args call [ShowWindow]  ; Win11 ShowWindow is stdcall, ends with "ret 4" and removes them add  esp, 4        ; the 1992 caller removes them again desc=null
+                        [TextView] id=null text=Which would understandably cause the program to crash. desc=null
+                        [TextView] id=null text=There was one application that caught my eye though, from Build 347, and that was  desc=null
+                        [TextView] id=null text=CDPLAYER.EXE desc=null
+                        [TextView] id=null text=, linked on  desc=null
+                        [TextView] id=null text=16-Nov-1992 desc=null
+                        [TextView] id=null text=. By then the calling convention was fixed, but the other programs in that build crash in their bundled C runtime.  desc=null
+                        [TextView] id=null text=CDPLAYER.EXE desc=null
+                        [TextView] id=null text= avoids that by using the system’s  desc=null
+                        [TextView] id=null text=crtdll.dll desc=null
+                        [TextView] id=null text=, and Windows 11 still ships a  desc=null
+                        [TextView] id=null text=crtdll.dll desc=null
+                        [TextView] id=null text= in  desc=null
+                        [TextView] id=null text=SysWOW64 desc=null
+                        [TextView] id=null text=. desc=null
+                        [TextView] id=null text=If you start the program, you get something like this: desc=null
+                        [TextView] id=null text=That is because, duh, my computer doesn’t have a CD-ROM drive. But you can use a small DLL ( desc=null
+                        [TextView] id=null text=cdemu.dll desc=null
+                        [TextView] id=null text=) to emulate one with some fake audio data and actually get it to play audio: desc=null
+                        [TextView] id=null text=Pretty cool for a program that’s almost 34 years old! desc=null
+                        [TextView] id=null text=What if we cheat? desc=null
+                        [TextView] id=null text=So earlier I mentioned that 16-bit programs are out of the picture because they are no longer supported. desc=null
+                        [TextView] id=null text=But if you want, you can use something like  desc=null
+                        [View] id=null text=null desc=otvdm
+                          [TextView] id=null text=otvdm desc=null
+                        [TextView] id=null text= to run older Windows applications. desc=null
+                        [TextView] id=null text=Behold, a fully playable version of  desc=null
+                        [TextView] id=null text=REVERSI.EXE desc=null
+                        [TextView] id=null text= dated  desc=null
+                        [TextView] id=null text=15-Nov-1985 desc=null
+                        [TextView] id=null text= running on Windows 11, taken from Windows 1.01: desc=null
+                        [TextView] id=null text=And although using  desc=null
+                        [TextView] id=null text=otvdm desc=null
+                        [TextView] id=null text= does feel like cheating, I thought it was cool enough to include in this post. desc=null
+                        [TextView] id=null text=© 2026 enlyth desc=null
+                        [View] id=null text=null desc=github
+                          [TextView] id=null text=github desc=null
+                        [TextView] id=null text= ·  desc=null
+                        [View] id=null text=null desc=rss
+                          [TextView] id=null text=rss desc=null
+              [RelativeLayout] id=webview_bottom_navigation text=null desc=null
+                [LinearLayout] id=bottom_navigation_layer text=null desc=null
+                  [ImageButton] id=back text=null desc=이전
+                  [ImageButton] id=forward text=null desc=다음
+                  [ImageButton] id=refresh text=null desc=새로고침
+                  [ImageButton] id=more text=null desc=더보기 버튼

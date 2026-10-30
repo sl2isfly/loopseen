@@ -1,0 +1,273 @@
+      [View] id=null text=null desc=주요서비스 바로가기
+        [TextView] id=null text=주요서비스 바로가기 desc=null
+      [View] id=null text=null desc=본문 바로가기
+        [TextView] id=null text=본문 바로가기 desc=null
+      [View] id=null text=null desc=매체정보 바로가기
+        [TextView] id=null text=매체정보 바로가기 desc=null
+      [View] id=null text=null desc=로그인 바로가기
+        [TextView] id=null text=로그인 바로가기 desc=null
+      [View] id=null text=null desc=기사검색 바로가기
+        [TextView] id=null text=기사검색 바로가기 desc=null
+      [View] id=null text=null desc=www.idomin
+      [View] id=null text=null desc=자치
+        [TextView] id=null text=자치 desc=null
+      [View] id=null text=null desc=경제
+        [TextView] id=null text=경제 desc=null
+      [View] id=null text=null desc=사회
+        [TextView] id=null text=사회 desc=null
+      [View] id=null text=null desc=지역
+        [TextView] id=null text=지역 desc=null
+      [View] id=null text=null desc=문화
+        [TextView] id=null text=문화 desc=null
+      [View] id=null text=null desc=체육
+        [TextView] id=null text=체육 desc=null
+      [View] id=null text=null desc=시민기자
+        [TextView] id=null text=시민기자 desc=null
+      [View] id=null text=null desc=오피니언
+        [TextView] id=null text=오피니언 desc=null
+      [View] id=null text=null desc=후원하기
+        [TextView] id=null text=후원하기 desc=null
+      [Button] id=siwouv-dd-anchor text= desc=null
+      [Button] id=null text=null desc=기사검색
+      [Button] id=all-section-btn text=null desc=전체메뉴
+      [TextView] id=null text=스크롤 이동 상태바 desc=null
+      [View] id=null text=null desc=지역
+        [TextView] id=null text=지역 desc=null
+      [View] id=null text=null desc= 양산
+        [TextView] id=null text= desc=null
+        [TextView] id=null text=양산 desc=null
+      [TextView] id=null text=양산시 중앙동민 화합한마당 행사 desc=null
+      [TextView] id=null text=이현희 기자  desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=입력 2026.10.27 11:32 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=댓글 0 desc=null
+      [View] id=null text=null desc=구글 선호 매체로 추가↗
+        [TextView] id=null text=구글 선호 매체로 추가↗ desc=null
+      [Button] id=null text=null desc=공유
+      [Button] id=null text=null desc=기사스크랩
+      [Button] id=null text=null desc=인쇄
+      [Button] id=8s3pco-dd-anchor text=글자크기 desc=null
+      [TextView] id=null text=양산시 중앙동행정복지센터는 ‘2026년 중앙동민 화합한마당’ 행사를 양산초등학교 운동장에서 열었다고 27일 밝혔다. desc=null
+      [TextView] id=null text=행사에는 동민 500여 명이 참여한 가운데 시립합창단 축하공연을 시작으로 체육대회와 주민 노래자랑 등 다채로운 프로그램을 선보이며 주민 화합과  desc=null
+      [TextView] id=null text=/이현희 기자 desc=null
+      [TextView] id=null text=저작권자 © 경남도민일보 무단전재 및 재배포, AI학습 및 활용 금지 desc=null
+      [Button] id=null text=좋아요 0 desc=null
+      [Button] id=null text=슬퍼요 0 desc=null
+      [Button] id=null text=화나요 0 desc=null
+      [Button] id=null text=추천 0 desc=null
+      [Button] id=null text=반대 0 desc=null
+      [View] id=null text=null desc=이현희 기자
+        [TextView] id=null text=이현희 기자 desc=null
+      [View] id=null text=null desc=hee@idomin.com
+        [TextView] id=null text=hee@idomin.com desc=null
+      [View] id=null text=null desc=다른 기사 보기
+        [TextView] id=null text=다른 기사 보기 desc=null
+      [TextView] id=null text=경남도민일보 기자 desc=null
+      [TextView] id=null text=키워드 desc=null
+      [View] id=null text=null desc=#경남
+        [TextView] id=null text=#경남 desc=null
+      [View] id=null text=null desc=#양산
+        [TextView] id=null text=#양산 desc=null
+      [View] id=null text=null desc=#중앙동
+        [TextView] id=null text=#중앙동 desc=null
+      [View] id=null text=null desc=#화합
+        [TextView] id=null text=#화합 desc=null
+      [View] id=null text=null desc=#축제
+        [TextView] id=null text=#축제 desc=null
+      [View] id=null text=null desc=support
+      [TextView] id=null text=댓글  desc=null
+      [TextView] id=null text=0 desc=null
+      [EditText] id=guestName text=null desc=null
+      [EditText] id=guestPassword text=null desc=null
+      [EditText] id=cmtContent text=null desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text= / 400 desc=null
+      [Button] id=null text=등록 desc=null
+      [TextView] id=null text=댓글 정렬 desc=null
+      [Button] id=null text=최신순 desc=null
+      [Button] id=null text=추천순 desc=null
+      [Button] id=null text=답글순 desc=null
+      [Button] id=null text= BEST댓글 desc=null
+      [View] id=null text=null desc=금요일밤
+        [TextView] id=null text=금요일밤 desc=null
+        [View] id=null text=“기형 출산”...소 축사 주인 분통 터지는 이유 desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=“기형 출산”...소 축사 주인 분통 터지는 이유
+            [TextView] id=null text=“기형 출산”...소 축사 주인 분통 터지는 이유 desc=null
+      [View] id=slick-slide00 text=1 desc=null
+        [Button] id=null text=1 desc=null
+      [TextView] id=null text=전체 desc=null
+      [TextView] id=null text=지역 desc=null
+      [TextView] id=null text=많이 본 기사 desc=null
+        [View] id=null text=1 10월 27일(음력 9월 17일) 오늘의 운세 2 창원시 올해 마지막 누비전 발행…‘950억 원 규모’ 3일부터 구매 가능 3 거제 고현항  desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=1 desc=null
+          [View] id=null text=null desc=10월 27일(음력 9월 17일) 오늘의 운세
+            [TextView] id=null text=10월 27일(음력 9월 17일) 오늘의 운세 desc=null
+          [TextView] id=null text=2 desc=null
+          [View] id=null text=null desc=창원시 올해 마지막 누비전 발행…‘950억 원 규모’ 3일부터 구매 가능
+            [TextView] id=null text=창원시 올해 마지막 누비전 발행…‘950억 원 규모’ 3일부터 구매 가능 desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=3 desc=null
+          [View] id=null text=null desc=거제 고현항 재개발 4단계 중단에 기약없는 문화공원·주차장
+            [TextView] id=null text=거제 고현항 재개발 4단계 중단에 기약없는 문화공원·주차장 desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=4 desc=null
+          [View] id=null text=null desc=홈플러스 마산점, 다음 달 18일까지 단전 유예
+            [TextView] id=null text=홈플러스 마산점, 다음 달 18일까지 단전 유예 desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=5 desc=null
+          [View] id=null text=null desc=지상록 창원시의원 “롯데백화점 마산점에 시민단체 공동 사무공간 마련해야”
+            [TextView] id=null text=지상록 창원시의원 “롯데백화점 마산점에 시민단체 공동 사무공간 마련해야” desc=null
+          [View] id=null text=null desc=articleView
+      [View] id=slick-slide10 text=1 desc=null
+        [Button] id=null text=1 desc=null
+        [View] id=null text=1 김해 상동면 행정복지센터·행복누림센터 ‘지역 공동체 공간’ 탄생 2 BAT 사천공장, 400년 역사 마을 식수원 복원 3 김해시장 “비수도권 desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=1 desc=null
+          [View] id=null text=null desc=김해 상동면 행정복지센터·행복누림센터 ‘지역 공동체 공간’ 탄생
+            [TextView] id=null text=김해 상동면 행정복지센터·행복누림센터 ‘지역 공동체 공간’ 탄생 desc=null
+          [TextView] id=null text=2 desc=null
+          [View] id=null text=null desc=BAT 사천공장, 400년 역사 마을 식수원 복원
+            [TextView] id=null text=BAT 사천공장, 400년 역사 마을 식수원 복원 desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=3 desc=null
+          [View] id=null text=null desc=김해시장 “비수도권 특례시 선정 적극 추진”
+            [TextView] id=null text=김해시장 “비수도권 특례시 선정 적극 추진” desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=4 desc=null
+          [View] id=null text=null desc=차석호 군수 “청년이 오고 정착해 미래 설계하는 젊은 함안 실현” [경남 단체장 취임 100일]
+            [TextView] id=null text=차석호 군수 “청년이 오고 정착해 미래 설계하는 젊은 함안 실현” [경남 단체장 취임 100일] desc=null
+          [View] id=null text=null desc=articleView
+          [TextView] id=null text=5 desc=null
+          [View] id=null text=null desc=양산시, 지역 제조업 디지털·AI 전환 기반 다진다
+            [TextView] id=null text=양산시, 지역 제조업 디지털·AI 전환 기반 다진다 desc=null
+          [View] id=null text=null desc=articleView
+      [View] id=slick-slide20 text=1 desc=null
+        [Button] id=null text=1 desc=null
+      [View] id=null text=null desc=기획·연재
+        [TextView] id=null text=기획·연재 desc=null
+        [View] id=null text=[경남家] 옛것의 숨결에 삶을 포개다 [경남家] 가족을 지켜봐 온 나무 곁에서 가족의 시간 품는 꿈의 둥지 [경남家] 파란 하늘이 잠을 깨우고  desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=[경남家] 옛것의 숨결에 삶을 포개다
+            [TextView] id=null text=[경남家] 옛것의 숨결에 삶을 포개다 desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=[경남家] 가족을 지켜봐 온 나무 곁에서 가족의 시간 품는 꿈의 둥지
+            [TextView] id=null text=[경남家] 가족을 지켜봐 온 나무 곁에서 가족의 시간 품는 꿈의 둥지 desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=[경남家] 파란 하늘이 잠을 깨우고 붉은 노을이 자장가 되는
+            [TextView] id=null text=[경남家] 파란 하늘이 잠을 깨우고 붉은 노을이 자장가 되는 desc=null
+      [Button] id=null text=null desc=prev
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text= / 3 desc=null
+      [Button] id=null text=null desc=next
+      [TextView] id=null text=이 시각 헤드라인 desc=null
+      [Button] id=null text=null desc=prev
+        [View] id=null text=밀폐공간 질식 예방 ‘기계식 청소’ 대체공법 도입 필요 desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=밀폐공간 질식 예방 ‘기계식 청소’ 대체공법 도입 필요
+            [TextView] id=null text=밀폐공간 질식 예방 ‘기계식 청소’ 대체공법 도입 필요 desc=null
+        [View] id=null text=국립창원대 “총장 선임 개정안 구성원 의견 듣겠다” desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=국립창원대 “총장 선임 개정안 구성원 의견 듣겠다”
+            [TextView] id=null text=국립창원대 “총장 선임 개정안 구성원 의견 듣겠다” desc=null
+        [View] id=null text=작은 쿠키에 담은 사랑과 정성, 누군가에게는 위안 [박수진의 나를 살린 사람들] desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=작은 쿠키에 담은 사랑과 정성, 누군가에게는 위안 [박수진의 나를 살린 사람들]
+            [TextView] id=null text=작은 쿠키에 담은 사랑과 정성, 누군가에게는 위안 [박수진의 나를 살린 사람들] desc=null
+        [View] id=null text=거제 고현항 재개발 4단계 중단에 기약없는 문화공원·주차장 desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=거제 고현항 재개발 4단계 중단에 기약없는 문화공원·주차장
+            [TextView] id=null text=거제 고현항 재개발 4단계 중단에 기약없는 문화공원·주차장 desc=null
+        [View] id=null text=김해시 위원회 6개 이상 중복 위촉 21명…9개 이상 중복도 4명 [돋보기] desc=null
+          [View] id=null text=null desc=articleView
+          [View] id=null text=null desc=김해시 위원회 6개 이상 중복 위촉 21명…9개 이상 중복도 4명 [돋보기]
+            [TextView] id=null text=김해시 위원회 6개 이상 중복 위촉 21명…9개 이상 중복도 4명 [돋보기] desc=null
+      [Button] id=null text=null desc=next
+      [TextView] id=null text=열독률 높은 기사 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=사관생도 최근 10년간 602명 자퇴…해군사관학교 144명
+        [TextView] id=null text=사관생도 최근 10년간 602명 자퇴…해군사관학교 144명 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=삼성중공업 협력업체 5곳 빚 138억 원…“하도급 거래 조사해야”
+        [TextView] id=null text=삼성중공업 협력업체 5곳 빚 138억 원…“하도급 거래 조사해야” desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=홈플러스 마산점 단전 위기…입점업체 어쩌나
+        [TextView] id=null text=홈플러스 마산점 단전 위기…입점업체 어쩌나 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=[사진뉴스] 황매산 ‘은빛 억새 물결’ 장관
+        [TextView] id=null text=[사진뉴스] 황매산 ‘은빛 억새 물결’ 장관 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=한화오션 ‘하청노동자 임금·복지·고용’ 단체교섭 의제 거부
+        [TextView] id=null text=한화오션 ‘하청노동자 임금·복지·고용’ 단체교섭 의제 거부 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=한국지엠 협약 종료 2년 앞…국내 생산·고용 유지 대책은 안갯속
+        [TextView] id=null text=한국지엠 협약 종료 2년 앞…국내 생산·고용 유지 대책은 안갯속 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=굴 제철 맞았지만 소비 위축에 애타는 양식업계
+        [TextView] id=null text=굴 제철 맞았지만 소비 위축에 애타는 양식업계 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=부울경 광역철도 양산 구간, 노선 선정 관심 고조
+        [TextView] id=null text=부울경 광역철도 양산 구간, 노선 선정 관심 고조 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=국감서 박민원 창원대 총장 ‘법인화·연임’ 논란 여야 질타
+        [TextView] id=null text=국감서 박민원 창원대 총장 ‘법인화·연임’ 논란 여야 질타 desc=null
+      [View] id=null text=null desc=articleView
+      [View] id=null text=null desc=현대위아 결국 방산도 정리…노조 “핵심 사업 졸속 매각”
+        [TextView] id=null text=현대위아 결국 방산도 정리…노조 “핵심 사업 졸속 매각” desc=null
+      [TextView] id=null text=주소: 경상남도 창원시 마산회원구 삼호로 38 (양덕동) desc=null
+      [TextView] id=null text=대표전화: 055-250-0100 desc=null
+      [TextView] id=null text=팩스: 055-250-0124 desc=null
+      [TextView] id=null text=법인명: 경남도민일보 주식회사 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=제호: 경남도민일보 desc=null
+      [TextView] id=null text=신문사업등록번호: 경남, 가00001 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=등록일: 1999-05-08 desc=null
+      [TextView] id=null text=인터넷신문등록번호: 경남, 아02575 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=등록일: 2022-12-13 desc=null
+      [TextView] id=null text=사업자등록번호: 608-81-33944 desc=null
+      [TextView] id=null text=발행인: 임용일 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=편집인: 정봉화 desc=null
+      [TextView] id=null text=| desc=null
+      [TextView] id=null text=청소년보호책임자: 김연수 desc=null
+      [TextView] id=null text=경남도민일보 모든 콘텐츠(영상, 기사, 사진)는 저작권법의 보호를 받는 바, 무단 전재와 복사, 배포 등을 금합니다. desc=null
+      [View] id=null text=null desc=매체소개
+        [TextView] id=null text=매체소개 desc=null
+      [View] id=null text=null desc=기사 제보
+        [TextView] id=null text=기사 제보 desc=null
+      [View] id=null text=null desc=독자권익위원
+        [TextView] id=null text=독자권익위원 desc=null
+      [View] id=null text=null desc=광고문의
+        [TextView] id=null text=광고문의 desc=null
+      [View] id=null text=null desc=이용약관
+        [TextView] id=null text=이용약관 desc=null
+      [View] id=null text=null desc=개인정보처리방침
+        [TextView] id=null text=개인정보처리방침 desc=null
+      [View] id=null text=null desc=청소년보호정책
+        [TextView] id=null text=청소년보호정책 desc=null
+      [View] id=null text=null desc=저작권보호정책
+        [TextView] id=null text=저작권보호정책 desc=null
+      [View] id=null text=null desc=이메일무단수집거부
+        [TextView] id=null text=이메일무단수집거부 desc=null
+      [TextView] id=null text=C desc=null
+      [View] id=null text=null desc=o
+        [TextView] id=null text=o desc=null
+      [TextView] id=null text=pyright by 경남도민일보  desc=null
+      [View] id=null text=null desc=All
+        [TextView] id=null text=All desc=null
+      [TextView] id=null text= rights reserved. desc=null
+      [View] id=null text=null desc=www.ndsoft.co
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=idomin.com/news/articleView.html?idxno=2018000 desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=31개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

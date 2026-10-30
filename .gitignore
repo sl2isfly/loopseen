@@ -1,0 +1,9 @@
+# 각 PC의 SDK 경로 (app/, legacy/title_lab은 자체 .gitignore가 있음)
+local.properties
+# 빌드 결과물
+.gradle/
+build/
+# IDE
+.idea/
+*.iml
+.vscode/

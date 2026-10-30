@@ -1,0 +1,155 @@
+      [LinearLayout] id=action_bar_root text=null desc=null
+        [FrameLayout] id=android:id/content text=null desc=null
+          [FrameLayout] id=protection text=null desc=null
+            [FrameLayout] id=root_view text=null desc=null
+              [FrameLayout] id=webview_content text=null desc=null
+                [ScrollView] id=root text=null desc=null
+                  [LinearLayout] id=appbar_layout text=null desc=null
+                      [LinearLayout] id=webview_navi_controls text=null desc=null
+                        [FrameLayout] id=webview_navi_close_button text=null desc=닫기 버튼
+                        [LinearLayout] id=webview_navi_center text=null desc=null
+                            [EditText] id=webview_navi_address_bar text=ko.wikipedia.org desc=null
+                            [ImageView] id=navi_gradient text=null desc=null
+                          [ImageButton] id=webview_navi_font_size_button text=null desc=글자 크기 조정
+                        [FrameLayout] id=webview_navi_share_button text=null desc=채팅방에 보내기 버튼
+                        [FrameLayout] id=webview_navi_store_page_button text=null desc=페이지 접기 버튼
+                      [View] id=webview_underline text=null desc=null
+                  [RelativeLayout] id=webview_layout text=null desc=null
+                        [View] id=null text=null desc=%ED%96%A5%EC%96%B4#
+                        [Button] id=main-menu-input text=null desc=null
+                        [View] id=null text=null desc=%EC%9C%84%ED%82%A4%EB%B0%B1%EA%B3%BC:%EB%8C%80%EB%AC%B8
+                        [Button] id=searchIcon text=검색 desc=null
+                        [Button] id=minerva-user-menu-checkbox text=null desc=null
+                        [TextView] id=null text=향어 desc=null
+                        [TextView] id=null text=향어(香魚, mirror carp) 또는 이스라엘잉어(Islaeli carp), 독일잉어(german carp)는 잉어목 잉어과에 속하는 민물고기이다 desc=null
+                        [Button] id=null text=언어 desc=null
+                        [Button] id=ca-bookmark text=저장 desc=null
+                        [Button] id=ca-edit text=편집 desc=null
+                        [TextView] id=null text=향어 desc=null
+                        [TextView] id=null text=(香魚,  desc=null
+                        [TextView] id=null text=mirror carp desc=null
+                        [TextView] id=null text=,  desc=null
+                        [View] id=null text=null desc=문화어
+                          [TextView] id=null text=문화어 desc=null
+                        [TextView] id=null text=: desc=null
+                        [TextView] id=null text= 용정어 desc=null
+                        [TextView] id=null text=)는 잉어목 잉어과에 속하는 민물고기이다. 비늘이 거의 없는 편이며 desc=null
+                        [View] id=mwCg text=null desc=[1]
+                          [TextView] id=null text=[ desc=null
+                          [TextView] id=null text=1 desc=null
+                          [TextView] id=null text=] desc=null
+                        [TextView] id=null text= 독일의 가죽잉어와 이스라엘의 토종잉어를 이용해 개량하였다. desc=null
+                        [View] id=mwDg text=null desc=[2]
+                          [TextView] id=null text=[ desc=null
+                          [TextView] id=null text=2 desc=null
+                          [TextView] id=null text=] desc=null
+                        [TextView] id=null text=는  desc=null
+                        [View] id=mwEg text=null desc=유럽
+                          [TextView] id=null text=유럽 desc=null
+                        [TextView] id=null text=에서 발견되는  desc=null
+                        [View] id=mwEw text=null desc=잉어
+                          [TextView] id=null text=잉어 desc=null
+                        [TextView] id=null text=의 일종이다. desc=null
+                        [TextView] id=null text=향어 desc=null
+                        [View] id=null text=null desc=%ED%8C%8C%EC%9D%BC:Rectangle_the_mirror_carp_at_12lb_8oz
+                        [View] id=null text=null desc=생물 분류
+                          [TextView] id=null text=생물 분류 desc=null
+                        [View] id=null text=null desc=ℹ️
+                          [TextView] id=null text=ℹ️ desc=null
+                        [TextView] id=null text=계: desc=null
+                        [View] id=null text=null desc=동물계
+                          [TextView] id=null text=동물계 desc=null
+                        [TextView] id=null text=문: desc=null
+                        [View] id=null text=null desc=척삭동물문
+                          [TextView] id=null text=척삭동물문 desc=null
+                        [TextView] id=null text=강: desc=null
+                        [View] id=null text=null desc=조기어강
+                          [TextView] id=null text=조기어강 desc=null
+                        [TextView] id=null text=목: desc=null
+                        [View] id=null text=null desc=잉어목
+                          [TextView] id=null text=잉어목 desc=null
+                        [TextView] id=null text=과: desc=null
+                        [View] id=null text=null desc=잉어과
+                          [TextView] id=null text=잉어과 desc=null
+                        [TextView] id=null text=속: desc=null
+                        [View] id=null text=null desc=잉어속
+                          [TextView] id=null text=잉어속 desc=null
+                        [TextView] id=null text=종: desc=null
+                        [View] id=null text=null desc=잉어
+                          [TextView] id=null text=잉어 desc=null
+                        [TextView] id=null text=품종: desc=null
+                        [TextView] id=null text=향어 desc=null
+                        [View] id=null text=null desc=향명
+                          [TextView] id=null text=향명 desc=null
+                        [TextView] id=null text=•  desc=null
+                        [View] id=null text=null desc=독일어
+                          [TextView] id=null text=독일어 desc=null
+                        [TextView] id=null text=: desc=null
+                        [TextView] id=null text=  desc=null
+                        [TextView] id=null text=Spiegelkarpfen desc=null
+                        [TextView] id=null text=→거울 잉어 desc=null
+                        [TextView] id=null text=•  desc=null
+                        [View] id=null text=null desc=영어
+                          [TextView] id=null text=영어 desc=null
+                        [TextView] id=null text=: desc=null
+                        [TextView] id=null text=  desc=null
+                        [TextView] id=null text=mirror carp desc=null
+                        [TextView] id=null text=→거울 잉어 desc=null
+                        [TextView] id=null text=독일에서 개량되어 1970년대 초부터는 한국에서 양식되었다. desc=null
+                        [View] id=mwFQ text=null desc=[3]
+                          [TextView] id=null text=[ desc=null
+                          [TextView] id=null text=3 desc=null
+                          [TextView] id=null text=] desc=null
+                        [View] id=mwGQ text=null desc=[4]
+                          [TextView] id=null text=[ desc=null
+                          [TextView] id=null text=4 desc=null
+                          [TextView] id=null text=] desc=null
+                        [TextView] id=null text=몸 높이는 잉어보다 높고 몸통이 더 퉁퉁하다. 주둥이는 둥글고 입은 아래로 향해 있다. 입수염은 2쌍이며 옆줄은 뚜렷하고 비늘은 몸 일부에만 있거나 거의 없다.   desc=null
+                        [TextView] id=null text=댐이나 호수, 물이 느리게 흐르는 하천에 적은 수가 산다.   desc=null
+                        [TextView] id=null text=잡식성이며 부착조류, 유기물, 조개, 수서곤충, 갑각류 등을 먹는다. desc=null
+                        [TextView] id=null text=같이 보기 desc=null
+                        [Button] id=null text=편집 desc=null
+                        [TextView] id=null text=각주 desc=null
+                        [Button] id=null text=편집 desc=null
+                        [View] id=null text=null desc=2026년 6월 22일 (월) 14:05에 마지막으로 편집됨
+                          [TextView] id=null text=2026년 6월 22일 (월) 14:05에 마지막으로 편집됨 desc=null
+                        [View] id=null text=null desc=www.wikimedia
+                        [View] id=null text=null desc=www.mediawiki
+                        [TextView] id=null text=이 문서는  desc=null
+                        [View] id=null text=null desc=Parsoid
+                          [TextView] id=null text=Parsoid desc=null
+                        [TextView] id=null text=로 렌더링되었습니다. desc=null
+                        [TextView] id=null text=• desc=null
+                        [TextView] id=null text=별도로 명시하지 않은 경우, 내용은  desc=null
+                        [View] id=null text=null desc=CC BY-SA 4.0
+                          [TextView] id=null text=CC BY-SA 4.0 desc=null
+                        [TextView] id=null text=에 따라 사용할 수 있습니다. desc=null
+                        [View] id=null text=null desc=개인정보처리방침
+                          [TextView] id=null text=개인정보처리방침 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=법률 및 안전 관련 문의
+                          [TextView] id=null text=법률 및 안전 관련 문의 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=행동 강령
+                          [TextView] id=null text=행동 강령 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=개발자
+                          [TextView] id=null text=개발자 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=통계
+                          [TextView] id=null text=통계 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=쿠키 정책
+                          [TextView] id=null text=쿠키 정책 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=null text=null desc=이용 약관
+                          [TextView] id=null text=이용 약관 desc=null
+                        [TextView] id=null text=• desc=null
+                        [View] id=mw-mf-display-toggle text=null desc=데스크톱 보기
+                          [TextView] id=null text=데스크톱 보기 desc=null
+              [RelativeLayout] id=webview_bottom_navigation text=null desc=null
+                [LinearLayout] id=bottom_navigation_layer text=null desc=null
+                  [ImageButton] id=back text=null desc=이전
+                  [ImageButton] id=forward text=null desc=다음
+                  [ImageButton] id=refresh text=null desc=새로고침
+                  [ImageButton] id=more text=null desc=더보기 버튼

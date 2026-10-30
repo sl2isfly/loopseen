@@ -1,0 +1,16 @@
+package com.loopseen.app.collect
+
+import android.content.Context
+
+// 수집할 앱 목록. 서비스는 Flutter 없이도 읽어야 해서 SharedPreferences에 둔다. 기본은 빈 집합(전부 꺼짐).
+object Prefs {
+    private const val FILE = "loopseen_prefs"
+    private const val KEY = "enabled_apps"
+
+    fun enabledApps(ctx: Context): Set<String> =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())!!.toSet()
+
+    fun setEnabledApps(ctx: Context, apps: Set<String>) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putStringSet(KEY, apps).apply()
+    }
+}

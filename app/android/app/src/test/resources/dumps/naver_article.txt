@@ -1,0 +1,223 @@
+      [WebView] id=null text="가사도우미 안쓴게 자랑?"..손태영, 악플에 직접 댓글 '정면 돌파' [SC이슈] desc=null
+        [View] id=null text=null desc=본문 바로가기
+          [TextView] id=null text=본문 바로가기 desc=null
+        [View] id=null text=null desc=NAVER
+          [TextView] id=null text=NAVER desc=null
+        [View] id=null text=null desc=엔터
+          [TextView] id=null text=엔터 desc=null
+        [View] id=null text=null desc=뉴스
+          [TextView] id=null text=뉴스 desc=null
+        [View] id=null text=null desc=스포츠
+          [TextView] id=null text=스포츠 desc=null
+        [View] id=null text=null desc=네이버톡
+          [TextView] id=null text=네이버톡 desc=null
+        [View] id=null text=null desc=홈
+          [TextView] id=null text=홈 desc=null
+        [View] id=null text=null desc=드라마
+          [TextView] id=null text=드라마 desc=null
+        [View] id=null text=null desc=영화
+          [TextView] id=null text=영화 desc=null
+        [View] id=null text=null desc=뮤직
+          [TextView] id=null text=뮤직 desc=null
+        [View] id=null text=null desc=연애
+          [TextView] id=null text=연애 desc=null
+        [View] id=null text=null desc=포토
+          [TextView] id=null text=포토 desc=null
+        [View] id=null text=null desc=랭킹
+          [TextView] id=null text=랭킹 desc=null
+        [View] id=null text=null desc=최신뉴스
+          [TextView] id=null text=최신뉴스 desc=null
+        [View] id=null text=null desc=연재
+          [TextView] id=null text=연재 desc=null
+        [View] id=null text=null desc=www.sportschosun
+        [TextView] id=null text="가사도우미 안쓴게 자랑?"..손태영, 악플에 직접 댓글 '정면 돌파' [SC이슈] desc=null
+        [TextView] id=null text=입력 desc=null
+        [TextView] id=null text=2026.10.26. 오후 11:22 desc=null
+        [View] id=null text=null desc=기사원문
+          [TextView] id=null text=기사원문 desc=null
+        [ToggleButton] id=null text=공감 609 desc=null
+        [ToggleButton] id=null text=텍스트 음성 변환 서비스 desc=null
+        [Button] id=null text=글자 크기 변경 desc=null
+        [Button] id=null text=공유하기 desc=null
+        [View] id=null text=null desc=원본 이미지 보기
+          [TextView] id=null text=원본 이미지 보기 desc=null
+        [TextView] id=null text=[스포츠조선 정유나 기자] 배우  desc=null
+        [View] id=null text=null desc=손태영
+          [TextView] id=null text=손태영 desc=null
+        [TextView] id=null text=이 미국에서 6년간 가사도우미 없이 두 자녀를 키워온 일상을 공개한 뒤 일부 네티즌들의 부정적인 반응에 직접 댓글을 남겼다. desc=null
+        [TextView] id=null text=손태영은 지난 25일 유튜브 채널 'Mrs.뉴저지 손태영'을 통해 미국에서 가사도우미를 고용하지 않고 청소와 빨래, 식사 준비는 물론 두 자녀의 desc=null
+        [TextView] id=null text=해당 내용은 SNS 이슈 계정 등을 통해 소개됐다. 그러나 일부 네티즌들은 "그게 대단한 건가? 다른 주부들도 다 혼자서 한다", "당연한 거다 desc=null
+        [TextView] id=null text=이에 손태영은 직접 댓글을 남겨 자신의 발언에 대한 오해를 바로잡는 한편, 해당 반응에 불편한 기색을 드러냈다. desc=null
+        [TextView] id=null text=이후 손태영은 자신의 SNS에 딸과 함께 할로윈 축제를 즐기는 일상 사진을 공개했다. 이를 본 한 팬은 앞선 반응을 의식한 듯 "쓸데없는 말에  desc=null
+        [View] id=null text=null desc=원본 이미지 보기
+          [TextView] id=null text=원본 이미지 보기 desc=null
+        [TextView] id=null text=앞서 손태영은 유튜브를 통해 평일에는 가족들을 위해 직접 식사를 준비하지만, 주말에는 배달 음식을 이용한다고 밝혔다. 그는 "주말은 아이들이 자 desc=null
+        [TextView] id=null text=가사도우미를 고용한 적이 있느냐는 질문에도 솔직하게 답했다. 제작진이 뉴저지에서 가사도우미를 쓰는 가정이 있는지 물으며 손태영은 이용하지 않는  desc=null
+        [TextView] id=null text=제작진은 청소와 빨래, 식사 준비까지 모두 혼자 해온 손태영을 향해 대단하다고 감탄했다. 이에 손태영은 "거기에 라이드까지 했다. 6년을 그렇게 desc=null
+        [TextView] id=null text=그러면서 손태영은 주말에 쉬어야 하는 이유도 덧붙였다. 그는 "나도 이제 나이가 47살인데 토, 일은 쉬어야 내가 월요일부터 애들 케어 다 하고 desc=null
+        [TextView] id=null text=한편 손태영은 배우  desc=null
+        [View] id=null text=null desc=권상우
+          [TextView] id=null text=권상우 desc=null
+        [TextView] id=null text=와 2008년 결혼해 슬하에 1남 1녀를 두고 있다. 손태영은 자녀 교육을 위해 미국 뉴저지에서 거주 중이며, 권상우는 한국과 미국을 오가며 ' desc=null
+        [TextView] id=null text=본문의 검색 링크는 AI 자동 인식으로 제공됩니다. 일부에 대해서는 미제공될 수 있고 동일한 명칭이 다수 존재하는 경우에는 전체 검색 결과로 연 desc=null
+        [View] id=null text=null desc=오분류 제보하기
+          [TextView] id=null text=오분류 제보하기 desc=null
+        [View] id=null text=null desc=정유나 기자 구독 10,803응원 5,978
+          [TextView] id=null text=정유나 desc=null
+          [TextView] id=null text= 기자 desc=null
+          [TextView] id=null text=구독  desc=null
+          [TextView] id=null text=10,803 desc=null
+          [TextView] id=null text=응원  desc=null
+          [TextView] id=null text=5,978 desc=null
+        [ToggleButton] id=null text=구독 desc=null
+        [View] id=null text=null desc=“조상 친일 죄, 대신 속죄해야 하나” 이혜성, 하영 증조부 논란 속 던진 질문
+          [TextView] id=null text=“조상 친일 죄, 대신 속죄해야 하나” 이혜성, 하영 증조부 논란 속 던진 질문 desc=null
+        [View] id=null text=null desc=서인영, 한소희 사는 '46억 빌라' 보더니 눈물 "왜 그렇게 살았을까"
+          [TextView] id=null text=서인영, 한소희 사는 '46억 빌라' 보더니 눈물 "왜 그렇게 살았을까" desc=null
+        [View] id=null text=null desc=스포츠조선 언론사홈 바로가기
+          [TextView] id=null text=스포츠조선 desc=null
+          [TextView] id=null text=언론사홈 바로가기 desc=null
+        [TextView] id=null text=Copyright ⓒ 스포츠조선. All rights reserved. 무단 전재 및 재배포 금지. desc=null
+        [ToggleButton] id=null text=이 기사는 언론사에서 연예 섹션으로 분류했습니다. desc=null
+        [View] id=null text=null desc=장원영 메이크업, 요즘 이렇게 한다
+          [TextView] id=null text=장원영 메이크업, 요즘 이렇게 한다 desc=null
+        [View] id=null text=null desc=당신만 모르는 2027년 행운의 복선, 지금 무료 운세로 읽어드려요
+          [TextView] id=null text=당신만 모르는 2027년 행운의 복선, 지금 무료 운세로 읽어드려요 desc=null
+        [View] id=null text=null desc=www.sportschosun
+        [TextView] id=null text=주요뉴스 desc=null
+        [TextView] id=null text=해당 언론사에서 선정하며 언론사 페이지(아웃링크)로 이동해 볼 수 있습니다. desc=null
+        [View] id=null text=null desc=정치인, 유명 여성 래퍼에 "엉덩이 정말 아름답다"..또 외모 품평 논란
+          [TextView] id=null text=정치인, 유명 여성 래퍼에 "엉덩이 정말 아름답다"..또 외모 품평 논란 desc=null
+        [View] id=null text=null desc=유명 베스트셀러 작가, 자택에서 사망..향년 74세
+          [TextView] id=null text=유명 베스트셀러 작가, 자택에서 사망..향년 74세 desc=null
+        [View] id=null text=null desc=김정은, 지난 4월 협의이혼.."숨기려고 한 의도 없었다"
+          [TextView] id=null text=김정은, 지난 4월 협의이혼.."숨기려고 한 의도 없었다" desc=null
+        [View] id=null text=null desc=조혜련, 돌싱 시절 김구라에 이성적 감정 솔직 고백 "외로워 사귈 뻔"
+          [TextView] id=null text=조혜련, 돌싱 시절 김구라에 이성적 감정 솔직 고백 "외로워 사귈 뻔" desc=null
+        [View] id=null text=null desc='치매 진단' 전원주, 더 수척해진 근황.."기억이 잘 안 나"
+          [TextView] id=null text='치매 진단' 전원주, 더 수척해진 근황.."기억이 잘 안 나" desc=null
+        [ToggleButton] id=null text=좋아요 15 desc=null
+        [ToggleButton] id=null text=응원해요 206 desc=null
+        [ToggleButton] id=null text=축하해요 8 desc=null
+        [ToggleButton] id=null text=기대해요 1 desc=null
+        [ToggleButton] id=null text=놀랐어요 362 desc=null
+        [ToggleButton] id=null text=슬퍼요 17 desc=null
+        [TextView] id=null text=엔터  desc=null
+        [TextView] id=null text=숏텐츠 desc=null
+        [ToggleButton] id=null text=엔터 숏텐츠 안내 desc=null
+        [TextView] id=null text=오전 11시 desc=null
+        [TextView] id=null text= 제공 desc=null
+        [TextView] id=null text=AI가 생성한 결과로 정확하지 않을 수 있어요. desc=null
+        [View] id=null text=null desc=에이티즈 11월 미니 15집 컴백
+          [TextView] id=null text=에이티즈 11월 미니 15집 컴백 desc=null
+        [Button] id=null text=펼쳐보기 desc=null
+        [View] id=null text=null desc=헤이지니 전직원 근무환경 논란
+          [TextView] id=null text=헤이지니 전직원 근무환경 논란 desc=null
+        [Button] id=null text=펼쳐보기 desc=null
+        [View] id=null text=null desc=아침마당 해바라기 전성기 일화 회상
+          [TextView] id=null text=아침마당 해바라기 전성기 일화 회상 desc=null
+        [Button] id=null text=펼쳐보기 desc=null
+        [View] id=null text=null desc=드라마 100일의거짓말 박진영 호평
+          [TextView] id=null text=드라마 100일의거짓말 박진영 호평 desc=null
+        [Button] id=null text=펼쳐보기 desc=null
+        [TextView] id=null text=1 / 5 desc=null
+        [TextView] id=null text=오늘의  desc=null
+        [TextView] id=null text=엔터 소식 desc=null
+        [ToggleButton] id=null text=도움말 desc=null
+        [View] id=null text=null desc=요요미(YOYOMI) 오너라이리 댄스 전체 영상은 유튜브 요요미 채널에서! #요요미 #YOYOMI #트로트 #오너라이리댄스
+          [TextView] id=null text=요요미(YOYOMI) 오너라이리 댄스 전체 영상은 유튜브 요요미 채널에서! #요요미 #YOYOMI #트로트 #오너라이리댄스 desc=null
+        [View] id=null text=null desc=yoyomi 요요미
+          [TextView] id=null text=yoyomi 요요미 desc=null
+        [View] id=null text=null desc='틈만나면,' 서현진, 유재석에 반했다…"오은영과 국가 보물로 지정해야"
+          [TextView] id=null text='틈만나면,' 서현진, 유재석에 반했다…"오은영과 국가 보물로 지정해야" desc=null
+        [View] id=null text=null desc=한수진 기자
+          [TextView] id=null text=한수진 기자 desc=null
+        [View] id=null text=null desc=김지원, '닥터X' 악플 테러에도 굳건…2년 만의 팬미팅 성료
+          [TextView] id=null text=김지원, '닥터X' 악플 테러에도 굳건…2년 만의 팬미팅 성료 desc=null
+        [View] id=null text=null desc=강신우 기자
+          [TextView] id=null text=강신우 기자 desc=null
+        [View] id=null text=null desc="JYP 주가 30% 프리미엄 줄게"…JYP 몸값만 14% 띄워주고 끝난 日 인수전[SC이슈]
+          [TextView] id=null text="JYP 주가 30% 프리미엄 줄게"…JYP 몸값만 14% 띄워주고 끝난 日 인수전[SC이슈] desc=null
+        [View] id=null text=null desc=백지은 기자
+          [TextView] id=null text=백지은 기자 desc=null
+        [View] id=null text=null desc=김정난, 초호화 주택 '헐값'에 내놨다더니..."11월 영등포로 이사"
+          [TextView] id=null text=김정난, 초호화 주택 '헐값'에 내놨다더니..."11월 영등포로 이사" desc=null
+        [View] id=null text=null desc=김준석 기자
+          [TextView] id=null text=김준석 기자 desc=null
+        [View] id=null text=null desc="Que se quede!" 방탄소년단 지민, 아르헨티나의 무한 사랑 받은 '투쿠만의 작은 요정'
+          [TextView] id=null text="Que se quede!" 방탄소년단 지민, 아르헨티나의 무한 사랑 받은 '투쿠만의 작은 요정' desc=null
+        [View] id=null text=null desc=문완식 기자
+          [TextView] id=null text=문완식 기자 desc=null
+        [TextView] id=null text=많이 본  desc=null
+        [TextView] id=null text=뉴스 desc=null
+        [View] id=null text=null desc=1위 "가사도우미 안쓴게 자랑?"..손태영, 악플에 직접 댓글 '정면 돌파' [SC이슈]
+          [TextView] id=null text=1위 desc=null
+          [TextView] id=null text="가사도우미 안쓴게 자랑?"..손태영, 악플에 직접 댓글 '정면 돌파' [SC이슈] desc=null
+        [View] id=null text=null desc=스포츠조선
+          [TextView] id=null text=스포츠조선 desc=null
+        [View] id=null text=null desc=2위 오나미, 결혼 후 '한강뷰 펜트하우스' 살지만 아쉽…"돈 많이 벌면 모르겠다"
+          [TextView] id=null text=2위 desc=null
+          [TextView] id=null text=오나미, 결혼 후 '한강뷰 펜트하우스' 살지만 아쉽…"돈 많이 벌면 모르겠다" desc=null
+        [View] id=null text=null desc=앳스타일
+          [TextView] id=null text=앳스타일 desc=null
+        [View] id=null text=null desc=3위 연예계 떠난 '쥬얼리' 하주연, 평범한 직장인 됐다…"일반인으로 사는 게 좋아" [MHN:픽]
+          [TextView] id=null text=3위 desc=null
+          [TextView] id=null text=연예계 떠난 '쥬얼리' 하주연, 평범한 직장인 됐다…"일반인으로 사는 게 좋아" [MHN:픽] desc=null
+        [View] id=null text=null desc=MHN스포츠
+          [TextView] id=null text=MHN스포츠 desc=null
+        [View] id=null text=null desc=4위 변태적 행위 어느 정도였길래…서장훈, 30대 작가女에 "대비해라" 조언 ('물어보살')
+          [TextView] id=null text=4위 desc=null
+          [TextView] id=null text=변태적 행위 어느 정도였길래…서장훈, 30대 작가女에 "대비해라" 조언 ('물어보살') desc=null
+        [View] id=null text=null desc=텐아시아
+          [TextView] id=null text=텐아시아 desc=null
+        [View] id=null text=null desc=5위 "유해진 나락 가는 거 못 봤나"…김지원, 시청률 19.5% 찍고도 5·18 등장하자 날벼락 [종합]
+          [TextView] id=null text=5위 desc=null
+          [TextView] id=null text="유해진 나락 가는 거 못 봤나"…김지원, 시청률 19.5% 찍고도 5·18 등장하자 날벼락 [종합] desc=null
+        [View] id=null text=null desc=텐아시아
+          [TextView] id=null text=텐아시아 desc=null
+        [View] id=null text=null desc=6위 유민, 벌써 47세라고?…韓서 포착된 20년 그대로 '원조 청순 미모'
+          [TextView] id=null text=6위 desc=null
+          [TextView] id=null text=유민, 벌써 47세라고?…韓서 포착된 20년 그대로 '원조 청순 미모' desc=null
+        [View] id=null text=null desc=스포츠조선
+          [TextView] id=null text=스포츠조선 desc=null
+        [View] id=null text=null desc=뉴스 더보기
+          [TextView] id=null text=뉴스 더보기 desc=null
+        [View] id=null text=null desc=안무 방향 착각하고 댄서랑 눈 맞아서 빵 터진 장윤정ㅋㅋㅋ (feat. 그림자 칼군무 복구) 20261002 제44회 금산세계인삼축제 공연장소:
+          [TextView] id=null text=안무 방향 착각하고 댄서랑 눈 맞아서 빵 터진 장윤정ㅋㅋㅋ (feat. 그림자 칼군무 복구) 20261002 제44회 금산세계인삼축제 공연장소: desc=null
+        [View] id=null text=null desc=Rock Music 직캠 채널
+          [TextView] id=null text=Rock Music 직캠 채널 desc=null
+        [View] id=null text=null desc=트루디, ♥이대은과 갈등→정신과行.."심각한 우울증+약 처방까지" [남겨서 뭐하게][★밤TV]
+          [TextView] id=null text=트루디, ♥이대은과 갈등→정신과行.."심각한 우울증+약 처방까지" [남겨서 뭐하게][★밤TV] desc=null
+        [View] id=null text=null desc=유수연 기자
+          [TextView] id=null text=유수연 기자 desc=null
+        [View] id=null text=null desc=MBC 강다은 아나운서, '홈즈' 임장에 남자친구 동행..알고보니 AI '폭소'
+          [TextView] id=null text=MBC 강다은 아나운서, '홈즈' 임장에 남자친구 동행..알고보니 AI '폭소' desc=null
+        [View] id=null text=null desc=장우영 기자
+          [TextView] id=null text=장우영 기자 desc=null
+        [TextView] id=null text=공지 desc=null
+        [View] id=null text=null desc=새로워진 엔터 서비스를 경험해보세요!
+          [TextView] id=null text=새로워진 엔터 서비스를 경험해보세요! desc=null
+        [TextView] id=null text=로그아웃 desc=null
+        [View] id=null text=null desc=전체서비스
+          [TextView] id=null text=전체서비스 desc=null
+        [View] id=null text=null desc=엔터도움말
+          [TextView] id=null text=엔터도움말 desc=null
+        [View] id=null text=null desc=오류신고
+          [TextView] id=null text=오류신고 desc=null
+        [View] id=null text=null desc=제휴제안
+          [TextView] id=null text=제휴제안 desc=null
+        [View] id=null text=null desc=기사배열 원칙 책임자 : 김수향
+          [TextView] id=null text=기사배열 원칙 책임자 : 김수향 desc=null
+        [TextView] id=null text=청소년 보호 책임자 : 이정규 desc=null
+        [TextView] id=null text=본 콘텐츠의 저작권은 제공처 또는 네이버에 있으며, 이를 무단 이용하는 경우 저작권법 등에 따라 법적 책임을 질 수 있습니다. desc=null
+        [View] id=null text=null desc=서비스 운영 원칙
+          [TextView] id=null text=서비스 운영 원칙 desc=null
+        [TextView] id=null text=© desc=null
+        [View] id=null text=null desc=NAVER Corp.
+          [TextView] id=null text=NAVER Corp. desc=null
+  [ViewGroup] id=null text=null desc=홈 버튼
+  [ViewGroup] id=null text=null desc=이전 페이지 버튼
+  [ViewGroup] id=null text=null desc=다음 페이지 버튼
+  [ViewGroup] id=null text=null desc=통합검색 버튼
+  [ViewGroup] id=null text=null desc=새로고침 버튼
+  [ViewGroup] id=null text=null desc=메뉴 더보기 버튼

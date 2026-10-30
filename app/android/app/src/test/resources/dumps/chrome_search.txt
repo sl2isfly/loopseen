@@ -1,0 +1,221 @@
+      [View] id=null text=null desc=Google 홈페이지로 이동
+      [View] id=null text=null desc=새 알림 5개
+      [Button] id=null text=null desc=Google 검색
+      [EditText] id=null text=향어회 desc=null
+      [Button] id=tsuid_uxDgauOHLueahvcPjfDTuAU_9 text=null desc=검색어 지우기
+      [Button] id=Q7Ulpb text=null desc=null
+        [View] id=null text=null desc=AI 모드
+          [TextView] id=null text=AI 모드 desc=null
+        [View] id=null text=null desc=전체
+          [TextView] id=null text=전체 desc=null
+        [View] id=null text=null desc=이미지
+          [TextView] id=null text=이미지 desc=null
+        [View] id=null text=null desc=동영상
+          [TextView] id=null text=동영상 desc=null
+        [View] id=null text=null desc=쇼핑
+          [TextView] id=null text=쇼핑 desc=null
+        [View] id=null text=null desc=짧은 동영상
+          [TextView] id=null text=짧은 동영상 desc=null
+        [View] id=null text=null desc=뉴스
+          [TextView] id=null text=뉴스 desc=null
+      [TextView] id=null text=검색결과 desc=null
+      [TextView] id=null text=AI 개요 desc=null
+      [TextView] id=null text=향어(독일잉어·이스라엘잉어)를 썰어서 먹는 민물회 desc=null
+      [TextView] id=null text=입니다. 주로 경상도 지역(부산, 마산, 김해 등)에서 즐겨 먹으며, 최근에는 택배 주문도 많이 이용합니다. desc=null
+      [TextView] id=null text=주요 특징 desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=식감과 맛 desc=null
+      [TextView] id=null text=: 육질이 매우 단단하고 쫄깃하며, 씹을수록 진한 단맛이 납니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=제철 desc=null
+      [TextView] id=null text=: 날씨가 선선해지는  desc=null
+      [TextView] id=null text=10월부터 다음 해 5월 desc=null
+      [TextView] id=null text=까지가 제철입니다 (여름철에는 육질이 무를 수 있어 피합니다). desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=안전성 desc=null
+      [TextView] id=null text=: 국내에 유통되는 향어는 대부분 전량 양식으로 사료를 먹고 자라기 때문에, 과거 자연산 민물고기에 있던 기생충(간디스토마) 위험이 거의 없습니 desc=null
+      [Button] id=null text=null desc=AI 개요 더보기
+      [TextView] id=null text=웹 검색결과 desc=null
+      [View] id=null text=null desc=나무위키 https://namu.wiki 향어
+        [TextView] id=null text=나무위키 desc=null
+        [TextView] id=null text=https://namu.wiki desc=null
+        [TextView] id=null text=향어 desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=4일 전 desc=null
+      [TextView] id=null text= —  desc=null
+      [TextView] id=null text=향어회 자체는 향이나 기름기가 거의 없고 특징이 없는 데다가 식감도 평이해서 양념이 필수다. 향어 횟집이 많은 부산경남 지방에서는 향어회와 얇게 desc=null
+      [TextView] id=null text=관련 검색어 desc=null
+      [View] id=null text=null desc=향어회 기생충
+        [TextView] id=null text=향어회  desc=null
+        [TextView] id=null text=기생충 desc=null
+      [View] id=null text=null desc=향어 회 파는 곳
+        [TextView] id=null text=향어 회 파는 곳 desc=null
+      [View] id=null text=null desc=향어회 디스토마
+        [TextView] id=null text=향어회  desc=null
+        [TextView] id=null text=디스토마 desc=null
+      [View] id=null text=null desc=향어회 먹는 법
+        [TextView] id=null text=향어회  desc=null
+        [TextView] id=null text=먹는 법 desc=null
+      [View] id=null text=null desc=향어회 맛집
+        [TextView] id=null text=향어회  desc=null
+        [TextView] id=null text=맛집 desc=null
+      [View] id=null text=null desc=향어 회 구충제
+        [TextView] id=null text=향어 회 구충제 desc=null
+      [Button] id=null text=이미지 desc=null
+      [Button] id=e-QREXyCvgicT1_M text=null desc=null
+      [View] id=null text=null desc=전라도에서 대부분 양식되는데... 특이하게도 경상도 사람들만 ...
+      [Button] id=e--xlTHDYQvTwiKM text=null desc=null
+      [View] id=null text=null desc=향어회 기생충 디스토마 괜춘 제철 언제이고 무슨 맛?
+      [Button] id=e-g5eHPfC9kuBn9M text=null desc=null
+      [View] id=null text=null desc=송수생 민물 향어회 250g/ 500g/ 750g
+      [Button] id=e-QkUnsNZYDES-6M text=null desc=null
+      [View] id=null text=null desc=향어회 제대로 알고 먹자 : 네이버 블로그
+      [View] id=null text=null desc=이미지 더보기
+        [TextView] id=null text=이미지 더보기 desc=null
+      [TextView] id=null text=웹 검색결과 desc=null
+      [View] id=null text=null desc=클리앙 https://www.clien.net 혹시 향어회 드시는 분 계실까요?
+        [TextView] id=null text=클리앙 desc=null
+        [TextView] id=null text=https://www.clien.net desc=null
+        [TextView] id=null text=혹시 향어회 드시는 분 계실까요? desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=2019. 3. 22. desc=null
+      [TextView] id=null text= —  desc=null
+      [TextView] id=null text=양식이라 기생충 감염 위험은 높지 않는데.. 일단 기본 향어의 맛은 향긋한 단맛이 있고, 육질이 꽤 단단합니다. 살코기의 색은 약간 분홍빛이 돌 desc=null
+      [View] id=null text=null desc=향어회가 무척 맛있네요. 답변 10개 이상 11년 전
+        [TextView] id=null text=향어회가 무척 맛있네요. desc=null
+        [TextView] id=null text=답변 10개 이상 desc=null
+        [TextView] id=null text=11년 전 desc=null
+      [View] id=null text=null desc=저는 지금도 어렸을 때 먹었던 향어회 맛을 잊을 수가 없네요. 답변 20개 이상 8년 전
+        [TextView] id=null text=저는 지금도 어렸을 때 먹었던 향어회 맛을 잊을 수가 없네요. desc=null
+        [TextView] id=null text=답변 20개 이상 desc=null
+        [TextView] id=null text=8년 전 desc=null
+      [View] id=null text=null desc=클리앙 검색결과 더보기
+        [TextView] id=null text=클리앙 검색결과 더보기 desc=null
+      [TextView] id=null text=동영상 desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=한겨울 방어랑도 안바꾼다는 아주 저렴한 생선 직접 먹어봤습니다!! YouTube 마초TV 2026. 2. 26.
+        [TextView] id=null text=한겨울 방어랑도 안바꾼다는 아주 저렴한 생선 직접 먹어봤습니다!! desc=null
+        [TextView] id=null text=YouTube desc=null
+        [TextView] id=null text=마초TV desc=null
+        [TextView] id=null text=2026. 2. 26. desc=null
+      [View] id=null text=null desc=마초TV님이 YouTube에 게시한 한겨울 방어랑도 안바꾼다는 아주 저렴한 생선 직접 먹어봤습니다!!. YouTube에서 재생. 31:46
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=Better than saltwater sashimi. The #1 freshwater fish spot locals rave about You
+        [TextView] id=null text=Better than saltwater sashimi. The #1 freshwater fish spot locals rave about desc=null
+        [TextView] id=null text=YouTube desc=null
+        [TextView] id=null text=일타쿠마 desc=null
+        [TextView] id=null text=2024. 8. 28. desc=null
+      [Button] id=null text=null desc=일타쿠마님이 YouTube에 게시한 Better than saltwater sashimi. The #1 freshwater fish spot l
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=잉어를 회로? 향어 회 향어 매운탕에 한 잔!! YouTube 잡솨 2025. 1. 14.
+        [TextView] id=null text=잉어를 회로? 향어 회 향어 매운탕에 한 잔!! desc=null
+        [TextView] id=null text=YouTube desc=null
+        [TextView] id=null text=잡솨 desc=null
+        [TextView] id=null text=2025. 1. 14. desc=null
+      [Button] id=null text=null desc=잡솨님이 YouTube에 게시한 잉어를 회로? 향어 회 향어 매운탕에 한 잔!!. Google에서 재생. 12:01
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=향어회 맛이 드는 시기의 기준을 알려드림. YouTube 이대로 2024. 10. 20.
+        [TextView] id=null text=향어회 맛이 드는 시기의 기준을 알려드림. desc=null
+        [TextView] id=null text=YouTube desc=null
+        [TextView] id=null text=이대로 desc=null
+        [TextView] id=null text=2024. 10. 20. desc=null
+      [Button] id=null text=null desc=이대로님이 YouTube에 게시한 향어회 맛이 드는 시기의 기준을 알려드림.. Google에서 재생. 22:07
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=동영상 더보기
+        [TextView] id=null text=동영상 더보기 desc=null
+      [TextView] id=null text=웹 검색결과 desc=null
+      [View] id=null text=null desc=Naver Blog https://blog.naver.com 충주 송어회와 향어회 같이 파는 로컬맛집 금빛송어횟집
+        [TextView] id=null text=Naver Blog desc=null
+        [TextView] id=null text=https://blog.naver.com desc=null
+        [TextView] id=null text=충주 송어회와 향어회 같이 파는 로컬맛집 금빛송어횟집 desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=2025. 9. 14. desc=null
+      [TextView] id=null text= —  desc=null
+      [TextView] id=null text=향어회는 1키로에 28000원인데,. 1.5키로 이상 주문해야 한다!!! ​. 우리.. 둘다 먹고싶어서. 딜을해서 송어 ... desc=null
+      [View] id=null text=null desc=만개의레시피 https://www.10000recipe.com 향어회 기생충 디스토마 괜춘 제철 언제이고 무슨 맛?
+        [TextView] id=null text=만개의레시피 desc=null
+        [TextView] id=null text=https://www.10000recipe.com desc=null
+        [TextView] id=null text=향어회 기생충 디스토마 괜춘 제철 언제이고 무슨 맛? desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=경기도 가평의 향토음식으로 소양호나 춘천호의 급류에 살며 맛이 담백하여 민물회로도 인기가 많아요. 향어 횟집은 경상권에 많이 모여 있더라고요. desc=null
+      [TextView] id=null text=관련 질문 desc=null
+      [Button] id=null text=향어 회는 위험한가요? desc=null
+      [Button] id=null text=향어 회는 어떤 효능이 있나요? desc=null
+      [Button] id=null text=향어 회 가격은 얼마인가요? desc=null
+      [Button] id=null text=향어 회는 언제 제철인가요? desc=null
+      [TextView] id=null text=향아회집 desc=null
+      [View] id=null text=null desc=리뷰 4개
+        [TextView] id=null text=( desc=null
+        [TextView] id=null text=4 desc=null
+        [TextView] id=null text=) desc=null
+      [TextView] id=null text=‧ desc=null
+      [TextView] id=null text=회 전문점 desc=null
+      [TextView] id=null text=‧ desc=null
+      [TextView] id=null text=영업 중 desc=null
+      [Button] id=null text=null desc=공유
+      [View] id=null text=null desc=개요
+        [TextView] id=null text=개요 desc=null
+      [View] id=null text=null desc=리뷰
+        [TextView] id=null text=리뷰 desc=null
+      [View] id=null text=null desc=정보 . 향아회집
+        [TextView] id=null text=정보 desc=null
+        [TextView] id=null text=. desc=null
+        [TextView] id=null text=향아회집 desc=null
+      [Button] id=null text=null desc=전화 걸기
+      [View] id=null text=null desc=경로
+        [TextView] id=null text=경로 desc=null
+      [Button] id=null text=null desc=공유
+      [ToggleButton] id=null text=저장 desc=null
+      [View] id=null text=null desc=서울특별시
+        [TextView] id=null text=서울특별시 desc=null
+      [Button] id=null text=영업 중 · 오후 10:00에 영업 종료 desc=null
+      [Button] id=null text=null desc=02-2625-3324에 전화하기
+      [TextView] id=null text=웹 검색결과 desc=null
+      [View] id=null text=null desc=Naver Blog https://blog.naver.com 어느 날 향어회 : 네이버 블로그
+        [TextView] id=null text=Naver Blog desc=null
+        [TextView] id=null text=https://blog.naver.com desc=null
+        [TextView] id=null text=어느 날 향어회 : 네이버 블로그 desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=2023. 5. 8. desc=null
+      [TextView] id=null text= —  desc=null
+      [TextView] id=null text=향어회는 민물고기의 한 부류로, 바다 생선과는 그 맛과 질감이 확연히 다르다. 내 입맛을 기준으로 말하면, 광어 ... desc=null
+      [View] id=null text=null desc=Naver Blog · 배정길의 비밀레시피 https://blog.naver.com · 2022. 3. 11. 택배/향어 매운탕/초장/제피가루/
+        [TextView] id=null text=Naver Blog · 배정길의 비밀레시피 desc=null
+        [TextView] id=null text=https://blog.naver.com · 2022. 3. 11. desc=null
+        [TextView] id=null text=택배/향어 매운탕/초장/제피가루/경주/민물고기회/양식 이스라엘 ... desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [View] id=null text=null desc=배정길의 비밀레시피님이 Naver Blog에 게시한 택배/향어 매운탕/초장/제피가루/경주/민물고기회/양식 이스라엘 .... Naver Blog에
+      [TextView] id=null text=왜 갑자기 이 물고기에 이렇게 반응했냐면, 내가 양산에 대학교 친구들이 방문하면 꼭 가는 곳 중에 한 곳이 바로 이 향어회를 파는 곳이었거든.  desc=null
+      [View] id=null text=null desc=다이닝코드 https://www.diningcode.com 전국 향어 맛집 Top100
+        [TextView] id=null text=다이닝코드 desc=null
+        [TextView] id=null text=https://www.diningcode.com desc=null
+        [TextView] id=null text=전국 향어 맛집 Top100 desc=null
+      [Button] id=null text=null desc=검색결과에 관한 정보
+      [TextView] id=null text=전국 향어맛집 순위 (501곳) · 1. 원조서원향어회 1호점 · 2. 황금송어 제천 · 3. 느티나무횟집 제천 · 4. 향어나라 산격동 · 5 desc=null
+      [TextView] id=null text=관련 검색어 desc=null
+      [View] id=null text=null desc=향어회 기생충 디시
+        [TextView] id=null text=향어회  desc=null
+        [TextView] id=null text=기생충 디시 desc=null
+      [View] id=null text=null desc=향어 회 디시
+        [TextView] id=null text=향어 회 디시 desc=null
+      [View] id=null text=null desc=향어 회 경상도
+        [TextView] id=null text=향어 회 경상도 desc=null
+      [View] id=null text=null desc=서울 향어회
+        [TextView] id=null text=서울 desc=null
+        [TextView] id=null text= 향어회 desc=null
+      [View] id=null text=null desc=향어 회 흙내
+        [TextView] id=null text=향어 회 흙내 desc=null
+      [View] id=null text=null desc=향어 회 가시
+        [TextView] id=null text=향어 회 가시 desc=null
+      [TextView] id=null text=페이지 탐색 desc=null
+      [Button] id=null text=null desc=검색결과 더보기
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=google.com/search?q=향어회&client=ms-android-samsung-ss&hs=GUYB&sca_esv=a336b5ca07a desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=31개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

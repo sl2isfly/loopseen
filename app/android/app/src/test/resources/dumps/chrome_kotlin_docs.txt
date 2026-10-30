@@ -1,0 +1,261 @@
+      [AlertDialog] id=ch2-dialog text=null desc=null
+        [View] id=null text=null desc=close
+        [TextView] id=null text=Cookie Settings desc=null
+        [TextView] id=null text=Our website uses some cookies and records your IP address for the purposes of accessibility, security, and managing your access to the telecommunication network. You can disable data collection and cookies by changing your browser settings, but it may affect how this website functions.  desc=null
+        [View] id=null text=null desc=Learn more
+          [TextView] id=null text=Learn more desc=null
+        [TextView] id=null text=With your consent, JetBrains may also use cookies and your IP address to collect individual statistics and provide you with personalized offers and ads subject to the  desc=null
+        [View] id=null text=null desc=Privacy Notice
+          [TextView] id=null text=Privacy Notice desc=null
+        [TextView] id=null text= and the  desc=null
+        [View] id=null text=null desc=Terms of Use
+          [TextView] id=null text=Terms of Use desc=null
+        [TextView] id=null text=. JetBrains may use  desc=null
+        [View] id=null text=null desc=third-party services
+          [TextView] id=null text=third-party services desc=null
+        [TextView] id=null text= for this purpose. You can adjust or withdraw your consent at any time by visiting the  desc=null
+        [View] id=null text=null desc=Opt-Out
+          [TextView] id=null text=Opt-Out desc=null
+        [TextView] id=null text=. desc=null
+        [Button] id=null text=Accept All desc=null
+        [Button] id=null text=Manage Settings desc=null
+      [View] id=null text=null desc=Kotlin
+      [View] id=null text=null desc=v2.4.21
+        [TextView] id=null text=v2.4.21 desc=null
+      [View] id=null text=null desc=Language guide
+        [TextView] id=null text=Language guide desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Concurrency
+        [TextView] id=null text=Concurrency desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Coroutines
+        [TextView] id=null text=Coroutines desc=null
+      [TextView] id=null text=Coroutines desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=Edit page
+        [TextView] id=null text=Edit page desc=null
+      [TextView] id=null text=Last modified: desc=null
+      [TextView] id=null text=01 September 2026 desc=null
+      [TextView] id=null text=Applications often need to perform multiple tasks at the same time, such as responding to user input, loading data, or updating the screen. To support this, they rely on concurrency, which allows operations to run independently without blocking each other. desc=null
+      [TextView] id=null text=The most common way to run tasks concurrently is by using threads, which are independent paths of execution managed by the operating system. However, threads are relatively heavy, and creating many of them can lead to performance issues. desc=null
+      [TextView] id=null text=To support efficient concurrency, Kotlin uses asynchronous programming built around  desc=null
+      [TextView] id=null text=coroutines desc=null
+      [TextView] id=null text=, which let you write asynchronous code in a natural, sequential style using suspending functions. Coroutines are lightweight alternatives to threads. They can suspend without blocking system resources and are resource-friendly, making them better suited for fine-grained concurrency. desc=null
+      [TextView] id=null text=Most coroutine features are provided by the  desc=null
+      [View] id=-3rn03k_12 text=null desc=kotlinx.coroutines↗
+        [TextView] id=null text=kotlinx.coroutines desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= library, which includes tools for launching coroutines, handling concurrency, working with asynchronous streams, and more. desc=null
+      [TextView] id=null text=If you're new to coroutines in Kotlin, start with the  desc=null
+      [View] id=-3rn03k_14 text=null desc=Coroutine basics
+        [TextView] id=null text=Coroutine basics desc=null
+      [TextView] id=null text= guide before diving into more complex topics. This guide introduces the key concepts of suspending functions, coroutine builders, and structured concurrency through simple examples: desc=null
+      [View] id=-3rn03k_15 text=null desc=Get started with coroutines
+        [TextView] id=null text=Get started with coroutines desc=null
+      [TextView] id=null text=tip desc=null
+      [TextView] id=null text=Check out the  desc=null
+      [View] id=-3rn03k_17 text=null desc=KotlinConf app↗
+        [TextView] id=null text=KotlinConf app desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= for a sample project to see how coroutines are used in practice. desc=null
+      [TextView] id=null text=Coroutine concepts desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=coroutines-overview
+      [TextView] id=null text=The  desc=null
+      [TextView] id=null text=kotlinx.coroutines desc=null
+      [TextView] id=null text= library provides the core building blocks for running tasks concurrently, structuring coroutine execution, and managing shared state. desc=null
+      [TextView] id=null text=Suspending functions and coroutine builders desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=coroutines-overview
+      [TextView] id=null text=Coroutines in Kotlin are built on suspending functions, which allow code to pause and resume without blocking a thread. The  desc=null
+      [TextView] id=null text=suspend desc=null
+      [TextView] id=null text= keyword marks functions that can perform long-running operations asynchronously. desc=null
+      [TextView] id=null text=To launch new coroutines, use coroutine builders like  desc=null
+      [View] id=-3rn03k_27 text=null desc=.launch()↗
+        [TextView] id=null text=.launch() desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= and  desc=null
+      [View] id=-3rn03k_28 text=null desc=.async()↗
+        [TextView] id=null text=.async() desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text=. These builders are extension functions on  desc=null
+      [View] id=-3rn03k_29 text=null desc=CoroutineScope↗
+        [TextView] id=null text=CoroutineScope desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text=, which defines the coroutine's lifecycle and provides the coroutine context. desc=null
+      [TextView] id=null text=You can learn more about these builders in  desc=null
+      [View] id=-3rn03k_33 text=null desc=Coroutine basics
+        [TextView] id=null text=Coroutine basics desc=null
+      [TextView] id=null text= and  desc=null
+      [View] id=-3rn03k_34 text=null desc=Composing suspend functions
+        [TextView] id=null text=Composing suspend functions desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=Coroutine context and behavior desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=coroutines-overview
+      [TextView] id=null text=Launching a coroutine from a  desc=null
+      [TextView] id=null text=CoroutineScope desc=null
+      [TextView] id=null text= creates a context that governs its execution. Builder functions like  desc=null
+      [TextView] id=null text=.launch() desc=null
+      [TextView] id=null text= and  desc=null
+      [TextView] id=null text=.async() desc=null
+      [TextView] id=null text= automatically create a set of elements that define how the coroutine behaves: desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=The  desc=null
+      [View] id=-3rn03k_45 text=null desc=Job↗
+        [TextView] id=null text=Job desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= interface tracks the coroutine's lifecycle and enables structured concurrency. desc=null
+      [TextView] id=null text=• desc=null
+      [View] id=-3rn03k_48 text=null desc=CoroutineDispatcher↗
+        [TextView] id=null text=CoroutineDispatcher desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= controls where the coroutine runs, such as on a background thread or the main thread in UI applications. desc=null
+      [TextView] id=null text=• desc=null
+      [View] id=-3rn03k_51 text=null desc=CoroutineExceptionHandler↗
+        [TextView] id=null text=CoroutineExceptionHandler desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= handles uncaught exceptions. desc=null
+      [TextView] id=null text=These, along with other possible elements, make up the  desc=null
+      [View] id=-3rn03k_53 text=null desc=coroutine context
+        [TextView] id=null text=coroutine context desc=null
+      [TextView] id=null text=, which is inherited by default from the coroutine's parent. This context forms a hierarchy that enables structured concurrency, where related coroutines can be  desc=null
+      [View] id=-3rn03k_54 text=null desc=canceled
+        [TextView] id=null text=canceled desc=null
+      [TextView] id=null text= together or  desc=null
+      [View] id=-3rn03k_55 text=null desc=handle exceptions
+        [TextView] id=null text=handle exceptions desc=null
+      [TextView] id=null text= as a group. desc=null
+      [TextView] id=null text=Asynchronous flow and shared mutable state desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=coroutines-overview
+      [TextView] id=null text=Kotlin provides several ways for coroutines to communicate. Use one of the following options based on how you want to share values between coroutines: desc=null
+      [TextView] id=null text=• desc=null
+      [View] id=-3rn03k_65 text=null desc=Flow↗
+        [TextView] id=null text=Flow desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= produces values only when a coroutine actively collects them. desc=null
+      [TextView] id=null text=• desc=null
+      [View] id=-3rn03k_68 text=null desc=Channel↗
+        [TextView] id=null text=Channel desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= allows multiple coroutines to send and receive values, with each value delivered to exactly one coroutine. desc=null
+      [TextView] id=null text=• desc=null
+      [View] id=-3rn03k_71 text=null desc=SharedFlow↗
+        [TextView] id=null text=SharedFlow desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= continuously shares every value with all active collecting coroutines. desc=null
+      [TextView] id=null text=When multiple coroutines need to access or update the same data, they  desc=null
+      [TextView] id=null text=share mutable state desc=null
+      [TextView] id=null text=. Without coordination, this can lead to race conditions, where operations interfere with each other in unpredictable ways. To safely manage shared mutable state, use  desc=null
+      [View] id=-3rn03k_74 text=null desc=StateFlow↗
+        [TextView] id=null text=StateFlow desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= to wrap the shared data. Then, you can update it from one coroutine and collect its latest value from others. desc=null
+      [TextView] id=null text=For more information, see  desc=null
+      [View] id=-3rn03k_76 text=null desc=Flows
+        [TextView] id=null text=Flows desc=null
+      [TextView] id=null text=,  desc=null
+      [View] id=-3rn03k_77 text=null desc=Channels
+        [TextView] id=null text=Channels desc=null
+      [TextView] id=null text=, and the  desc=null
+      [View] id=-3rn03k_78 text=null desc=Coroutines and channels tutorial
+        [TextView] id=null text=Coroutines and channels tutorial desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=What's next desc=null
+      [TextView] id=null text=﻿ desc=null
+      [View] id=null text=null desc=coroutines-overview
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Learn the fundamentals of coroutines, suspending functions, and builders in the  desc=null
+      [View] id=-3rn03k_88 text=null desc=Coroutine basics guide
+        [TextView] id=null text=Coroutine basics guide desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Explore how to combine suspending functions and build coroutine pipelines in  desc=null
+      [View] id=-3rn03k_90 text=null desc=Composing suspending functions
+        [TextView] id=null text=Composing suspending functions desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Learn how to  desc=null
+      [View] id=-3rn03k_92 text=null desc=debug coroutines
+        [TextView] id=null text=debug coroutines desc=null
+      [TextView] id=null text= using built-in tools in IntelliJ IDEA. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=For flow-specific debugging, see the  desc=null
+      [View] id=-3rn03k_94 text=null desc=Debug Kotlin Flow using IntelliJ IDEA
+        [TextView] id=null text=Debug Kotlin Flow using IntelliJ IDEA desc=null
+      [TextView] id=null text= tutorial. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Read the  desc=null
+      [View] id=-3rn03k_96 text=null desc=Guide to UI programming with coroutines↗
+        [TextView] id=null text=Guide to UI programming with coroutines desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text= to learn about coroutine-based UI development. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Review  desc=null
+      [View] id=-3rn03k_98 text=null desc=best practices for using coroutines in Android↗
+        [TextView] id=null text=best practices for using coroutines in Android desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=• desc=null
+      [TextView] id=null text=Check out the  desc=null
+      [View] id=-3rn03k_100 text=null desc=kotlinx.coroutines API reference↗
+        [TextView] id=null text=kotlinx.coroutines desc=null
+        [TextView] id=null text= API reference desc=null
+        [TextView] id=null text=↗ desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=Was this page helpful? desc=null
+      [Button] id=null text=Yes desc=null
+      [Button] id=null text=No desc=null
+      [View] id=null text=null desc=Asynchronous control flow and suspending functions
+        [TextView] id=null text=Asynchronous control flow and suspending functions desc=null
+      [View] id=null text=null desc=Destructuring declarations
+        [TextView] id=null text=Destructuring declarations desc=null
+      [View] id=null text=null desc=kotlin
+      [View] id=null text=null desc=kotlin
+      [View] id=null text=null desc=kotlinlang
+      [View] id=null text=null desc=kotlin-slack-sign-up
+      [View] id=null text=null desc=Kotlin
+      [View] id=null text=null desc=kotlin
+      [View] id=null text=null desc=Contributing to Kotlin
+        [TextView] id=null text=Contributing to Kotlin desc=null
+      [View] id=null text=null desc=Releases
+        [TextView] id=null text=Releases desc=null
+      [View] id=null text=null desc=Press Kit
+        [TextView] id=null text=Press Kit desc=null
+      [View] id=null text=null desc=Security
+        [TextView] id=null text=Security desc=null
+      [View] id=null text=null desc=Blog
+        [TextView] id=null text=Blog desc=null
+      [View] id=null text=null desc=Issue Tracker
+        [TextView] id=null text=Issue Tracker desc=null
+      [View] id=null text=null desc=Brand Assets
+        [TextView] id=null text=Brand Assets desc=null
+      [View] id=null text=null desc=Careers
+        [TextView] id=null text=Careers desc=null
+      [View] id=null text=null desc=Kotlin Merch
+        [TextView] id=null text=Kotlin Merch desc=null
+      [View] id=null text=null desc=Opt-Out
+        [TextView] id=null text=Opt-Out desc=null
+      [TextView] id=null text=Kotlin™ is protected under the desc=null
+      [View] id=null text=null desc=Kotlin Foundation
+        [TextView] id=null text=Kotlin Foundation desc=null
+      [TextView] id=null text=and licensed under the  desc=null
+      [View] id=null text=null desc=Apache 2 license
+        [TextView] id=null text=Apache 2 license desc=null
+      [TextView] id=null text=. desc=null
+      [View] id=null text=null desc=www.jetbrains
+      [TextView] id=null text=Supported and developed by  desc=null
+      [View] id=null text=null desc=JetBrains
+        [TextView] id=null text=JetBrains desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=kotlinlang.org/docs/coroutines-overview.html desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=74개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어
+saved id=548 pkg=com.android.chrome title=01 September 2026

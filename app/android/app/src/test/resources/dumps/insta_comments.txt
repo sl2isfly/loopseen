@@ -1,0 +1,26 @@
+  [FrameLayout] id=bottom_sheet_container text=null desc=null
+    [ViewGroup] id=main_list_view text=null desc=null
+      [RecyclerView] id=sticky_header_list text=null desc=null
+          [ViewGroup] id=clips_author_info_component text=null desc=null
+            [Button] id=clips_author_profile_pic text=null desc=muckboeun님의 프로필 사진
+              [Button] id=clips_author_username text=muckboeun desc=muckboeun
+            [Button] id=null text=null desc=M4GN · AGGRESSIVE STRENGHT
+            [TextView] id=inline_follow_button text=팔로우 desc=먹보은 | 보은 맛집 탐방🔍님 팔로우
+          [ViewGroup] id=null text=muckboeun님이 개꾸덕 파스타에 버터 듬뿍 스테이크다 
+뚱땡이 관자 올라간 꾸덕 파스타 진심 미친맛이다 
+
+용산점📍#필앳홈스테이크하우스  desc=muckboeun님이 개꾸덕 파스타에 버터 듬뿍 스테이크다 
+뚱땡이 관자 올라간 꾸덕 파스타 진심 미친맛이다 
+
+용산점📍#필앳홈스테이크하우스 
+            [Button] id=null text=#필앳홈스테이크하우스 desc=null
+            [Button] id=null text=#용산맛집 desc=null
+            [Button] id=null text=#삼각집맛집 desc=null
+            [Button] id=null text=#이태원맛집 desc=null
+            [Button] id=null text=#kfood desc=null
+    [ViewGroup] id=above_composer_views text=null desc=null
+    [ViewGroup] id=comment_composer_parent_updated text=null desc=null
+      [AutoCompleteTextView] id=layout_comment_thread_edittext_multiline text=muckboeun님에게 댓글 추가 desc=null
+      [Button] id=comment_composer_media_picker_button text=null desc=미디어
+      [Button] id=comment_composer_animated_image_picker_button text=null desc=GIF
+      [Button] id=comment_composer_appreciation_gift_button text=null desc=null

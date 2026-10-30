@@ -1,0 +1,49 @@
+  [ViewPager] id=swipeable_tab_view_pager text=null desc=null
+      [RecyclerView] id=list text=null desc=null
+          [ViewGroup] id=row_feed_view_group_buttons text=null desc=null
+              [Button] id=row_feed_button_like text=null desc=좋아요
+            [Button] id=null text=830 desc=null
+              [Button] id=row_feed_button_comment text=null desc=댓글 달기
+            [Button] id=null text=64 desc=null
+            [Button] id=reposts_ufi_icon text=null desc=null
+                [Button] id=null text=null desc=리포스트
+              [Button] id=null text=17 desc=null
+              [ViewGroup] id=row_feed_button_share text=null desc=게시물 보내기. 공유 769회. 버튼. 이 게시물을 보낼 사람을 선택하려면 두 번 누르세요.
+            [Button] id=row_feed_button_save text=null desc=저장된 항목에 추가
+            [IgTextLayoutView] id=null text=jeonbuk._.e 에코시티 34평 7-8억 시대💀☠️ desc=null
+              [Button] id=null text=null desc=jeonbuk._.e
+          [TextView] id=null text=22시간 전 desc=22시간 전
+          [ViewGroup] id=row_feed_profile_header text=null desc=clip__mag님이 1일 전 carousel을(를) 게시했습니다
+              [ImageView] id=row_feed_photo_profile_imageview text=null desc=clip__mag님의 프로필 사진
+            [Button] id=row_feed_photo_profile_name text=clip__mag desc=clip__mag
+              [Button] id=secondary_label text= DANIEL · 은방울 desc= DANIEL · 은방울
+            [TextView] id=inline_follow_button text=팔로우 desc=Clip__Mag님 팔로우
+            [ImageView] id=media_option_button text=null desc=이 게시물의 옵션 더 보기
+          [Button] id=secondary_label text=null desc=회원님을 위한 추천
+              [FrameLayout] id=carousel_image_media_group text=null desc=null
+                [FrameLayout] id=carousel_image text=null desc=Clip__Mag님의 사진 1/3, 좋아요 339개, 댓글 6개
+          [ViewGroup] id=row_feed_view_group_buttons text=null desc=null
+              [Button] id=row_feed_button_like text=null desc=좋아요
+            [Button] id=null text=339 desc=null
+              [Button] id=row_feed_button_comment text=null desc=댓글 달기
+            [Button] id=null text=6 desc=null
+            [Button] id=reposts_ufi_icon text=null desc=null
+                [Button] id=null text=null desc=리포스트
+              [Button] id=null text=8 desc=null
+              [ViewGroup] id=row_feed_button_share text=null desc=게시물 보내기. 공유 1,784회. 버튼. 이 게시물을 보낼 사람을 선택하려면 두 번 누르세요.
+            [Button] id=row_feed_button_save text=null desc=저장된 항목에 추가
+            ~[IgTextLayoutView] id=null text=clip__mag 자신의 본명을 따서 약국… 더 보기 desc=null
+              [Button] id=null text=null desc=clip__mag
+              [Button] id=null text=null desc=자신의 본명을 따서 약국
+              [Button] id=null text=null desc=자신의 본명을 따서 약국
+              [Button] id=null text=null desc=더 보기
+          ~[TextView] id=null text=1일 전 desc=1일 전
+      ~[ImageView] id=action_bar_left_button text=null desc=null
+      ~[ViewAnimator] id=action_bar_title_view text=null desc=null
+        ~[ImageView] id=title_logo text=null desc=Instagram 홈 피드
+      ~[FrameLayout] id=notification text=null desc=null
+  [FrameLayout] id=feed_tab text=null desc=홈
+  [FrameLayout] id=clips_tab text=null desc=릴스
+  [FrameLayout] id=direct_tab text=null desc=메시지
+  [FrameLayout] id=search_tab text=null desc=검색 및 탐색하기
+  [FrameLayout] id=profile_tab text=null desc=프로필

@@ -1,0 +1,654 @@
+      [View] id=null text=null desc=Skip to content
+        [TextView] id=null text=Skip to content desc=null
+        [TextView] id=null text=Install GitHub Mobile for Android desc=null
+        [TextView] id=null text=GitHub Mobile for Android desc=null
+        [Button] id=null text=null desc=Download GitHub Mobile for Android
+      [TextView] id=null text=Navigation Menu desc=null
+      [Button] id=null text=null desc=Toggle navigation
+      [View] id=null text=null desc=Homepage
+      [View] id=null text=null desc=Sign in
+        [TextView] id=null text=Sign in desc=null
+      [View] id=null text=null desc=flutter
+        [TextView] id=null text=flutter desc=null
+      [View] id=null text=null desc=flutter
+        [TextView] id=null text=flutter desc=null
+      [TextView] id=null text=Repository navigation desc=null
+      [View] id=null text=null desc=Code
+        [TextView] id=null text=Code desc=null
+      [View] id=null text=null desc=Issues  (5k+)
+        [TextView] id=null text=Issues desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=5k+ desc=null
+        [TextView] id=null text=) desc=null
+      [View] id=null text=null desc=Pull requests  (731)
+        [TextView] id=null text=Pull requests desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=731 desc=null
+        [TextView] id=null text=) desc=null
+      [View] id=null text=null desc=Actions
+        [TextView] id=null text=Actions desc=null
+      [View] id=null text=null desc=Projects
+        [TextView] id=null text=Projects desc=null
+      [View] id=null text=null desc=Wiki
+        [TextView] id=null text=Wiki desc=null
+      [View] id=null text=null desc=Security and quality
+        [TextView] id=null text=Security and quality desc=null
+      [View] id=null text=null desc=Insights
+        [TextView] id=null text=Insights desc=null
+      [View] id=repos-split-pane-content text=null desc=null
+        [View] id=null text=null desc=flutter
+          [TextView] id=null text=flutter desc=null
+        [TextView] id=null text=Public desc=null
+        [View] id=null text=null desc=You must be signed in to change notification settings
+          [TextView] id=null text=Notifications desc=null
+        [View] id=null text=null desc=You must be signed in to fork a repository
+          [TextView] id=null text=Fork desc=null
+          [TextView] id=null text= ( desc=null
+          [TextView] id=null text=33.3k desc=null
+          [TextView] id=null text=) desc=null
+        [View] id=null text=null desc=Star  (180k)
+          [TextView] id=null text=Star desc=null
+          [TextView] id=null text= ( desc=null
+          [TextView] id=null text=180k desc=null
+          [TextView] id=null text=) desc=null
+        [Button] id=ref-picker-repos-header-ref-selector text=master desc=null
+        [View] id=null text=null desc=Go to Branches page
+        [View] id=null text=null desc=Go to Tags page
+        [Button] id=null text=Go to file desc=null
+        [Button] id=_R_3idahlik5_ text=Code desc=null
+        [TextView] id=null text=Latest commit desc=null
+        [View] id=null text=null desc=engine-flutter-autoroll
+        [View] id=null text=null desc=commits by engine-flutter-autoroll
+          [TextView] id=null text=engine-flutter-autoroll desc=null
+        [View] id=null text=null desc=Roll Fuchsia Test Scripts from 2T18KC7-LDQtmQiLP... to xl1LWBuppzu-Bn…
+          [TextView] id=null text=Roll Fuchsia Test Scripts from 2T18KC7-LDQtmQiLP... to xl1LWBuppzu-Bn… desc=null
+        [View] id=null text=null desc=Commit fa72473
+          [TextView] id=null text=fa72473 desc=null
+        [TextView] id=null text= ·  desc=null
+        [TextView] id=null text=1 hour ago desc=null
+        [TextView] id=null text=History desc=null
+        [View] id=null text=null desc=View commit history for this file.
+        [TextView] id=null text=Folders and files desc=null
+        [TextView] id=null text=Name desc=null
+        [TextView] id=null text=Last commit message desc=null
+        [TextView] id=null text=Last commit date desc=null
+        [View] id=null text=null desc=.agents, (Directory)
+          [TextView] id=null text=.agents desc=null
+        [View] id=null text=null desc=Add docs for using bb and led with LUCI (
+          [TextView] id=null text=Add docs for using bb and led with LUCI ( desc=null
+        [View] id=null text=null desc=#193859
+          [TextView] id=null text=#193859 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=3 weeks ago desc=null
+        [View] id=null text=null desc=.claude, (Directory)
+          [TextView] id=null text=.claude desc=null
+        [View] id=null text=null desc=Prepare for skills adoption (
+          [TextView] id=null text=Prepare for skills adoption ( desc=null
+        [View] id=null text=null desc=#184129
+          [TextView] id=null text=#184129 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 months ago desc=null
+        [View] id=null text=null desc=.gemini, (Directory)
+          [TextView] id=null text=.gemini desc=null
+        [View] id=null text=null desc=Instruct gemini code assist not to comment on syntax error (
+          [TextView] id=null text=Instruct gemini code assist not to comment on syntax error ( desc=null
+        [View] id=null text=null desc=#189930
+          [TextView] id=null text=#189930 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=2 months ago desc=null
+        [View] id=null text=null desc=.github, (Directory)
+          [TextView] id=null text=.github desc=null
+        [View] id=null text=null desc=Include engine/src/flutter/.ci.yaml in quarterly goldctl checklist (
+          [TextView] id=null text=Include  desc=null
+          [TextView] id=null text=engine/src/flutter/.ci.yaml desc=null
+          [TextView] id=null text= in quarterly  desc=null
+          [TextView] id=null text=goldctl desc=null
+          [TextView] id=null text= checklist ( desc=null
+        [TextView] id=null text=2 weeks ago desc=null
+        [View] id=null text=null desc=.vscode, (Directory)
+          [TextView] id=null text=.vscode desc=null
+        [View] id=null text=null desc=Auto-format Framework (
+          [TextView] id=null text=Auto-format Framework ( desc=null
+        [View] id=null text=null desc=#160545
+          [TextView] id=null text=#160545 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=2 years ago desc=null
+        [View] id=null text=null desc=agent-artifacts, (Directory)
+          [TextView] id=null text=agent-artifacts desc=null
+        [View] id=null text=null desc=Prepare for skills adoption (
+          [TextView] id=null text=Prepare for skills adoption ( desc=null
+        [View] id=null text=null desc=#184129
+          [TextView] id=null text=#184129 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 months ago desc=null
+        [View] id=null text=null desc=bin, (Directory)
+          [TextView] id=null text=bin desc=null
+        [View] id=null text=null desc=Roll Packages from 23a05b6ad5d5 to a8549ae8080b (10 revisions) (
+          [TextView] id=null text=Roll Packages from 23a05b6ad5d5 to a8549ae8080b (10 revisions) ( desc=null
+        [View] id=null text=null desc=#195434
+          [TextView] id=null text=#195434 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 hours ago desc=null
+        [View] id=null text=null desc=buildtools, (Directory)
+          [TextView] id=null text=buildtools desc=null
+        [View] id=null text=null desc=Reland "Add a buildtools directory and move third_party/ninja to the …
+          [TextView] id=null text=Reland "Add a buildtools directory and move third_party/ninja to the … desc=null
+        [TextView] id=null text=last year desc=null
+        [View] id=null text=null desc=dev, (Directory)
+          [TextView] id=null text=dev desc=null
+        [View] id=null text=null desc=Fix repo deletion test flake (
+          [TextView] id=null text=Fix repo deletion test flake ( desc=null
+        [View] id=null text=null desc=#195349
+          [TextView] id=null text=#195349 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 hours ago desc=null
+        [View] id=null text=null desc=docs, (Directory)
+          [TextView] id=null text=docs desc=null
+        [View] id=null text=null desc=Link migration guide in deprecation messages (
+          [TextView] id=null text=Link migration guide in deprecation messages ( desc=null
+        [View] id=null text=null desc=#195361
+          [TextView] id=null text=#195361 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=9 hours ago desc=null
+        [View] id=null text=null desc=engine, (Directory)
+          [TextView] id=null text=engine desc=null
+        [View] id=null text=null desc=Revert: Reland square corners fix (
+          [TextView] id=null text=Revert: Reland square corners fix ( desc=null
+        [View] id=null text=null desc=#195436
+          [TextView] id=null text=#195436 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=4 hours ago desc=null
+        [View] id=null text=null desc=examples, (Directory)
+          [TextView] id=null text=examples desc=null
+        [View] id=null text=null desc=Implement satellite windows on Win32 (
+          [TextView] id=null text=Implement satellite windows on Win32 ( desc=null
+        [View] id=null text=null desc=#192939
+          [TextView] id=null text=#192939 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=3 weeks ago desc=null
+        [View] id=null text=null desc=packages, (Directory)
+          [TextView] id=null text=packages desc=null
+        [View] id=null text=null desc=[flutter_tools] Inject dependencies into Darwin build targets, native…
+          [TextView] id=null text=[flutter_tools] Inject dependencies into Darwin build targets, native… desc=null
+        [TextView] id=null text=1 hour ago desc=null
+        [View] id=null text=null desc=third_party, (Directory)
+          [TextView] id=null text=third_party desc=null
+        [View] id=null text=null desc=Reland "Add a buildtools directory and move third_party/ninja to the …
+          [TextView] id=null text=Reland "Add a buildtools directory and move third_party/ninja to the … desc=null
+        [TextView] id=null text=last year desc=null
+        [View] id=null text=null desc=.autoroller-preupload.sh, (File)
+          [TextView] id=null text=.autoroller-preupload.sh desc=null
+        [View] id=null text=null desc=Change the root path of the license crawl to engine/src (
+          [TextView] id=null text=Change the root path of the license crawl to engine/src ( desc=null
+        [View] id=null text=null desc=#177352
+          [TextView] id=null text=#177352 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=last year desc=null
+        [View] id=null text=null desc=.ci.yaml, (File)
+          [TextView] id=null text=.ci.yaml desc=null
+        [View] id=null text=null desc=Pin basic_material_app_macos__compile to macOS 26 (
+          [TextView] id=null text=Pin basic_material_app_macos__compile to macOS 26 ( desc=null
+        [View] id=null text=null desc=#195429
+          [TextView] id=null text=#195429 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=9 hours ago desc=null
+        [View] id=null text=null desc=.direnv, (File)
+          [TextView] id=null text=.direnv desc=null
+        [View] id=null text=null desc=Prepare for skills adoption (
+          [TextView] id=null text=Prepare for skills adoption ( desc=null
+        [View] id=null text=null desc=#184129
+          [TextView] id=null text=#184129 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 months ago desc=null
+        [View] id=null text=null desc=.gitattributes, (File)
+          [TextView] id=null text=.gitattributes desc=null
+        [View] id=null text=null desc=fix: line endings for flutter/dart/flutter-dev (
+          [TextView] id=null text=fix: line endings for flutter/dart/flutter-dev ( desc=null
+        [View] id=null text=null desc=#179912
+          [TextView] id=null text=#179912 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=10 months ago desc=null
+        [View] id=null text=null desc=.gitignore, (File)
+          [TextView] id=null text=.gitignore desc=null
+        [View] id=null text=null desc=fix(web): Fixes CSS override detection when the browser has a default…
+          [TextView] id=null text=fix(web): Fixes CSS override detection when the browser has a default… desc=null
+        [TextView] id=null text=5 months ago desc=null
+        [View] id=null text=null desc=AUTHORS, (File)
+          [TextView] id=null text=AUTHORS desc=null
+        [View] id=null text=null desc=Add Ishaq Hassan to AUTHORS (
+          [TextView] id=null text=Add Ishaq Hassan to AUTHORS ( desc=null
+        [View] id=null text=null desc=#190064
+          [TextView] id=null text=#190064 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=3 months ago desc=null
+        [View] id=null text=null desc=CHANGELOG.md, (File)
+          [TextView] id=null text=CHANGELOG.md desc=null
+        [View] id=null text=null desc=Sync CHANGELOG.md from stable (
+          [TextView] id=null text=Sync CHANGELOG.md from stable ( desc=null
+        [View] id=null text=null desc=#195337
+          [TextView] id=null text=#195337 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=yesterday desc=null
+        [View] id=null text=null desc=CODEOWNERS, (File)
+          [TextView] id=null text=CODEOWNERS desc=null
+        [View] id=null text=null desc=Add bare, reidbaker, and android agents (
+          [TextView] id=null text=Add bare, reidbaker, and android agents ( desc=null
+        [View] id=null text=null desc=#187588
+          [TextView] id=null text=#187588 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=4 months ago desc=null
+        [View] id=null text=null desc=CODE_OF_CONDUCT.md, (File)
+          [TextView] id=null text=CODE_OF_CONDUCT.md desc=null
+        [View] id=null text=null desc=Update old wiki links (
+          [TextView] id=null text=Update old wiki links ( desc=null
+        [View] id=null text=null desc=#149544
+          [TextView] id=null text=#149544 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=2 years ago desc=null
+        [View] id=null text=null desc=CONTRIBUTING.ai.md, (File)
+          [TextView] id=null text=CONTRIBUTING.ai.md desc=null
+        [View] id=null text=null desc=Consolidate AI contribution policies (
+          [TextView] id=null text=Consolidate AI contribution policies ( desc=null
+        [View] id=null text=null desc=#193967
+          [TextView] id=null text=#193967 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=3 weeks ago desc=null
+        [View] id=null text=null desc=CONTRIBUTING.md, (File)
+          [TextView] id=null text=CONTRIBUTING.md desc=null
+        [View] id=null text=null desc=Consolidate AI contribution policies (
+          [TextView] id=null text=Consolidate AI contribution policies ( desc=null
+        [View] id=null text=null desc=#193967
+          [TextView] id=null text=#193967 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=3 weeks ago desc=null
+        [View] id=null text=null desc=DEPS, (File)
+          [TextView] id=null text=DEPS desc=null
+        [View] id=null text=null desc=Roll Fuchsia Test Scripts from 2T18KC7-LDQtmQiLP... to xl1LWBuppzu-Bn…
+          [TextView] id=null text=Roll Fuchsia Test Scripts from 2T18KC7-LDQtmQiLP... to xl1LWBuppzu-Bn… desc=null
+        [TextView] id=null text=1 hour ago desc=null
+        [View] id=null text=null desc=LICENSE, (File)
+          [TextView] id=null text=LICENSE desc=null
+        [View] id=null text=null desc=License update (
+          [TextView] id=null text=License update ( desc=null
+        [View] id=null text=null desc=#45373
+          [TextView] id=null text=#45373 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 years ago desc=null
+        [View] id=null text=null desc=PATENT_GRANT, (File)
+          [TextView] id=null text=PATENT_GRANT desc=null
+        [View] id=null text=null desc=Rename patent file (
+          [TextView] id=null text=Rename patent file ( desc=null
+        [View] id=null text=null desc=#38686
+          [TextView] id=null text=#38686 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=7 years ago desc=null
+        [View] id=null text=null desc=README.md, (File)
+          [TextView] id=null text=README.md desc=null
+        [View] id=null text=null desc=Fix FFI links for Linux in README.md (
+          [TextView] id=null text=Fix FFI links for Linux in README.md ( desc=null
+        [View] id=null text=null desc=#192981
+          [TextView] id=null text=#192981 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=last month desc=null
+        [View] id=null text=null desc=TESTOWNERS, (File)
+          [TextView] id=null text=TESTOWNERS desc=null
+        [View] id=null text=null desc=Remove skia iOS benchmark (
+          [TextView] id=null text=Remove skia iOS benchmark ( desc=null
+        [View] id=null text=null desc=#195180
+          [TextView] id=null text=#195180 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=yesterday desc=null
+        [View] id=null text=null desc=analysis_options.yaml, (File)
+          [TextView] id=null text=analysis_options.yaml desc=null
+        [View] id=null text=null desc=[analysis] Clarify plugin relative path resolution in root analysis_o…
+          [TextView] id=null text=[analysis] Clarify plugin relative path resolution in root analysis_o… desc=null
+        [TextView] id=null text=2 months ago desc=null
+        [View] id=null text=null desc=analysis_options_common.yaml, (File)
+          [TextView] id=null text=analysis_options_common.yaml desc=null
+        [View] id=null text=null desc=Enable the comment_references lint (
+          [TextView] id=null text=Enable the comment_references lint ( desc=null
+        [View] id=null text=null desc=#194728
+          [TextView] id=null text=#194728 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=last week desc=null
+        [View] id=null text=null desc=dartdoc_options.yaml, (File)
+          [TextView] id=null text=dartdoc_options.yaml desc=null
+        [View] id=null text=null desc=Move snippets package back into flutter repo (
+          [TextView] id=null text=Move snippets package back into flutter repo ( desc=null
+        [View] id=null text=null desc=#147690
+          [TextView] id=null text=#147690 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=2 years ago desc=null
+        [View] id=null text=null desc=flutter_console.bat, (File)
+          [TextView] id=null text=flutter_console.bat desc=null
+        [View] id=null text=null desc=Update Flutter documentation links in flutter_console.bat (
+          [TextView] id=null text=Update Flutter documentation links in flutter_console.bat ( desc=null
+        [View] id=null text=null desc=#187354
+          [TextView] id=null text=#187354 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=4 months ago desc=null
+        [View] id=null text=null desc=pubspec.lock, (File)
+          [TextView] id=null text=pubspec.lock desc=null
+        [View] id=null text=null desc=Roll pub packages (
+          [TextView] id=null text=Roll pub packages ( desc=null
+        [View] id=null text=null desc=#195375
+          [TextView] id=null text=#195375 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=yesterday desc=null
+        [View] id=null text=null desc=pubspec.yaml, (File)
+          [TextView] id=null text=pubspec.yaml desc=null
+        [View] id=null text=null desc=Roll pub packages (
+          [TextView] id=null text=Roll pub packages ( desc=null
+        [View] id=null text=null desc=#195375
+          [TextView] id=null text=#195375 desc=null
+        [View] id=null text=null desc=)
+          [TextView] id=null text=) desc=null
+        [TextView] id=null text=yesterday desc=null
+        [TextView] id=null text=Repository files navigation desc=null
+        [View] id=null text=null desc=README
+          [TextView] id=null text=README desc=null
+        [View] id=null text=null desc=Code of conduct
+          [TextView] id=null text=Code of conduct desc=null
+        [View] id=null text=null desc=Contributing
+          [TextView] id=null text=Contributing desc=null
+        [View] id=null text=null desc=BSD-3-Clause license
+          [TextView] id=null text=BSD-3-Clause license desc=null
+        [View] id=null text=null desc=Security
+          [TextView] id=null text=Security desc=null
+        [Button] id=_R_hkdahlik5_ text=null desc=null
+        [View] id=null text=null desc=flutter
+        [View] id=user-content----------------------- text=null desc=Permalink: 
+        [View] id=null text=null desc=build?repo=flutter
+        [View] id=null text=null desc=Chat
+        [View] id=null text=null desc=follow?screen_name=flutterdev
+        [View] id=null text=null desc=flutter
+        [View] id=null text=null desc=flutter
+        [View] id=null text=null desc=5631
+        [View] id=null text=null desc=slsa
+        [TextView] id=null text=Flutter is Google's SDK for crafting beautiful, fast user experiences for mobile, web, and desktop from a single codebase. Flutter works with existing code, is used by developers and organizations around the world, and is free and open source. desc=null
+        [TextView] id=null text=Documentation desc=null
+        [View] id=user-content-documentation text=null desc=Permalink: Documentation
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Install Flutter
+          [TextView] id=null text=Install Flutter desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Flutter documentation
+          [TextView] id=null text=Flutter documentation desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Development wiki
+          [TextView] id=null text=Development wiki desc=null
+        [TextView] id=null text=•  desc=null
+        [View] id=null text=null desc=Contributing to Flutter
+          [TextView] id=null text=Contributing to Flutter desc=null
+        [TextView] id=null text=For release and other announcements, join the  desc=null
+        [View] id=null text=null desc=flutter-announce
+          [TextView] id=null text=flutter-announce desc=null
+        [TextView] id=null text= mailing list. Our documentation also tracks  desc=null
+        [View] id=null text=null desc=breaking changes
+          [TextView] id=null text=breaking changes desc=null
+        [TextView] id=null text= across releases. desc=null
+        [TextView] id=null text=Terms of service desc=null
+        [View] id=user-content-terms-of-service text=null desc=Permalink: Terms of service
+        [TextView] id=null text=The Flutter tool may occasionally download resources from Google servers. By downloading or using the Flutter SDK, you agree to the Google Terms of Service:  desc=null
+        [View] id=null text=null desc=https://policies.google.com/terms
+          [TextView] id=null text=https://policies.google.com/terms desc=null
+        [TextView] id=null text=For example, when installed from GitHub (as opposed to from a prepackaged archive), the Flutter tool will download the Dart SDK from Google servers immediately when first run, as it is used to execute the  desc=null
+        [TextView] id=null text=flutter desc=null
+        [TextView] id=null text= tool itself. This will also occur when Flutter is upgraded (e.g. by running the  desc=null
+        [TextView] id=null text=flutter upgrade desc=null
+        [TextView] id=null text= command). desc=null
+        [TextView] id=null text=About Flutter desc=null
+        [View] id=user-content-about-flutter text=null desc=Permalink: About Flutter
+        [TextView] id=null text=We think Flutter will help you create beautiful, fast apps, with a productive, extensible and open development model, whether you're targeting iOS or Android, web, Windows, macOS, Linux or embedding it as the UI toolkit for a platform of your choice. desc=null
+        [TextView] id=null text=Beautiful user experiences desc=null
+        [View] id=user-content-beautiful-user-experiences text=null desc=Permalink: Beautiful user experiences
+        [TextView] id=null text=We want to enable designers to deliver their full creative vision without being forced to water it down due to limitations of the underlying framework. Flutter's  desc=null
+        [View] id=null text=null desc=layered architecture
+          [TextView] id=null text=layered architecture desc=null
+        [TextView] id=null text= gives you control over every pixel on the screen and its powerful compositing capabilities let you overlay and animate graphics, video, text, and controls without limitation. Flutter includes a full  desc=null
+        [View] id=null text=null desc=set of widgets
+          [TextView] id=null text=set of widgets desc=null
+        [TextView] id=null text= that deliver pixel-perfect experiences whether you're building for iOS ( desc=null
+        [View] id=null text=null desc=Cupertino
+          [TextView] id=null text=Cupertino desc=null
+        [TextView] id=null text=) or other platforms ( desc=null
+        [View] id=null text=null desc=Material
+          [TextView] id=null text=Material desc=null
+        [TextView] id=null text=), along with support for customizing or creating entirely new visual components. desc=null
+        [View] id=null text=null desc=reflectly-hero-600px
+        [TextView] id=null text=Fast results desc=null
+        [View] id=user-content-fast-results text=null desc=Permalink: Fast results
+        [TextView] id=null text=Flutter is fast. It's powered by hardware-accelerated 2D graphics libraries like  desc=null
+        [View] id=null text=null desc=Skia
+          [TextView] id=null text=Skia desc=null
+        [TextView] id=null text= (which underpins Chrome and Android) and  desc=null
+        [View] id=null text=null desc=Impeller
+          [TextView] id=null text=Impeller desc=null
+        [TextView] id=null text=. We architected Flutter to support glitch-free, jank-free graphics at the native speed of your device. desc=null
+        [TextView] id=null text=Flutter code is powered by the world-class  desc=null
+        [View] id=null text=null desc=Dart programming language
+          [TextView] id=null text=Dart programming language desc=null
+        [TextView] id=null text=, which enables compilation to 32-bit and 64-bit ARM machine code for iOS and Android, JavaScript and WebAssembly for the web, as well as Intel x64 and ARM for desktop devices. desc=null
+        [View] id=null text=null desc=dart-diagram-small
+        [TextView] id=null text=Productive development desc=null
+        [View] id=user-content-productive-development text=null desc=Permalink: Productive development
+        [TextView] id=null text=Flutter offers  desc=null
+        [View] id=null text=null desc=stateful hot reload
+          [TextView] id=null text=stateful hot reload desc=null
+        [TextView] id=null text=, allowing you to make changes to your code and see the results instantly without restarting your app or losing its state. desc=null
+        [View] id=null text=null desc=hot-reload
+        [TextView] id=null text=Extensible and open model desc=null
+        [View] id=user-content-extensible-and-open-model text=null desc=Permalink: Extensible and open model
+        [TextView] id=null text=Flutter works with any development tool (or none at all), and also includes editor plug-ins for both  desc=null
+        [View] id=null text=null desc=Visual Studio Code
+          [TextView] id=null text=Visual Studio Code desc=null
+        [TextView] id=null text= and  desc=null
+        [View] id=null text=null desc=IntelliJ / Android Studio
+          [TextView] id=null text=IntelliJ / Android Studio desc=null
+        [TextView] id=null text=. Flutter provides  desc=null
+        [View] id=null text=null desc=tens of thousands of packages
+          [TextView] id=null text=tens of thousands of packages desc=null
+        [TextView] id=null text= to speed your development, regardless of your target platform. And accessing other native code is easy, with support for both FFI ( desc=null
+        [View] id=null text=null desc=on Android
+          [TextView] id=null text=on Android desc=null
+        [TextView] id=null text=,  desc=null
+        [View] id=null text=null desc=on iOS
+          [TextView] id=null text=on iOS desc=null
+        [TextView] id=null text=,  desc=null
+        [View] id=null text=null desc=on macOS
+          [TextView] id=null text=on macOS desc=null
+        [TextView] id=null text=,  desc=null
+        [View] id=null text=null desc=on Linux
+          [TextView] id=null text=on Linux desc=null
+        [TextView] id=null text=, and  desc=null
+        [View] id=null text=null desc=on Windows
+          [TextView] id=null text=on Windows desc=null
+        [TextView] id=null text=) as well as  desc=null
+        [View] id=null text=null desc=platform-specific APIs
+          [TextView] id=null text=platform-specific APIs desc=null
+        [TextView] id=null text=. desc=null
+        [TextView] id=null text=Flutter is a fully open-source project, and we welcome contributions. Information on how to get started can be found in our  desc=null
+        [View] id=null text=null desc=contributor guide
+          [TextView] id=null text=contributor guide desc=null
+        [TextView] id=null text=. desc=null
+        [TextView] id=null text=About desc=null
+        [TextView] id=null text=Flutter makes it easy and fast to build beautiful apps for mobile and beyond desc=null
+        [View] id=null text=null desc=flutter.dev
+          [TextView] id=null text=flutter.dev desc=null
+        [TextView] id=null text=Topics desc=null
+        [View] id=null text=null desc=android
+          [TextView] id=null text=android desc=null
+        [View] id=null text=null desc=app-framework
+          [TextView] id=null text=app-framework desc=null
+        [View] id=null text=null desc=cross-platform
+          [TextView] id=null text=cross-platform desc=null
+        [View] id=null text=null desc=dart
+          [TextView] id=null text=dart desc=null
+        [View] id=null text=null desc=dart-platform
+          [TextView] id=null text=dart-platform desc=null
+        [View] id=null text=null desc=desktop
+          [TextView] id=null text=desktop desc=null
+        [View] id=null text=null desc=flutter
+          [TextView] id=null text=flutter desc=null
+        [View] id=null text=null desc=flutter-package
+          [TextView] id=null text=flutter-package desc=null
+        [View] id=null text=null desc=fuchsia
+          [TextView] id=null text=fuchsia desc=null
+        [View] id=null text=null desc=ios
+          [TextView] id=null text=ios desc=null
+        [View] id=null text=null desc=linux-desktop
+          [TextView] id=null text=linux-desktop desc=null
+        [View] id=null text=null desc=macos
+          [TextView] id=null text=macos desc=null
+        [View] id=null text=null desc=material-design
+          [TextView] id=null text=material-design desc=null
+        [View] id=null text=null desc=mobile
+          [TextView] id=null text=mobile desc=null
+        [View] id=null text=null desc=mobile-development
+          [TextView] id=null text=mobile-development desc=null
+        [View] id=null text=null desc=skia
+          [TextView] id=null text=skia desc=null
+        [View] id=null text=null desc=web
+          [TextView] id=null text=web desc=null
+        [View] id=null text=null desc=web-framework
+          [TextView] id=null text=web-framework desc=null
+        [View] id=null text=null desc=windows
+          [TextView] id=null text=windows desc=null
+        [TextView] id=null text=Resources desc=null
+        [View] id=null text=null desc=Readme
+          [TextView] id=null text=Readme desc=null
+        [View] id=null text=null desc=BSD-3-Clause license
+          [TextView] id=null text=BSD-3-Clause license desc=null
+        [TextView] id=null text=Code of conduct desc=null
+        [View] id=null text=null desc=Code of conduct
+          [TextView] id=null text=Code of conduct desc=null
+        [TextView] id=null text=Contributing desc=null
+        [View] id=null text=null desc=Contributing
+          [TextView] id=null text=Contributing desc=null
+        [TextView] id=null text=Security policy desc=null
+        [View] id=null text=null desc=Security policy
+          [TextView] id=null text=Security policy desc=null
+        [View] id=null text=null desc=Activity
+          [TextView] id=null text=Activity desc=null
+        [View] id=null text=null desc=Custom properties
+          [TextView] id=null text=Custom properties desc=null
+        [TextView] id=null text=Stars desc=null
+        [TextView] id=null text=180.5k desc=null
+        [TextView] id=null text= stars desc=null
+        [TextView] id=null text=Watchers desc=null
+        [TextView] id=null text=3.5k desc=null
+        [TextView] id=null text= watching desc=null
+        [TextView] id=null text=Forks desc=null
+        [View] id=null text=null desc=33.3k forks
+          [TextView] id=null text=33.3k desc=null
+          [TextView] id=null text= forks desc=null
+        [View] id=null text=null desc=Report repository
+          [TextView] id=null text=Report repository desc=null
+        [View] id=null text=null desc=Contributors
+          [TextView] id=null text=Contributors desc=null
+        [TextView] id=null text= ( desc=null
+        [TextView] id=null text=2,134 desc=null
+        [TextView] id=null text=) desc=null
+        [View] id=null text=null desc=skia-flutter-autoroll
+        [View] id=null text=null desc=engine-flutter-autoroll
+        [View] id=null text=null desc=abarth
+        [View] id=null text=null desc=Hixie
+        [View] id=null text=null desc=jason-simmons
+        [View] id=null text=null desc=chinmaygarde
+        [View] id=null text=null desc=cbracken
+        [View] id=null text=null desc=goderbauer
+        [View] id=null text=null desc=jmagman
+        [View] id=null text=null desc=dnfield
+        [View] id=null text=null desc=zanderso
+        [View] id=null text=null desc=bkonyi
+        [View] id=null text=null desc=gaaclarke
+        [View] id=null text=null desc=gspencergoog
+        [View] id=null text=null desc=+ 2,120 contributors
+          [TextView] id=null text=+ 2,120 contributors desc=null
+        [TextView] id=null text=Languages desc=null
+        [View] id=null text=null desc=Dart 74.9%
+          [TextView] id=null text=Dart desc=null
+          [TextView] id=null text=74.9 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=C++ 16.3%
+          [TextView] id=null text=C++ desc=null
+          [TextView] id=null text=16.3 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=Java 2.8%
+          [TextView] id=null text=Java desc=null
+          [TextView] id=null text=2.8 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=Objective-C++ 2.7%
+          [TextView] id=null text=Objective-C++ desc=null
+          [TextView] id=null text=2.7 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=Objective-C 0.6%
+          [TextView] id=null text=Objective-C desc=null
+          [TextView] id=null text=0.6 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=C 0.6%
+          [TextView] id=null text=C desc=null
+          [TextView] id=null text=0.6 desc=null
+          [TextView] id=null text=% desc=null
+        [View] id=null text=null desc=Other 2.1%
+          [TextView] id=null text=Other desc=null
+          [TextView] id=null text=2.1 desc=null
+          [TextView] id=null text=% desc=null
+      [TextView] id=null text=Footer desc=null
+      [View] id=null text=null desc=GitHub Homepage
+      [TextView] id=null text=© 2026 GitHub, Inc. desc=null
+      [TextView] id=null text=Footer navigation desc=null
+      [View] id=null text=null desc=Terms
+        [TextView] id=null text=Terms desc=null
+      [View] id=null text=null desc=Privacy
+        [TextView] id=null text=Privacy desc=null
+      [View] id=null text=null desc=Security
+        [TextView] id=null text=Security desc=null
+      [View] id=null text=null desc=Status
+        [TextView] id=null text=Status desc=null
+      [View] id=null text=null desc=Community
+        [TextView] id=null text=Community desc=null
+      [View] id=null text=null desc=Docs
+        [TextView] id=null text=Docs desc=null
+      [View] id=null text=null desc=Contact
+        [TextView] id=null text=Contact desc=null
+      [Button] id=null text=Manage cookies desc=null
+      [Button] id=null text=Do not share my personal information desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=github.com/flutter/flutter desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=62개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

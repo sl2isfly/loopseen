@@ -1,0 +1,70 @@
+  [ViewPager] id=mainPager text=null desc=null
+      [ViewGroup] id=homeScrollContainer text=null desc=null
+        [RecyclerView] id=nativeHomeRecycler text=null desc=null
+            [ViewGroup] id=adLayout text=null desc=null
+              [FrameLayout] id=null text=null desc=자리톡 월세환급 서비스 안내
+                [ImageView] id=null text=null desc=광고 이미지
+            [RecyclerView] id=recycler_view text=null desc=null
+                [TextView] id=weatherText text=맑음 desc=null
+                [TextView] id=temperature text=14.1° desc=null
+                [TextView] id=regionName text=서울 desc=null
+                [Button] id=firstContentLayout text=null desc=1,325.10, 하락 0.14%, 미국USD
+                  [TextView] id=priceTextView text=1,325.10 desc=null
+                  [TextView] id=rateTextView text=0.14% desc=하락 0.14%
+                  [TextView] id=nameTextView text=미국USD desc=null
+                [Button] id=firstContentLayout text=null desc=7,676.77, 상승 0.70%, S&P 500
+                  [TextView] id=priceTextView text=7,676.77 desc=null
+                  [TextView] id=rateTextView text=0.70% desc=상승 0.70%
+                  [TextView] id=nameTextView text=S&P 500 desc=null
+          [Button] id=content text=null desc=엔돌핀, 종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과?
+            [ImageView] id=moreButton text=null desc=종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과?, 옵션 더보기
+            [TextView] id=channelTitle text=엔돌핀 desc=null
+            [TextView] id=title text=종아리 다리 운동 걷기 달리기 러닝머신 조깅운동효과? desc=null
+          [Button] id=content text=null desc=악동 김블루, 읽기만해도 기빨리는 게시글 #김블루
+            [ImageView] id=moreButton text=null desc=읽기만해도 기빨리는 게시글 #김블루, 옵션 더보기
+            [TextView] id=channelTitle text=악동 김블루 desc=null
+            [TextView] id=title text=읽기만해도 기빨리는 게시글 #김블루 desc=null
+          [Button] id=content text=null desc=더쉬운찬 theeasychan, #더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박
+            [ImageView] id=moreButton text=null desc=#더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박 문질러가며 깨끗이 씻어 준비합니
+            [TextView] id=channelTitle text=더쉬운찬 theeasychan desc=null
+            [TextView] id=title text=#더쉬운레시피 #홍진경오이김밥  1. 오이1개는  표면의 돌기를 감자칼로 가볍게 긁어낸 뒤  굵은 소금으로 박박 문질러가며 깨끗이 씻어 준비합니 desc=null
+          [ViewGroup] id=rank4AdAssetContainer text=null desc=null
+            [FrameLayout] id=rank4AdMedia text=null desc=null
+              [ImageView] id=null text=null desc=광고 이미지
+            [FrameLayout] id=rank4AdChoices text=null desc=null
+              [ImageView] id=null text=null desc=광고 옵션
+            [ImageView] id=channelThumbnail text=null desc=광고 이미지
+            [TextView] id=channelTitle text=가연 desc=null
+            [TextView] id=adText text=광고 desc=null
+            [TextView] id=title text=간단 테스트로 이상형 확인하기 desc=null
+      [ViewGroup] id=searchBarRootView text=null desc=검색어 또는 URL 입력, 버튼
+        [ViewGroup] id=customSearchBarLogoViewGroup text=null desc=네이버, 버튼
+        [FrameLayout] id=searchBarLensViewGroup text=null desc=렌즈 검색, 버튼
+        [FrameLayout] id=searchBarAiViewGroup text=null desc=AI 검색, 버튼
+      [ImageView] id=notiImageView text=null desc=알림, 새 항목, 5개 있음
+      [ImageView] id=slideMenuView text=null desc=메뉴
+      [ViewGroup] id=payView text=null desc=null
+        [ImageView] id=payImageView text=null desc=네이버페이, 버튼
+    [HorizontalScrollView] id=categoryTab text=null desc=null
+        [TextView] id=titleTextView text=뉴스 desc=선택됨 뉴스 2 페이지 중, 1 페이지
+        [TextView] id=titleTextView text=엔터 desc=엔터
+      [ImageView] id=editPanelButton text=null desc=판관리
+    [ViewGroup] id=searchBarViewSquare text=null desc=검색어 또는 URL 입력, 버튼
+      [ImageView] id=searchBarLogoImageView text=null desc=네이버, 버튼
+      [ImageView] id=searchBarSearchIconImageView text=null desc=검색
+    [ViewPager] id=pagerContents text=null desc=null
+  [ViewGroup] id=tabIconContainer text=null desc=네이버 플러스 스토어, 버튼,
+    [TextView] id=tabText text=쇼핑 desc=null
+    [TextView] id=secondaryTabText text=null desc=null
+  [ViewGroup] id=tabIconContainer text=null desc=null
+    [TextView] id=tabText text=홈 desc=홈 탭, 버튼
+    [TextView] id=secondaryTabText text=null desc=null
+  [ViewGroup] id=tabIconContainer text=null desc=null
+    [TextView] id=tabText text=투데이 desc=콘텐츠 탭, 버튼
+    [TextView] id=secondaryTabText text=null desc=null
+  [ViewGroup] id=tabIconContainer text=null desc=null
+    [TextView] id=secondaryTabText text=피드코인 desc=null
+    [TextView] id=tabText text=클립 desc=클립 탭, 버튼
+  [ViewGroup] id=tabIconContainer text=null desc=null
+    [TextView] id=tabText text=마이 desc=마이 탭, 버튼
+    [TextView] id=secondaryTabText text=null desc=null

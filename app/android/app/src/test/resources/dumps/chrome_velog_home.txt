@@ -1,0 +1,524 @@
+      [View] id=null text=null desc=velog
+      [View] id=null text=null desc=notifications
+      [View] id=null text=null desc=search
+      [Button] id=null text=로그인 desc=null
+      [View] id=null text=null desc=트렌딩
+        [TextView] id=null text=트렌딩 desc=null
+      [View] id=null text=null desc=추천
+        [TextView] id=null text=추천 desc=null
+      [View] id=null text=null desc=최신
+        [TextView] id=null text=최신 desc=null
+      [View] id=null text=null desc=피드
+        [TextView] id=null text=피드 desc=null
+      [TextView] id=null text=이번 주 desc=null
+      [View] id=null text=null desc=velog
+      [View] id=null text=null desc=notifications
+      [View] id=null text=null desc=search
+      [Button] id=null text=로그인 desc=null
+      [View] id=null text=null desc=트렌딩
+        [TextView] id=null text=트렌딩 desc=null
+      [View] id=null text=null desc=추천
+        [TextView] id=null text=추천 desc=null
+      [View] id=null text=null desc=최신
+        [TextView] id=null text=최신 desc=null
+      [View] id=null text=null desc=피드
+        [TextView] id=null text=피드 desc=null
+      [TextView] id=null text=이번 주 desc=null
+      [View] id=null text=null desc=ai-native-fe
+      [View] id=null text=null desc=AI Native FE 개발로의 전환, 150일간의 여정 AI만으로 개발하는 시대, FE 개발자의 업무는 어떻게 변했을까?2026년 10월, 이
+        [TextView] id=null text=AI Native FE 개발로의 전환, 150일간의 여정 desc=null
+        [TextView] id=null text=AI만으로 개발하는 시대, FE 개발자의 업무는 어떻게 변했을까?2026년 10월, 이제는 AI로 개발하는 것이 너무나 당연한 개발문화가 되었습 desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=8 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by teo.v
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=teo.v desc=null
+      [TextView] id=null text=99 desc=null
+      [View] id=null text=null desc=%EC%9A%B0%ED%85%8C%EC%BD%94-%EC%8B%A0%EB%B9%84%EC%A3%BC%EC%9D%98-%EA%B9%A8%EB%93
+      [View] id=null text=null desc=우테코 신비주의 깨드립니다 누구나 그럴싸한 환상을 가지고 있다. 쳐맞기 전까지는.
+        [TextView] id=null text=우테코 신비주의 깨드립니다 desc=null
+        [TextView] id=null text=누구나 그럴싸한 환상을 가지고 있다. 쳐맞기 전까지는. desc=null
+      [TextView] id=null text=2일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=10 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 하루들
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=하루들 desc=null
+      [TextView] id=null text=42 desc=null
+      [View] id=null text=null desc=knot-%EB%A7%9D%ED%95%9C-%ED%9A%8C%EC%9D%98-100%EB%B2%88-%ED%95%98%EA%B3%A0-%EB%A
+      [View] id=null text=null desc=망한 회의 100번 하고 만든 서비스 EP.2 "그거 어떻게 하기로 했더라?"에 답하는 서비스를 만들기까지
+        [TextView] id=null text=망한 회의 100번 하고 만든 서비스 desc=null
+        [TextView] id=null text=EP.2 "그거 어떻게 하기로 했더라?"에 답하는 서비스를 만들기까지 desc=null
+      [TextView] id=null text=2026년 10월 19일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 유월
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=유월 desc=null
+      [TextView] id=null text=42 desc=null
+      [View] id=null text=null desc=%EB%A9%8D%EC%B2%AD%ED%95%B4%EC%A7%80%EC%A7%80-%EC%95%8A%EA%B8%B0-%EC%9C%84%ED%95
+      [View] id=null text=null desc=멍청해지지 않기 위해, 느리게 생각하기 불현듯 이런 생각이 들었다. "나, 오히려 좀 멍청해진 것 같은데?"
+        [TextView] id=null text=멍청해지지 않기 위해, 느리게 생각하기 desc=null
+        [TextView] id=null text=불현듯 이런 생각이 들었다. "나, 오히려 좀 멍청해진 것 같은데?" desc=null
+      [TextView] id=null text=2026년 10월 14일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=10 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by hoheesu
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=hoheesu desc=null
+      [TextView] id=null text=36 desc=null
+      [View] id=null text=null desc=GitHub-Trending-REA-%EB%B6%84%EC%84%9D-AI%EA%B0%80-%EC%86%8C%EC%8A%A4%EC%BD%94%E
+      [View] id=null text=null desc=[GitHub Trending] REA 분석 — AI가 소스코드 없는 프로그램을 역공학하는 방법 소스코드가 없는 프로그램도 AI가 분석하고, 내
+        [TextView] id=null text=[GitHub Trending] REA 분석 — AI가 소스코드 없는 프로그램을 역공학하는 방법 desc=null
+        [TextView] id=null text=소스코드가 없는 프로그램도 AI가 분석하고, 내부 동작을 이해하고, 필요한 기능을 재구현할 수 있다면 어떨까? desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 양태훈
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=양태훈 desc=null
+      [TextView] id=null text=2 desc=null
+      [View] id=null text=null desc=velog-dashboard-v2-after-MAU-1k
+      [View] id=null text=null desc=velog dashboard v2 - MAU 1k, 그 이후! 조용해 보였지만 PR만 32개, 그간 운영 이슈들과 1년 넘게 모은 velog 트
+        [TextView] id=null text=velog dashboard v2 - MAU 1k, 그 이후! desc=null
+        [TextView] id=null text=조용해 보였지만 PR만 32개, 그간 운영 이슈들과 1년 넘게 모은 velog 트렌드 데이터랑 V.D가 앞으로 갈 방향까지 들고 온 근황입니다! desc=null
+      [TextView] id=null text=2026년 10월 17일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 정현우
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=정현우 desc=null
+      [TextView] id=null text=20 desc=null
+      [View] id=null text=null desc=%EC%BB%A4%EB%84%A5%EC%85%98%ED%92%80-%EA%B7%B8%EB%8A%94-%EB%84%88%EB%AC%B4-%EA%B
+      [View] id=null text=null desc=커넥션풀 부하 강희가 망치 들고 뿌시기 이강희그는감히전설이라고할수있다 안녕하세요 TEAM UNS 팀장 이강희입니다. 오늘은 TEAM YOT 팀장
+        [TextView] id=null text=커넥션풀 부하 강희가 망치 들고 뿌시기 desc=null
+        [TextView] id=null text=이강희그는감히전설이라고할수있다 안녕하세요 TEAM UNS 팀장 이강희입니다. 오늘은 TEAM YOT 팀장이 아닌 TEAM UNS 팀장으로 인사드 desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by TEAM-UNS
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=TEAM-UNS desc=null
+      [TextView] id=null text=16 desc=null
+      [View] id=null text=null desc=16%EA%B8%B0-%EB%B9%84%EC%A0%84%EA%B3%B5%EC%9E%90%EC%9D%98-%EC%83%9D%EC%83%9D%EC%
+      [View] id=null text=null desc=16기 비전공자의 생생우동보단 덜 생생한 싸피(전)생활 2탄 - 면접 능이버섯
+        [TextView] id=null text=16기 비전공자의 생생우동보단 덜 생생한 싸피(전)생활 2탄 - 면접 desc=null
+        [TextView] id=null text=능이버섯 desc=null
+      [TextView] id=null text=6일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=16 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 개발강하지
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=개발강하지 desc=null
+      [TextView] id=null text=15 desc=null
+      [View] id=null text=null desc=E
+      [View] id=null text=null desc=[E.P 04] - 사용자 리텐션을 높이자 리로그의 새로운 피드 THE Rilog. 와 5살 업데이트 소식을 전합니다.
+        [TextView] id=null text=[E.P 04] - 사용자 리텐션을 높이자 desc=null
+        [TextView] id=null text=리로그의 새로운 피드 THE Rilog. 와 5살 업데이트 소식을 전합니다. desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 진리로
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=진리로 desc=null
+      [TextView] id=null text=24 desc=null
+      [View] id=null text=null desc=Rilog
+      [View] id=null text=null desc=Rilog.에 디도스를 건사람은 OO다. 디도스를 건 악질 트래픽 유저를 검거하다..
+        [TextView] id=null text=Rilog.에 디도스를 건사람은 OO다. desc=null
+        [TextView] id=null text=디도스를 건 악질 트래픽 유저를 검거하다.. desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 진리로
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=진리로 desc=null
+      [TextView] id=null text=17 desc=null
+      [View] id=null text=null desc=why-dont-more-developers-use-the-platform
+      [View] id=null text=null desc=(번역) 왜 더 많은 개발자가 웹 플랫폼을 활용하지 않을까요? 수년 동안 웹 표준, 성능, 접근성을 옹호하는 사람들은 웹 개발자들에게 “플랫폼을
+        [TextView] id=null text=(번역) 왜 더 많은 개발자가 웹 플랫폼을 활용하지 않을까요? desc=null
+        [TextView] id=null text=수년 동안 웹 표준, 성능, 접근성을 옹호하는 사람들은 웹 개발자들에게 “플랫폼을 사용하라”고 간곡히 요청해 왔습니다. 저 역시 자주 그 옹호자 desc=null
+      [TextView] id=null text=2026년 10월 19일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by TapK
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=TapK desc=null
+      [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=SK Hynix AI Hackathon 1차 예선 후기 1차 예선은 온라인으로 진행하여Monito라는 플랫폼을 통해 이뤄지며온라인을 위한 사전환
+        [TextView] id=null text=SK Hynix AI Hackathon 1차 예선 후기 desc=null
+        [TextView] id=null text=1차 예선은 온라인으로 진행하여Monito라는 플랫폼을 통해 이뤄지며온라인을 위한 사전환경에 대한 검증이 이뤄졌다.Monito라는 어플리케이션을 desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=2026년 10월 17일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 노잼개발자
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=노잼개발자 desc=null
+      [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=%EA%B0%9C%EB%B0%9C%EC%9E%90-%ED%8F%AC%ED%8A%B8%ED%8F%B4%EB%A6%AC%EC%98%A4%EB%A5%
+      [View] id=null text=null desc=개발자 포트폴리오를 만들어보자! [포트폴리오 제작기 #3] 개발자 포트폴리오 제작기 #3
+        [TextView] id=null text=개발자 포트폴리오를 만들어보자! [포트폴리오 제작기 #3] desc=null
+        [TextView] id=null text=개발자 포트폴리오 제작기 #3 desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김승진
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김승진 desc=null
+      [TextView] id=null text=9 desc=null
+      [View] id=null text=null desc=%EC%9A%B0%EB%A6%AC%EC%9D%98-%EC%BD%94%ED%8A%B8%EB%8A%94-%EC%95%84%EC%A7%81-%EB%8
+      [View] id=null text=null desc=우리의 코트는 아직 끝나지 않았다 — 슬램덩크 팬페이지를 웹 게임으로 만들기 슬램덩크 추억을 웹 게임으로 옮긴 비공식 팬페이지 제작기. 친구와 
+        [TextView] id=null text=우리의 코트는 아직 끝나지 않았다 — 슬램덩크 팬페이지를 웹 게임으로 만들기 desc=null
+        [TextView] id=null text=슬램덩크 추억을 웹 게임으로 옮긴 비공식 팬페이지 제작기. 친구와 실시간 1:1 대전도 가능합니다. 실제 플레이, 5대5 시뮬레이션 연구실, 슛 desc=null
+      [TextView] id=null text=2026년 10월 14일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김동혁
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김동혁 desc=null
+      [TextView] id=null text=9 desc=null
+      [View] id=null text=null desc=%EC%98%81%EC%83%81-%ED%8E%B8%EC%A7%91-%ED%88%B4%EC%9D%84-%ED%95%9C-%EB%B2%88%EB%
+      [View] id=null text=null desc=영상 편집 툴을 한 번도 켜지 않고 소개 영상을 만들었습니다 Opus 5.5와 코드로 렌더링한 스프린터스 소개 영상 제작기
+        [TextView] id=null text=영상 편집 툴을 한 번도 켜지 않고 소개 영상을 만들었습니다 desc=null
+        [TextView] id=null text=Opus 5.5와 코드로 렌더링한 스프린터스 소개 영상 제작기 desc=null
+      [TextView] id=null text=2026년 10월 18일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Sprinters
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Sprinters desc=null
+      [TextView] id=null text=8 desc=null
+      [View] id=null text=null desc=1%EC%9D%B8-%EC%95%B1-%EA%B0%9C%EB%B0%9C-%EC%B6%9C%EC%8B%9C-%ED%9B%84-2%EB%85%84%
+      [View] id=null text=null desc=1인 앱 개발 출시 후 2년간 운영 후기 관련 경험이 전무했던 대학생이 1인 개발로 예약 앱을 출시하고 2년간 운영하며 성장한 내용을 다룹니다.
+        [TextView] id=null text=1인 앱 개발 출시 후 2년간 운영 후기 desc=null
+        [TextView] id=null text=관련 경험이 전무했던 대학생이 1인 개발로 예약 앱을 출시하고 2년간 운영하며 성장한 내용을 다룹니다. desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 밥먹자
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=밥먹자 desc=null
+      [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=FECONF-2026-%ED%9B%84%EA%B8%B0
+      [View] id=null text=null desc=FECONF 2026 후기 FECONF 2026 세션 후기
+        [TextView] id=null text=FECONF 2026 후기 desc=null
+        [TextView] id=null text=FECONF 2026 세션 후기 desc=null
+      [TextView] id=null text=2일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 정동환
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=정동환 desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=%EC%96%B4%EC%96%B4-%ED%94%84%EB%A1%A0%ED%8A%B8%EB%9D%BC%EA%B3%A0-%EB%A1%9C%EB%B4
+      [View] id=null text=null desc=어어 프론트라고? 로봇 배터리부터 공부해봐~ 프론튼데 로봇 배터리 시트 공부한 썰 풉니다
+        [TextView] id=null text=어어 프론트라고? 로봇 배터리부터 공부해봐~ desc=null
+        [TextView] id=null text=프론튼데 로봇 배터리 시트 공부한 썰 풉니다 desc=null
+      [TextView] id=null text=2026년 10월 18일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김태현
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김태현 desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=%EB%A9%94%EC%9D%BC-5%EB%A7%8C-%ED%86%B5%EC%9D%B4-%ED%84%B0%EC%A7%84-%EB%82%A0-%E
+      [View] id=null text=null desc=메일 5만 통이 터진 날, 큐는 안 건드리고 해결해 본 이야기 출근해서 보니 회원가입시 인증코드 메일이 안 온다는 얘기가 돌고 있었다. 확인해 
+        [TextView] id=null text=메일 5만 통이 터진 날, 큐는 안 건드리고 해결해 본 이야기 desc=null
+        [TextView] id=null text=출근해서 보니 회원가입시 인증코드 메일이 안 온다는 얘기가 돌고 있었다. 확인해 보니 연동 오류 알림 메일이 7만 통이 넘게 쌓여서 메일 큐가  desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=7일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 주한아빠 개발블로그
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=주한아빠 개발블로그 desc=null
+      [TextView] id=null text=7 desc=null
+      [View] id=null text=null desc=what-happens-when-you-visit-google
+      [View] id=null text=null desc=[네트워크] www.google.com에 접속하면 무슨 일이 일어날까? 주소창에 www.google.com을 입력하면 화면이 뜨기까지 DNS 조
+        [TextView] id=null text=[네트워크] www.google.com에 접속하면 무슨 일이 일어날까? desc=null
+        [TextView] id=null text=주소창에 www.google.com을 입력하면 화면이 뜨기까지 DNS 조회, TCP 연결, TLS 핸드셰이크, HTTP 요청과 응답, 브라우저  desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김정호
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김정호 desc=null
+      [TextView] id=null text=7 desc=null
+      [View] id=null text=null desc=Claude-Code%EC%9D%98-mod-%EA%B8%B0%EB%8A%A5%EC%9C%BC%EB%A1%9C-%ED%84%B0%EA%BE%B8
+      [View] id=null text=null desc=Claude Code의 mod 기능으로 터꾸(터미널 꾸미기)🗒️ 여느 때와 다름없이 AI를 부려먹고 있던 중 Claude Code에 mod라는
+        [TextView] id=null text=Claude Code의 mod 기능으로 터꾸(터미널 꾸미기)🗒️ desc=null
+        [TextView] id=null text=여느 때와 다름없이 AI를 부려먹고 있던 중 Claude Code에 mod라는 새 기능이 나왔다는 걸 보았다.이게 뭐지 하고 살펴보니 터미널을  desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=2일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 이상희
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=이상희 desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=Toss-simplikit%EC%97%90-%EA%B8%B0%EC%97%AC%ED%95%B4%EB%B3%B4%EA%B8%B0-%EC%BB%B4%
+      [View] id=null text=null desc=Toss simplikit에 기여해보기 - 컴파일 검증은 무적이 아니다 타입스크립트를 사용하는 이유가 무엇일까? 필자는 컴파일 단계에서 타입적으
+        [TextView] id=null text=Toss simplikit에 기여해보기 - 컴파일 검증은 무적이 아니다 desc=null
+        [TextView] id=null text=타입스크립트를 사용하는 이유가 무엇일까? 필자는 컴파일 단계에서 타입적으로 오류를 미리 잡아내어 추적을 쉽게 하기 위함이라고 생각한다. 문제 상 desc=null
+      [TextView] id=null text=2026년 10월 18일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Diwoom
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Diwoom desc=null
+      [TextView] id=null text=7 desc=null
+      [View] id=null text=null desc=AI%EA%B0%80-%EC%A7%A0-%EC%BD%94%EB%93%9C%EB%A5%BC-%EC%A0%84%EB%B6%80-%EB%A6%AC%E
+      [View] id=null text=null desc=AI가 짠 코드를 전부 리뷰해야 할까? Codex와 Claude로 검증 루프를 만든 과정
+        [TextView] id=null text=AI가 짠 코드를 전부 리뷰해야 할까? desc=null
+        [TextView] id=null text=Codex와 Claude로 검증 루프를 만든 과정 desc=null
+      [TextView] id=null text=2026년 10월 16일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 진형박
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=진형박 desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=Kafka
+      [View] id=null text=null desc=Kafka Kafka는 이벤트 스트리밍 플랫폼입니다.메시지를 보내고 받는 것(publish/subscribe)에 더해, 받은 메시지를 원하는 기
+        [TextView] id=null text=Kafka desc=null
+        [TextView] id=null text=Kafka는 이벤트 스트리밍 플랫폼입니다.메시지를 보내고 받는 것(publish/subscribe)에 더해, 받은 메시지를 원하는 기간 동안 저 desc=null
+      [TextView] id=null text=6일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by d6nggyun
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=d6nggyun desc=null
+      [TextView] id=null text=5 desc=null
+      [View] id=null text=null desc=2026hack
+      [View] id=null text=null desc=이제 우리는 코딩을 안한다, AI 네이티브 해커톤 "신입인데 만렙입니다" 후기 심상치 않은 개발 패러다임, 우리는 어떻게 살아가야할까? 학생 해
+        [TextView] id=null text=이제 우리는 코딩을 안한다, AI 네이티브 해커톤 "신입인데 만렙입니다" 후기 desc=null
+        [TextView] id=null text=심상치 않은 개발 패러다임, 우리는 어떻게 살아가야할까? 학생 해커톤 후기 desc=null
+      [TextView] id=null text=2일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Ku bonmu
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Ku bonmu desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=Issac-ROS-5
+      [View] id=null text=null desc=Issac ROS 5.0 스킬이 나온 김에 내 스킬을 비교해보기 최근 NVIDIA에서 Isaac ROS 5.0을 출시했다. 릴리스 노트를 읽어보
+        [TextView] id=null text=Issac ROS 5.0 스킬이 나온 김에 내 스킬을 비교해보기 desc=null
+        [TextView] id=null text=최근 NVIDIA에서 Isaac ROS 5.0을 출시했다. 릴리스 노트를 읽어보다가 흥미로운 내용을 발견했는데, 이번 버전부터 AI 코딩 도우미 desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=4일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 유진
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=유진 desc=null
+      [TextView] id=null text=5 desc=null
+      [View] id=null text=null desc=%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-osi-7%EA%B3%84%EC%B8%B5%EA%B3%BC-tcp-ip-4%E
+      [View] id=null text=null desc=[네트워크] OSI 7계층과 TCP/IP 4계층 네트워크 통신을 역할별로 나눈 두 모델인 OSI 7계층과 TCP/IP 4계층을 비교했습니다. 데
+        [TextView] id=null text=[네트워크] OSI 7계층과 TCP/IP 4계층 desc=null
+        [TextView] id=null text=네트워크 통신을 역할별로 나눈 두 모델인 OSI 7계층과 TCP/IP 4계층을 비교했습니다. 데이터가 계층을 지나며 헤더가 붙고 떼어지는 캡슐화 desc=null
+      [TextView] id=null text=5일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=1 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김정호
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김정호 desc=null
+      [TextView] id=null text=5 desc=null
+      [View] id=null text=null desc=softbank-hackathon-retrospective
+      [View] id=null text=null desc=클라우드를 모르는 프론트엔드 개발자가 팀장이 된 6일 — 소프트뱅크 면접 직결형 해커톤 회고 클라우드를 하나도 모르던 프론트엔드 개발자가 6명 
+        [TextView] id=null text=클라우드를 모르는 프론트엔드 개발자가 팀장이 된 6일 — 소프트뱅크 면접 직결형 해커톤 회고 desc=null
+        [TextView] id=null text=클라우드를 하나도 모르던 프론트엔드 개발자가 6명 팀의 팀장을 맡아, 6일 만에 네 개의 클라우드에 같은 앱을 배포하기까지. 그리고 발표에서 놓 desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=4 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Do Young
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Do Young desc=null
+      [TextView] id=null text=5 desc=null
+      [View] id=null text=null desc=toss-miniapps-7-released-with-ai
+      [View] id=null text=null desc=토스 미니앱 7개 출시기 8월부터 생각날 때마다 하나씩 만들다 보니 토스 미니앱이 7개가 됐습니다. 앱별로 뭘 만들었는지, 심사에서 뭘로 반려당
+        [TextView] id=null text=토스 미니앱 7개 출시기 desc=null
+        [TextView] id=null text=8월부터 생각날 때마다 하나씩 만들다 보니 토스 미니앱이 7개가 됐습니다. 앱별로 뭘 만들었는지, 심사에서 뭘로 반려당했는지, 가장 크게 사고  desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Haul
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Haul desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=2%EC%B2%9C%EB%A7%8C-%EA%B3%A0%EA%B0%9D%EC%9D%B4-%EC%82%AC%EC%9A%A9%ED%95%98%EB%8
+      [View] id=null text=null desc=🧩 은행 어플의 MAU 분해하기 매달 수백만 명이 들어오고 나가는데, MAU는 왜 제자리일까? Markov Chain으로 고객의 이동을 쪼개 
+        [TextView] id=null text=🧩 은행 어플의 MAU 분해하기 desc=null
+        [TextView] id=null text=매달 수백만 명이 들어오고 나가는데, MAU는 왜 제자리일까? Markov Chain으로 고객의 이동을 쪼개 MAU 정체의 진짜 원인을 찾고,  desc=null
+      [TextView] id=null text=7일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by Yujin Kim
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=Yujin Kim desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8-3%EC%A4%84-%EC%8D%BC%EB%8A%94%EB%8D%B0-AI-%
+      [View] id=null text=null desc=프롬프트 3줄 썼는데 AI 쇼츠 작 후기 알려드림 AI를 활용한 실습 수업을 배웠다.수업의 주제는 "AI로 자신만의 쇼츠 영상 만들기"이다.
+        [TextView] id=null text=프롬프트 3줄 썼는데 AI 쇼츠 작 후기 알려드림 desc=null
+        [TextView] id=null text=AI를 활용한 실습 수업을 배웠다.수업의 주제는 "AI로 자신만의 쇼츠 영상 만들기"이다. desc=null
+      [TextView] id=null text=2026년 10월 15일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 이윤재
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=이윤재 desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=AI-AI%EC%9D%98-Superpower
+      [View] id=null text=null desc=🤖 [AI] AI의 Superpowers Claude Code에게는 플러그인이라는 초능력(Superpowers)이 있다
+        [TextView] id=null text=🤖 [AI] AI의 Superpowers desc=null
+        [TextView] id=null text=Claude Code에게는 플러그인이라는 초능력(Superpowers)이 있다 desc=null
+      [TextView] id=null text=2026년 10월 14일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by H4M
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=H4M desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=process-vs-thread
+      [View] id=null text=null desc=[운영체제] 프로세스와 스레드, 뭐가 다를까? 프로세스와 스레드의 차이를 메모리 구조부터 다시 정리했습니다. 스레드끼리 무엇을 함께 쓰고 무엇을
+        [TextView] id=null text=[운영체제] 프로세스와 스레드, 뭐가 다를까? desc=null
+        [TextView] id=null text=프로세스와 스레드의 차이를 메모리 구조부터 다시 정리했습니다. 스레드끼리 무엇을 함께 쓰고 무엇을 따로 가지는지, 그 차이가 컨텍스트 스위칭과  desc=null
+      [TextView] id=null text=6일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김정호
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김정호 desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=%EC%96%B4-%EC%99%9C-%EB%85%B9%EC%9D%8C%EC%9D%B4-%EB%81%8A%EA%B2%A8%EC%9A%94-%EB%
+      [View] id=null text=null desc=어? 왜 녹음이 끊겨요? (단일 EC2에서 포트 스위칭으로 Blue-Green 배포 구현하기) 배포 중 녹음이 끊기는 문제를 해결하기 위해 단일
+        [TextView] id=null text=어? 왜 녹음이 끊겨요? (단일 EC2에서 포트 스위칭으로 Blue-Green 배포 구현하기) desc=null
+        [TextView] id=null text=배포 중 녹음이 끊기는 문제를 해결하기 위해 단일 EC2에 Blue-Green 배포를 도입했습니다. 배포 전략 비교부터 두 JVM 동시 실행,  desc=null
+      [TextView] id=null text=6일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 자바
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=자바 desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=%EB%B3%91%EB%A0%AC%EC%84%B1%EA%B3%BC-%EB%8F%99%EC%8B%9C%EC%84%B1%EC%9D%98-%EC%B0
+      [View] id=null text=null desc=병렬성과 동시성의 차이는 무엇인가요? 일상 속 사례로 이해하는 병렬성과 동시성
+        [TextView] id=null text=병렬성과 동시성의 차이는 무엇인가요? desc=null
+        [TextView] id=null text=일상 속 사례로 이해하는 병렬성과 동시성 desc=null
+      [TextView] id=null text=약 11시간 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 김키핑
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=김키핑 desc=null
+      [TextView] id=null text=2 desc=null
+      [View] id=null text=null desc=SK-%ED%95%98%EC%9D%B4%EB%8B%89%EC%8A%A4-AI-%ED%95%B4%EC%BB%A4%ED%86%A4-2026-%EC%
+      [View] id=null text=null desc=SK 하이닉스 AI 해커톤 2026 서류 통과 + 1차 예선 후기 사실은 떨어질 마음으로 넣었는데 뜻밖의 결과로 왔다! 사실 이번에 신청한 사람
+        [TextView] id=null text=SK 하이닉스 AI 해커톤 2026 서류 통과 + 1차 예선 후기 desc=null
+        [TextView] id=null text=사실은 떨어질 마음으로 넣었는데 뜻밖의 결과로 왔다! 사실 이번에 신청한 사람들 거의 대부분이 합격을 했다고 들었는데 그래도 합격한 게 어디냐  desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=2026년 10월 19일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by sjyoung
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=sjyoung desc=null
+      [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=Apple-Watch-%EC%95%B1-%EA%B0%9C%EB%B0%9C%EA%B8%B0
+      [View] id=null text=null desc=Apple Watch 앱 개발기 학교 시간표를 얼른 보기 위해 개발한 앱
+        [TextView] id=null text=Apple Watch 앱 개발기 desc=null
+        [TextView] id=null text=학교 시간표를 얼른 보기 위해 개발한 앱 desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 이거주희
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=이거주희 desc=null
+      [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=%EC%9E%90%EB%8F%99%EC%B0%A8%EA%B0%80-%EB%82%A0%EC%95%84%EB%8B%A4%EB%8B%88%EB%8A%
+      [View] id=null text=null desc=[회고] 자동차가 날아다니는 시대가 온 것에 대하여 처음 회고 글을 써보게 됩니다. 시험도 끝났고 , 가을도 다가와서 벌써 26년이 3/4가 지
+        [TextView] id=null text=[회고] 자동차가 날아다니는 시대가 온 것에 대하여 desc=null
+        [TextView] id=null text=처음 회고 글을 써보게 됩니다. 시험도 끝났고 , 가을도 다가와서 벌써 26년이 3/4가 지나갔다는것에 놀라 한번 끄적여 봅니다. 읽기 쓰는걸  desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=6일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by 임도현
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=임도현 desc=null
+      [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=RabbitMQ
+      [View] id=null text=null desc=RabbitMQ RabbitMQ는 AMQP(Advanced Message Queuing Protocol, 애플리케이션과 브로커가 메시지를 주고받
+        [TextView] id=null text=RabbitMQ desc=null
+        [TextView] id=null text=RabbitMQ는 AMQP(Advanced Message Queuing Protocol, 애플리케이션과 브로커가 메시지를 주고받는 통신 규약)를 desc=null
+      [TextView] id=null text=2026년 10월 20일 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=2 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by d6nggyun
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=d6nggyun desc=null
+      [TextView] id=null text=4 desc=null
+      [View] id=null text=null desc=FE-Project-MashUp-1
+      [View] id=null text=null desc=[모두닥 역기획 프로젝트 #1] 역기획부터 UI 구조 설계까지 CEOS Mash Up Day 모두닥 역기획 프로젝트에서 공통 UI와 병원 검색 
+        [TextView] id=null text=[모두닥 역기획 프로젝트 #1] 역기획부터 UI 구조 설계까지 desc=null
+        [TextView] id=null text=CEOS Mash Up Day 모두닥 역기획 프로젝트에서 공통 UI와 병원 검색 결과 화면을 구현했다. 병원과 가격 카드 분리, 유형별 타입 설 desc=null
+        [TextView] id=null text=... desc=null
+      [TextView] id=null text=3일 전 desc=null
+      [TextView] id=null text=· desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=개의 댓글 desc=null
+      [View] id=null text=null desc=by tellie
+        [TextView] id=null text=by  desc=null
+        [TextView] id=null text=tellie desc=null
+      [TextView] id=null text=2 desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=velog.io desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=47개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

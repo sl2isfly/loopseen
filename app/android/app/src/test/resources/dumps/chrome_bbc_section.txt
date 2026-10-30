@@ -1,0 +1,112 @@
+      [View] id=null text=null desc=SKIP TO MAIN CONTENT
+        [TextView] id=null text=SKIP TO MAIN CONTENT desc=null
+      [View] id=null text=null desc=The homepage
+        [TextView] id=null text=The homepage desc=null
+      [View] id=null text=null desc=SUBSCRIBE
+        [TextView] id=null text=SUBSCRIBE desc=null
+      [View] id=null text=null desc=SIGN IN
+        [TextView] id=null text=SIGN IN desc=null
+      [View] id=null text=null desc=www.theverge
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Tech
+        [TextView] id=null text=Tech desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Reviews
+        [TextView] id=null text=Reviews desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Science
+        [TextView] id=null text=Science desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Entertainment
+        [TextView] id=null text=Entertainment desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=AI
+        [TextView] id=null text=AI desc=null
+      [TextView] id=null text=/ desc=null
+      [View] id=null text=null desc=Policy
+        [TextView] id=null text=Policy desc=null
+      [TextView] id=null text=/ desc=null
+      [Button] id=null text=null desc=Open Notifications
+      [TextView] id=null text=404 desc=null
+      [TextView] id=null text=Page Not Found desc=null
+      [TextView] id=null text=That page does not exist. Try again or go back to the  desc=null
+      [View] id=null text=null desc=homepage
+        [TextView] id=null text=homepage desc=null
+      [TextView] id=null text=. desc=null
+      [View] id=null text=null desc=www.theverge
+      [View] id=null text=null desc=verge
+      [View] id=null text=null desc=@verge
+      [View] id=null text=null desc=verge
+      [View] id=null text=null desc=theverge
+      [View] id=null text=null desc=index
+      [View] id=null text=null desc=Contact
+        [TextView] id=null text=Contact desc=null
+      [View] id=null text=null desc=Tip Us
+        [TextView] id=null text=Tip Us desc=null
+      [View] id=null text=null desc=Community Guidelines
+        [TextView] id=null text=Community Guidelines desc=null
+      [View] id=null text=null desc=Archives
+        [TextView] id=null text=Archives desc=null
+      [View] id=null text=null desc=About
+        [TextView] id=null text=About desc=null
+      [View] id=null text=null desc=Ethics Statement
+        [TextView] id=null text=Ethics Statement desc=null
+      [View] id=null text=null desc=How We Rate and Review Products
+        [TextView] id=null text=How We Rate and Review Products desc=null
+      [Button] id=ot-sdk-btn text=Manage Privacy Settings desc=null
+      [View] id=null text=null desc=Terms of Use
+        [TextView] id=null text=Terms of Use desc=null
+      [View] id=null text=null desc=Privacy Policy
+        [TextView] id=null text=Privacy Policy desc=null
+      [View] id=null text=null desc=Your California Privacy Rights
+        [TextView] id=null text=Your California Privacy Rights desc=null
+      [View] id=null text=null desc=Your Privacy Choices
+        [TextView] id=null text=Your Privacy Choices desc=null
+      [View] id=null text=null desc=Cookie Notice
+        [TextView] id=null text=Cookie Notice desc=null
+      [View] id=null text=null desc=AdChoices
+        [TextView] id=null text=AdChoices desc=null
+      [View] id=null text=null desc=Licensing FAQ
+        [TextView] id=null text=Licensing FAQ desc=null
+      [View] id=null text=null desc=Accessibility
+        [TextView] id=null text=Accessibility desc=null
+      [View] id=null text=null desc=Platform Status
+        [TextView] id=null text=Platform Status desc=null
+      [View] id=null text=null desc=Penske Media Corporation
+        [TextView] id=null text=Penske Media Corporation desc=null
+      [TextView] id=null text=The Verge desc=null
+      [TextView] id=null text= is a part of PMX Global, LLC, a subsidiary of Penske Media Corporation. desc=null
+      [TextView] id=null text=©  desc=null
+      [TextView] id=null text=2026 desc=null
+      [TextView] id=null text= VM Publishing, LLC. All rights reserved. desc=null
+      [Button] id=null text=OUR SITES desc=null
+      [Button] id=null text=null desc=Dismiss privacy notice
+      [TextView] id=null text=Terms of Use/Your Privacy Rights desc=null
+      [TextView] id=null text=This website is now part of PMX Global, LLC, a subsidiary of Penske Media Corporation. By continuing to use our services, you agree to the PMC desc=null
+      [View] id=null text=null desc=Terms of Use
+        [TextView] id=null text=Terms of Use desc=null
+      [TextView] id=null text=, including waiver and arbitration. PMC, its service providers, and third-party partners process information about you and how you use our services, including clicks and screen recordings, using first and third-party cookies, pixels, and similar technologies. Where applicable, you can opt out of certain uses of cookies via the desc=null
+      [View] id=null text=null desc=Your Privacy Choices
+        [TextView] id=null text=Your Privacy Choices desc=null
+      [TextView] id=null text=link in our footer. Learn more about our data practices in our desc=null
+      [View] id=null text=null desc=Privacy Policy
+        [TextView] id=null text=Privacy Policy desc=null
+      [TextView] id=null text=. desc=null
+      [View] id=onetrust-banner-sdk text=null desc=null
+        [TextView] id=null text=Privacy Notice desc=null
+        [TextView] id=null text=We use cookies and personal data to enhance your experience and fund the production of content on our site. If you would like to customize the storing of cookies on your device to enhance site navigation, analyze site usage, and assist in our marketing efforts, you may click Manage Privacy Settings at any time. If you approve of our use of cookies and the collection of your data for the purposes d desc=null
+        [View] id=null text=null desc=More information about your privacy, opens in a new tab
+          [TextView] id=null text=Privacy Policy desc=null
+        [Button] id=onetrust-pc-btn-handler text=null desc=Manage Privacy Settings, Opens the preference center dialog
+        [Button] id=onetrust-accept-btn-handler text=Accept desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=bbc.com/technology desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=65개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어
+  [ProgressBar] id=toolbar_progress_bar text=null desc=null

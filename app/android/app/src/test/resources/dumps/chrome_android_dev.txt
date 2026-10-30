@@ -1,0 +1,489 @@
+      [View] id=null text=null desc=기본 콘텐츠로 건너뛰기
+        [TextView] id=null text=기본 콘텐츠로 건너뛰기 desc=null
+      [View] id=glue-cookie-notification-bar-1 text=null desc=null
+        [TextView] id=null text=developer.android.com 은(는) 서비스 제공 및 서비스 품질 개선과 트래픽 분석을 위해 쿠키를 사용합니다. 동의 시 광고를 게재하고 표시되는 콘텐츠 및 광고를 맞춤설정하는 데도 쿠키가 사용됩니다.  desc=null
+        [View] id=null text=null desc=Google에서 쿠키를 사용하는 방법을 자세히 알아보세요. 새 탭에서 열립니다.
+          [TextView] id=null text=자세히 알아보세요 desc=null
+        [Button] id=null text=동의함 desc=null
+        [Button] id=null text=나중에 desc=null
+      [View] id=null text=null desc=developer.android
+      [Button] id=tab-overflow-button-fWST text=arrow_drop_down더보기 desc=null
+      [Button] id=null text=light_mode desc=null
+      [Button] id=null text=한국어 desc=null
+      [View] id=null text=null desc=Android 스튜디오
+        [TextView] id=null text=Android 스튜디오 desc=null
+      [View] id=devsite-signin-btn text=null desc=로그인
+        [TextView] id=null text=로그인 desc=null
+      [TextView] id=null text=Google은 AI 기술을 사용하여 콘텐츠를 사용자의 기본 언어로 번역합니다. AI 번역에는 오류가 있을 수 있습니다. desc=null
+      [Button] id=null text=Switch to English desc=null
+      [View] id=null text=null desc=Android Developers
+        [TextView] id=null text=Android Developers desc=null
+      [TextView] id=null text=도움이 되었나요? desc=null
+      [Button] id=null text=null desc=도움이 됨
+      [Button] id=null text=null desc=도움이 되지 않음
+      [View] id=null text=접근성 서비스 만들기 Bookmark collections drop down 페이지를 마크다운으로 복사 LLM 도구 옵션 더보기 desc=null
+        [TextView] id=null text=접근성 서비스 만들기 desc=null
+          [Button] id=dropdown-list-0-toggle text=bookmark_borderarrow_drop_down desc=null
+        [Button] id=null text=null desc=페이지를 마크다운으로 복사
+        [Button] id=dropdown-list-1-toggle text=arrow_drop_down desc=null
+      [TextView] id=null text=이 페이지의 내용 desc=null
+      [Button] id=null text=expand_more desc=null
+      [View] id=null text=null desc=접근성 서비스 수명 주기
+        [TextView] id=null text=접근성 서비스 수명 주기 desc=null
+      [View] id=null text=null desc=서비스 클래스 만들기
+        [TextView] id=null text=서비스 클래스 만들기 desc=null
+      [View] id=null text=null desc=매니페스트에서 선언
+        [TextView] id=null text=매니페스트에서 선언 desc=null
+      [View] id=null text=null desc=서비스 구성
+        [TextView] id=null text=서비스 구성 desc=null
+      [View] id=null text=null desc=런타임 구성
+        [TextView] id=null text=런타임 구성 desc=null
+      [Button] id=null text=more_horiz desc=null
+      [TextView] id=null text=참고: desc=null
+      [View] id=null text=null desc=developer.android.com
+        [TextView] id=null text=developer.android.com desc=null
+      [TextView] id=null text= 전반의 문서가 Compose로 작업을 수행하는 방법을 보여주도록 리팩터링되고 있습니다. 앱에 Compose를 사용하는 것이 좋지만, 이 페이지의 개념에 관한 뷰 관련 정보는  desc=null
+      [View] id=null text=null desc=접근성 서비스 만들기 (뷰)
+        [TextView] id=null text=접근성 서비스 만들기 (뷰) desc=null
+      [TextView] id=null text=에서 계속 액세스할 수 있습니다. desc=null
+      [TextView] id=null text=접근성 서비스 desc=null
+      [TextView] id=null text= 는 장애가 있는 사용자 또는 일시적으로 기기와 완벽하게 상호작용할 수 없는 사용자를 지원하기 위해 사용자 인터페이스를 향상하는 앱입니다. 이러한 서비스는 백그라운드에서 실행되며 시스템과 통신하여 화면 콘텐츠를 검사하고 사용자를 대신하여 앱과 상호작용합니다. 예로는 스크린 리더 (예: TalkBack), 스위치 제어 도구, 음성 제어 시스템이 있습니다. desc=null
+      [TextView] id=null text=이 가이드에서는 Android 접근성 서비스 빌드의 기본사항을 다룹니다. desc=null
+      [TextView] id=null text=error desc=null
+      [TextView] id=null text=주의: desc=null
+      [TextView] id=null text= 접근성 서비스는 앱을 접근성 지원으로 만드는 표준 방법이 아니라 특수 도구입니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=TalkBack과 같은 기존 서비스에 앱을 접근성 지원으로 만들려면 표준 Android 접근성 API를 사용하세요. 자세한 내용은  desc=null
+      [View] id=null text=null desc=Jetpack Compose의 접근성
+        [TextView] id=null text=Jetpack Compose의 접근성 desc=null
+      [TextView] id=null text=을 참고하세요. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=범용 보조 도구를 만드는 경우에만 접근성 서비스를 빌드하세요. desc=null
+      [TextView] id=lifecycle text=접근성 서비스 수명 주기 desc=null
+      [TextView] id=null text=접근성 서비스를 만들려면  desc=null
+      [View] id=null text=null desc=AccessibilityService
+        [TextView] id=null text=AccessibilityService desc=null
+      [TextView] id=null text= 클래스를 확장하고 앱의 매니페스트에서 서비스를 선언해야 합니다. desc=null
+      [TextView] id=create text=서비스 클래스 만들기 desc=null
+      [TextView] id=null text=AccessibilityService desc=null
+      [TextView] id=null text=를 확장하는 클래스를 만듭니다. 다음 메서드를 재정의해야 합니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=onAccessibilityEvent desc=null
+      [TextView] id=null text=: 시스템에서 서비스의 구성과 일치하는 이벤트 (예: 포커스 변경 또는 버튼 클릭)를 감지할 때 호출됩니다. 여기에서 서비스가 사용자 인터페이스를 해석합니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=onInterrupt desc=null
+      [TextView] id=null text=: 시스템에서 서비스의 피드백을 중단할 때 호출됩니다 (예: 사용자가 포커스를 빠르게 이동할 때 음성 출력을 중지하기 위해). desc=null
+      [TextView] id=null text=package desc=null
+      [TextView] id=null text=com.example.android.apis.accessibility desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.accessibilityservice.AccessibilityService desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.accessibilityservice.AccessibilityServiceInfo desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.accessibilityservice.FingerprintGestureController desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.accessibilityservice.AccessibilityButtonController desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.accessibilityservice.GestureDescription desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.view.accessibility.AccessibilityEvent desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.view.accessibility.AccessibilityNodeInfo desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.graphics.Path desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.os.Build desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.media.AudioManager desc=null
+      [TextView] id=null text=import desc=null
+      [TextView] id=null text=android.content.Context desc=null
+      [TextView] id=null text=class desc=null
+      [TextView] id=null text=MyAccessibilityService desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityService desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=override desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=onAccessibilityEvent desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=event desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityEvent desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=// Interpret the event and provide feedback to the user desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=override desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=onInterrupt desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=// Interrupt any ongoing feedback desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=override desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=onServiceConnected desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=// Perform initialization here desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=manifest text=매니페스트에서 선언 desc=null
+      [TextView] id=null text=AndroidManifest.xml desc=null
+      [TextView] id=null text= 파일에서 서비스를 등록합니다.  desc=null
+      [View] id=null text=null desc=시스템만 서비스에 결합될 수 있도록 권한을 엄격하게 적용해야 합니다.
+        [TextView] id=null text=시스템만 서비스에 결합될 수 있도록 권한을 엄격하게 적용해야 합니다. desc=null
+      [TextView] id=null text=BIND_ACCESSIBILITY_SERVICE desc=null
+      [TextView] id=null text=설정 버튼이 작동하도록 하려면  desc=null
+      [TextView] id=null text=ServiceSettingsActivity desc=null
+      [TextView] id=null text=를 선언하세요. desc=null
+      [TextView] id=null text=<application>
+ desc=null
+      [TextView] id=null text=<service desc=null
+      [TextView] id=null text=android:name=".accessibility.MyAccessibilityService"
+ desc=null
+      [TextView] id=null text=android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+ desc=null
+      [TextView] id=null text=android:exported="true"
+ desc=null
+      [TextView] id=null text=android:label="@string/accessibility_service_label">
+ desc=null
+      [TextView] id=null text=<intent-filter>
+ desc=null
+      [TextView] id=null text=<action desc=null
+      [TextView] id=null text=android:name="android.accessibilityservice.AccessibilityService" desc=null
+      [TextView] id=null text=/>
+ desc=null
+      [TextView] id=null text=</intent-filter>
+ desc=null
+      [TextView] id=null text=<meta-data
+ desc=null
+      [TextView] id=null text=android:name="android.accessibilityservice"
+ desc=null
+      [TextView] id=null text=android:resource="@xml/accessibility_service_config" desc=null
+      [TextView] id=null text=/>
+ desc=null
+      [TextView] id=null text=</service>
+
+ desc=null
+      [TextView] id=null text=<activity desc=null
+      [TextView] id=null text=android:name=".accessibility.ServiceSettingsActivity"
+ desc=null
+      [TextView] id=null text=android:exported="true"
+ desc=null
+      [TextView] id=null text=android:label="@string/accessibility_service_settings_label" desc=null
+      [TextView] id=null text=/>
+</application> desc=null
+      [TextView] id=service-config text=서비스 구성 desc=null
+      [TextView] id=null text=res/xml/accessibility_service_config.xml desc=null
+      [TextView] id=null text=에서 구성 파일을 만듭니다. 이 파일은 서비스에서 처리하는 이벤트와 제공하는 피드백을 정의합니다. 매니페스트에서 선언한  desc=null
+      [TextView] id=null text=ServiceSettingsActivity desc=null
+      [TextView] id=null text=를 참조해야 합니다. desc=null
+      [TextView] id=null text=<accessibility-service desc=null
+      [TextView] id=null text=xmlns:android="http://schemas.android.com/apk/res/android"
+ desc=null
+      [TextView] id=null text=android:description="@string/accessibility_service_description"
+ desc=null
+      [TextView] id=null text=android:accessibilityEventTypes="typeAllMask"
+ desc=null
+      [TextView] id=null text=android:accessibilityFlags="flagDefault|flagRequestFingerprintGestures|flagRequestAccessibilityButton"
+ desc=null
+      [TextView] id=null text=android:accessibilityFeedbackType="feedbackSpoken"
+ desc=null
+      [TextView] id=null text=android:notificationTimeout="100"
+ desc=null
+      [TextView] id=null text=android:canRetrieveWindowContent="true"
+ desc=null
+      [TextView] id=null text=android:canPerformGestures="true"
+ desc=null
+      [TextView] id=null text=android:settingsActivity="com.example.android.apis.accessibility.ServiceSettingsActivity" desc=null
+      [TextView] id=null text=/> desc=null
+      [TextView] id=null text=참고: desc=null
+      [TextView] id=null text=typeAllMask desc=null
+      [TextView] id=null text=를 사용하면 시스템에서 전체 OS에서 발생하는 모든 접근성 이벤트를 애플리케이션에 알리도록 강제하므로 리소스가 많이 사용될 수 있습니다. desc=null
+      [TextView] id=null text=구성 파일에는 다음과 같은 주요 속성이 포함됩니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=android:accessibilityEventTypes desc=null
+      [TextView] id=null text=: 수신하려는 이벤트입니다. 범용 서비스에는  desc=null
+      [TextView] id=null text=typeAllMask desc=null
+      [TextView] id=null text=를 사용합니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=android:canRetrieveWindowContent desc=null
+      [TextView] id=null text=: 서비스에서 UI 계층 구조를 검사해야 하는 경우 (예: 화면에서 텍스트를 읽기 위해)  desc=null
+      [TextView] id=null text=true desc=null
+      [TextView] id=null text=여야 합니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=android:canPerformGestures desc=null
+      [TextView] id=null text=: 동작 (예: 스와이프 또는 탭)을 프로그래매틱 방식으로 디스패치하려는 경우  desc=null
+      [TextView] id=null text=true desc=null
+      [TextView] id=null text=여야 합니다. desc=null
+      [TextView] id=null text=•  desc=null
+      [TextView] id=null text=android:accessibilityFlags desc=null
+      [TextView] id=null text=: 플래그를 결합하여 기능을 사용 설정합니다. 지문 동작에는  desc=null
+      [TextView] id=null text=flagRequestFingerprintGestures desc=null
+      [TextView] id=null text=가 필요합니다. 소프트웨어 접근성 버튼에는  desc=null
+      [TextView] id=null text=flagRequestAccessibilityButton desc=null
+      [TextView] id=null text=이 필요합니다. desc=null
+      [TextView] id=null text=구성 옵션의 전체 목록은  desc=null
+      [View] id=null text=null desc=AccessibilityServiceInfo
+        [TextView] id=null text=AccessibilityServiceInfo desc=null
+      [TextView] id=null text=를 참고하세요. desc=null
+      [TextView] id=runtime-config text=런타임 구성 desc=null
+      [TextView] id=null text=XML 구성은 정적이지만 런타임 시 서비스 구성을 동적으로 수정할 수도 있습니다. 이는 사용자 환경설정에 따라 기능을 전환하는 데 유용합니다. desc=null
+      [TextView] id=null text=onServiceConnected() desc=null
+      [TextView] id=null text=를 재정의하여  desc=null
+      [TextView] id=null text=setServiceInfo() desc=null
+      [TextView] id=null text=를 사용하여 런타임 업데이트를 적용합니다. desc=null
+      [TextView] id=null text=override desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=onServiceConnected desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=info desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=AccessibilityServiceInfo desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text=// Set the type of events that this service wants to listen to. desc=null
+      [TextView] id=null text=info desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=eventTypes desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=AccessibilityEvent desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=TYPE_VIEW_CLICKED desc=null
+      [TextView] id=null text=or desc=null
+      [TextView] id=null text=AccessibilityEvent desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=TYPE_VIEW_FOCUSED desc=null
+      [TextView] id=null text=// Set the type of feedback your service provides. desc=null
+      [TextView] id=null text=info desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=feedbackType desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=AccessibilityServiceInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=FEEDBACK_SPOKEN desc=null
+      [TextView] id=null text=// Set flags at runtime. desc=null
+      [TextView] id=null text=info desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=flags desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=AccessibilityServiceInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=FLAG_DEFAULT desc=null
+      [TextView] id=null text=or desc=null
+      [TextView] id=null text=AccessibilityServiceInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=FLAG_REQUEST_FINGERPRINT_GESTURES desc=null
+      [TextView] id=null text=this desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=setServiceInfo desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=info desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=interpret-ui text=UI 콘텐츠 해석 desc=null
+      [TextView] id=null text=onAccessibilityEvent() desc=null
+      [TextView] id=null text=가 트리거되면 시스템에서  desc=null
+      [TextView] id=null text=AccessibilityEvent desc=null
+      [TextView] id=null text=를 제공합니다. 이 이벤트는 화면 콘텐츠의 계층적 표현인  desc=null
+      [TextView] id=null text=접근성 트리 desc=null
+      [TextView] id=null text=의 진입점 역할을 합니다. desc=null
+      [TextView] id=null text=서비스는 주로  desc=null
+      [View] id=null text=null desc=AccessibilityNodeInfo
+        [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text= 객체와 상호작용합니다. 이 객체는 버튼, 목록, 텍스트와 같은 UI 요소를 나타냅니다. 이러한 UI 요소에 관한 데이터는  desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=로 정규화됩니다. desc=null
+      [TextView] id=null text=다음 예는 이벤트의 소스를 가져오고 접근성 트리를 순회하여 정보를 찾는 방법을 보여줍니다. desc=null
+      [TextView] id=null text=override desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=onAccessibilityEvent desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=event desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityEvent desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=// Get the source node of the event desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityNodeInfo?  desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=event desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=source desc=null
+      [TextView] id=null text=if desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=== desc=null
+      [TextView] id=null text=null desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=return desc=null
+      [TextView] id=null text=// Inspect properties desc=null
+      [TextView] id=null text=if desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=isCheckable desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=state desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=if desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=isChecked desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text="Checked" desc=null
+      [TextView] id=null text=else desc=null
+      [TextView] id=null text="Unchecked" desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=label desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=text desc=null
+      [TextView] id=null text=?: desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=contentDescription desc=null
+      [TextView] id=null text=// Provide feedback (for example, speak to the user) desc=null
+      [TextView] id=null text=speakToUser desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=" desc=null
+      [TextView] id=null text=$ desc=null
+      [TextView] id=null text=label desc=null
+      [TextView] id=null text= is  desc=null
+      [TextView] id=null text=$ desc=null
+      [TextView] id=null text=state desc=null
+      [TextView] id=null text=" desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=// Always recycle nodes to prevent memory leaks desc=null
+      [TextView] id=null text=sourceNode desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=recycle desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=private desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=speakToUser desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=text desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=String desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=// Your text-to-speech implementation goes here desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=act-for-users text=사용자 대신 작업 desc=null
+      [TextView] id=null text=접근성 서비스는 사용자를 대신하여 버튼 클릭 또는 목록 스크롤과 같은 작업을 실행할 수 있습니다. desc=null
+      [TextView] id=null text=작업을 실행하려면  desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text= 객체에서  desc=null
+      [TextView] id=null text=performAction() desc=null
+      [TextView] id=null text=을 호출합니다. desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=performClick desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=node desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=if desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=node desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=isClickable desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=node desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=performAction desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=ACTION_CLICK desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=뒤로 버튼 누르기 또는 알림 창 열기와 같이 전체 시스템에 영향을 미치는 전역 작업에는  desc=null
+      [TextView] id=null text=performGlobalAction() desc=null
+      [TextView] id=null text=을 사용합니다. desc=null
+      [TextView] id=null text=// Navigate back desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=navigateBack desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=performGlobalAction desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=AccessibilityService desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=GLOBAL_ACTION_BACK desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=focus-types text=포커스 관리 desc=null
+      [TextView] id=null text=Android에는 두 가지 고유한 포커스 유형이 있습니다.  desc=null
+      [TextView] id=null text=입력 포커스 desc=null
+      [TextView] id=null text= (키보드 입력이 이동하는 위치)와  desc=null
+      [TextView] id=null text=접근성 포커스 desc=null
+      [TextView] id=null text= (접근성 서비스에서 검사하는 항목)입니다. desc=null
+      [TextView] id=null text=다음 스니펫은 현재 접근성 포커스가 있는 요소를 찾는 방법을 보여줍니다. desc=null
+      [TextView] id=null text=// Find the node that currently has accessibility focus desc=null
+      [TextView] id=null text=// Note: rootInActiveWindow can be null if the window is not available desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=root desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=rootInActiveWindow desc=null
+      [TextView] id=null text=if desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=root desc=null
+      [TextView] id=null text=!= desc=null
+      [TextView] id=null text=null desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=val desc=null
+      [TextView] id=null text=focusedNode desc=null
+      [TextView] id=null text== desc=null
+      [TextView] id=null text=root desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=findFocus desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=FOCUS_ACCESSIBILITY desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text=// Do something with focusedNode desc=null
+      [TextView] id=null text=// Always recycle nodes desc=null
+      [TextView] id=null text=focusedNode desc=null
+      [TextView] id=null text=?. desc=null
+      [TextView] id=null text=recycle desc=null
+      [TextView] id=null text=() desc=null
+      [TextView] id=null text=// rootInActiveWindow doesn't need to be recycled, but obtained nodes do. desc=null
+      [TextView] id=null text=} desc=null
+      [TextView] id=null text=다음 스니펫은 접근성 포커스를 특정 요소로 이동하는 방법을 보여줍니다. desc=null
+      [TextView] id=null text=// Request that the system give focus to a given node desc=null
+      [TextView] id=null text=fun desc=null
+      [TextView] id=null text=focusNode desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=node desc=null
+      [TextView] id=null text=: desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=) desc=null
+      [TextView] id=null text={ desc=null
+      [TextView] id=null text=node desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=performAction desc=null
+      [TextView] id=null text=( desc=null
+      [TextView] id=null text=AccessibilityNodeInfo desc=null
+      [TextView] id=null text=. desc=null
+      [TextView] id=null text=ACTION_ACCESSIBILITY_FOCUS desc=null
+      [TextView] id=null text=) desc=null
+[EditText] id=url_bar text=developer.android.com/guide/topics/ui/accessibility/service?hl=ko desc=null

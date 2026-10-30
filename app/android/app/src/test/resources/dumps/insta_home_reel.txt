@@ -1,0 +1,63 @@
+  [ViewPager] id=swipeable_tab_view_pager text=null desc=null
+      [RecyclerView] id=list text=null desc=null
+          [RecyclerView] id=null text=null desc=릴스 트레이 컨테이너
+            [LinearLayout] id=outer_container text=null desc=null
+              [Button] id=null text=null desc=analrjswhsi2님의 스토리, 0/5, 읽지 않은 스토리.
+                [ImageView] id=avatar_image_view text=null desc=analrjswhsi2님의 스토리, 0/5, 읽지 않은 스토리.
+            [LinearLayout] id=outer_container text=null desc=null
+              [Button] id=null text=null desc=chol.jian09님의 스토리, 1/5, 읽지 않은 스토리.
+                [ImageView] id=avatar_image_view text=null desc=chol.jian09님의 스토리, 1/5, 읽지 않은 스토리.
+            [LinearLayout] id=outer_container text=null desc=null
+              [Button] id=null text=null desc=charocked_님의 스토리, 2/5, 읽지 않은 스토리.
+                [ImageView] id=avatar_image_view text=null desc=charocked_님의 스토리, 2/5, 읽지 않은 스토리.
+            [LinearLayout] id=outer_container text=null desc=null
+              [Button] id=null text=null desc=purinharumaki_karameru님의 스토리, 3/5, 읽지 않은 스토리.
+                [ImageView] id=avatar_image_view text=null desc=purinharumaki_karameru님의 스토리, 3/5, 읽지 않은 스토리.
+        [LinearLayout] id=end_of_feed_demarcator_container text=null desc=null
+          [TextView] id=subtitle text=팔로우하는 계정의 최신 게시물을 모두 확인했습니다. desc=null
+          [TextView] id=title text=회원님을 위한 추천 desc=null
+          [FrameLayout] id=link text=null desc=지난 게시물
+            [TextView] id=null text=지난 게시물 desc=null
+      [ImageView] id=action_bar_left_button text=null desc=null
+      [ViewAnimator] id=action_bar_title_view text=null desc=null
+        [ImageView] id=title_logo text=null desc=Instagram 홈 피드
+      [FrameLayout] id=notification text=null desc=null
+      [FrameLayout] id=gesture_manager text=null desc=null
+        [ViewPager] id=clips_viewer_view_pager text=null desc=null
+              [ViewGroup] id=clips_media_component text=null desc=mini.seogo님이 만든 릴스입니다. 재생하거나 일시 중지하려면 두 번 누르세요.
+                [ViewGroup] id=clips_single_media_component text=null desc=null
+                    [FrameLayout] id=clips_video_container text=null desc=mini.seogo님이 만든 릴스입니다. 재생하거나 일시 중지하려면 두 번 누르세요.
+                [ViewGroup] id=clips_touchable_background text=null desc=null
+                [ViewGroup] id=clips_item_overlay_component text=null desc=null
+                  [ViewGroup] id=clips_media_info_component text=null desc=null
+                            [ViewGroup] id=clips_author_info_component text=null desc=null
+                              [Button] id=clips_author_profile_pic text=null desc=mini.seogo님의 프로필 사진
+                                [Button] id=clips_author_username text=mini.seogo desc=mini.seogo
+                              [ViewGroup] id=null text=null desc=AI 콘텐츠
+                              [TextView] id=inline_follow_button text=팔로우 desc=작은 서고님 팔로우
+                          [ViewGroup] id=clips_caption_component text=null desc=null
+                                [ViewGroup] id=null text=null desc=단가표는 똑같은데, 실제 요금은 도구마다 …
+                  [ViewGroup] id=clips_ufi_component text=null desc=null
+                        [ImageView] id=like_button text=null desc=좋아요
+                        [Button] id=like_count text=좋아요 1개. 좋아요 수 보기 desc=좋아요 1개. 좋아요 수 보기
+                        [Button] id=comment_button text=null desc=댓글 달기
+                        [Button] id=null text=null desc=리포스트
+                        [Button] id=direct_share_button text=null desc=공유
+                        [ImageView] id=save_button text=null desc=저장
+                        [Button] id=save_count text=저장 횟수 1회 desc=저장 횟수 1회
+                        [Button] id=clips_ufi_more_button_component text=null desc=더 보기
+                [ViewGroup] id=clips_bottom_legibility_gradient_component text=null desc=null
+                  [SeekBar] id=scrubber text=null desc=이동 막대
+        [ImageView] id=null text=null desc=릴스 만들기
+        [HorizontalScrollView] id=action_bar_tab_layout text=null desc=null
+          [LinearLayout] id=null text=null desc=릴스
+            [TextView] id=text1 text=릴스 desc=null
+          [LinearLayout] id=null text=null desc=친구
+            [TextView] id=text1 text=친구 desc=null
+  [View] id=clips_expanded_touch_view text=null desc=null
+  [FrameLayout] id=feed_tab text=null desc=홈
+  [FrameLayout] id=clips_tab text=null desc=릴스
+  [FrameLayout] id=direct_tab text=null desc=메시지
+    [TextView] id=notification text=2 desc=null
+  [FrameLayout] id=search_tab text=null desc=검색 및 탐색하기
+  [FrameLayout] id=profile_tab text=null desc=프로필

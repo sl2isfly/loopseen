@@ -1,0 +1,36 @@
+  [DrawerLayout] id=more_drawer_container text=null desc=null
+    [FrameLayout] id=slim_status_bar_player_container text=null desc=null
+      [FrameLayout] id=accessibility_layer_container text=null desc=null
+        [ViewGroup] id=watch_while_layout_coordinator_layout text=null desc=null
+          [ScrollView] id=browse_fragment_layout_coordinator_layout text=null desc=null
+            [FrameLayout] id=nerd_stats_container text=null desc=null
+            [RecyclerView] id=reel_recycler text=null desc=null
+              [FrameLayout] id=reel_player_page_container text=null desc=null
+                  [ViewGroup] id=null text=null desc=광고
+                        [ViewGroup] id=null text=null desc=안경공장쇼룸 부천점
+광고
+                          [ViewGroup] id=null text=null desc=안경공장쇼룸 부천점
+광고
+                          [ViewGroup] id=null text=부천 다초점안경은 안경공장 쇼룸 부천점 전문가에게 desc=부천 다초점안경은 안경공장 쇼룸 부천점 전문가에게
+                        [RadioButton] id=null text=null desc=다른 사용자 1.9천명과 함께 이 동영상에 좋아요 표시
+                        [Button] id=null text=null desc=댓글 32개 보기
+                        [RadioButton] id=null text=null desc=저장
+                        [Button] id=null text=null desc=동영상 공유
+                      [Button] id=null text=null desc=Action menu
+                      [Button] id=null text=null desc=이 사운드를 사용하는 동영상 더보기
+                    [Button] id=null text=null desc=이 광고에 관심 없음
+                      [ViewGroup] id=null text=관심 없음 desc=관심 없음
+                    [Button] id=null text=null desc=이 광고에 관심 있음
+                      [ViewGroup] id=null text=관심 있음 desc=관심 있음
+                [View] id=reel_progress_bar text=null desc=동영상 진행률
+            [FrameLayout] id=toolbar_container text=null desc=null
+              [FrameLayout] id=collapsing_header_container text=null desc=null
+              [ViewGroup] id=toolbar text=null desc=null
+                [ImageButton] id=null text=null desc=위로 이동
+        [HorizontalScrollView] id=pivot_bar text=null desc=null
+            [Button] id=null text=null desc=홈
+            [Button] id=null text=null desc=Shorts
+            [Button] id=null text=null desc=만들기
+            [Button] id=null text=null desc=내 페이지
+  [ViewGroup] id=reel_time_bar text=null desc=null
+    [SeekBar] id=null text=null desc=1분 42초 중 0분 0초

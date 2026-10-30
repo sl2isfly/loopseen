@@ -1,0 +1,31 @@
+      [AlertDialog] id=ch2-dialog text=null desc=null
+        [View] id=null text=null desc=close
+        [TextView] id=null text=Cookie Settings desc=null
+        [TextView] id=null text=Our website uses some cookies and records your IP address for the purposes of accessibility, security, and managing your access to the telecommunication network. You can disable data collection and cookies by changing your browser settings, but it may affect how this website functions.  desc=null
+        [View] id=null text=null desc=Learn more
+          [TextView] id=null text=Learn more desc=null
+        [TextView] id=null text=With your consent, JetBrains may also use cookies and your IP address to collect individual statistics and provide you with personalized offers and ads subject to the  desc=null
+        [View] id=null text=null desc=Privacy Notice
+          [TextView] id=null text=Privacy Notice desc=null
+        [TextView] id=null text= and the  desc=null
+        [View] id=null text=null desc=Terms of Use
+          [TextView] id=null text=Terms of Use desc=null
+        [TextView] id=null text=. JetBrains may use  desc=null
+        [View] id=null text=null desc=third-party services
+          [TextView] id=null text=third-party services desc=null
+        [TextView] id=null text= for this purpose. You can adjust or withdraw your consent at any time by visiting the  desc=null
+        [View] id=null text=null desc=Opt-Out
+          [TextView] id=null text=Opt-Out desc=null
+        [TextView] id=null text=. desc=null
+        [Button] id=null text=Accept All desc=null
+        [Button] id=null text=Manage Settings desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=kotlinlang.org/docs/coroutines-overview.html desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=70개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어

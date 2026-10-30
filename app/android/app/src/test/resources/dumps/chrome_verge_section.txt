@@ -1,0 +1,247 @@
+      [View] id=null text=null desc=Skip to content
+        [TextView] id=null text=Skip to content desc=null
+      [Button] id=null text=null desc=Open menu
+      [View] id=null text=null desc=British Broadcasting Corporation
+      [View] id=null text=null desc=Register
+        [Button] id=null text=null desc=Register
+      [View] id=null text=null desc=Sign In
+        [Button] id=null text=null desc=Sign In
+      [TextView] id=null text=Technology desc=null
+      [View] id=null text=null desc=Anthropic's blockbuster share listing - five surprising things we now know Anthropic’s IPO prospectus is 355 pages and full of never before disclosed company information.
+        [TextView] id=null text=Anthropic's blockbuster share listing - five surprising things we now know desc=null
+        [TextView] id=null text=Anthropic’s IPO prospectus is 355 pages and full of never before disclosed company information. desc=null
+      [View] id=null text=null desc=Apple to replace iPhone Duos affected by screen problem Photos shared online showed faults appearing on the screens of Apple's first foldable device.
+        [TextView] id=null text=Apple to replace iPhone Duos affected by screen problem desc=null
+        [TextView] id=null text=Photos shared online showed faults appearing on the screens of Apple's first foldable device. desc=null
+      [View] id=null text=null desc=Did a WhatsApp channel help get Lula re-elected? The WhatsApp channel called "Lula's Army" gathered almost 11 million people and was led by Congressman André Janones, whom Lula thanked during his victory speech.
+        [TextView] id=null text=Did a WhatsApp channel help get Lula re-elected? desc=null
+        [TextView] id=null text=The WhatsApp channel called "Lula's Army" gathered almost 11 million people and was led by Congressman André Janones, whom Lula thanked during his victory speech. desc=null
+      [View] id=null text=null desc=Police using AI risks making discrimination worse, researchers warn AI tools learn from biased records and may deepen discrimination against minorities without oversight, researchers say.
+        [TextView] id=null text=Police using AI risks making discrimination worse, researchers warn desc=null
+        [TextView] id=null text=AI tools learn from biased records and may deepen discrimination against minorities without oversight, researchers say. desc=null
+      [View] id=null text=null desc=How one man became the unsung hero of the internet during a cyber-security scramble For more than 20 years, Ondřej Surý has been quietly helping to keep websites around the world running securely, largely in his spare time.
+        [TextView] id=null text=How one man became the unsung hero of the internet during a cyber-security scramble desc=null
+        [TextView] id=null text=For more than 20 years, Ondřej Surý has been quietly helping to keep websites around the world running securely, largely in his spare time. desc=null
+      [View] id=null text=null desc=KEEPING TABS
+        [TextView] id=null text=KEEPING TABS desc=null
+      [View] id=null text=null desc=Anthropic thinks its AI might be conscious. It has profound consequences for your life Some of the most powerful people in tech are taking steps to consider AI's rights alongside humans and animals. This belief could reshape our world. Some fear it would be catastrophic.
+        [TextView] id=null text=Anthropic thinks its AI might be conscious. It has profound consequences for your life desc=null
+        [TextView] id=null text=Some of the most powerful people in tech are taking steps to consider AI's rights alongside humans and animals. This belief could reshape our world. Some fear it would be catastrophic. desc=null
+      [View] id=null text=null desc=Meta's new AI is about to make the internet more annoying Meta's new AI Muse can shop, haggle and book appointments for you. What happens when millions of agents start doing the same?
+        [TextView] id=null text=Meta's new AI is about to make the internet more annoying desc=null
+        [TextView] id=null text=Meta's new AI Muse can shop, haggle and book appointments for you. What happens when millions of agents start doing the same? desc=null
+      [TextView] id=null text=LISTEN desc=null
+      [TextView] id=null text=The Interface desc=null
+      [View] id=null text=null desc=The battle to delete your embarrassing online history
+        [TextView] id=null text=The battle to delete your embarrassing online history desc=null
+      [TextView] id=null text=How a kidfluencer law could reshape privacy for everyone, plus the bot purge delusion. desc=null
+      [View] id=null text=null desc=play
+        [Button] id=null text=null desc=play
+      [TextView] id=null text=25 mins desc=null
+      [Button] id=null text=null desc=Save
+      [View] id=null text=null desc=m0033tnr
+      [TextView] id=null text=WATCH desc=null
+      [View] id=null text=null desc=The AI system designed to spot driving hazards before you do
+        [TextView] id=null text=The AI system designed to spot driving hazards before you do desc=null
+      [TextView] id=null text=From monitoring hazards to assisting drivers, Tech Now finds out how AI can make driving safer. desc=null
+      [TextView] id=null text=5 days ago desc=null
+      [Button] id=null text=null desc=Share
+      [TextView] id=null text=EXPLORE MORE desc=null
+      [TextView] id=null text=AI discovered a massive cyber-security flaw - here's what happened desc=null
+      [TextView] id=null text=Watch: Did Tesla really just unveil a flying car? desc=null
+      [TextView] id=null text=Why the television refuses to die desc=null
+      [TextView] id=null text=Meet the dogs learning to run with assistive mobility tech desc=null
+      [TextView] id=null text=A rare look inside Amazon's AI chip design lab desc=null
+      [TextView] id=null text=AI is speeding up search for drugs to treat brain conditions desc=null
+      [TextView] id=null text=The life-changing potential of next-generation prosthetics desc=null
+      [TextView] id=null text=This robot dog patrols greenhouses to protect plants desc=null
+      [TextView] id=null text=The race to decode animal language with AI desc=null
+      [TextView] id=null text=How cutting-edge 3D imaging is transforming heart surgery desc=null
+      [TextView] id=null text=The race to build a hydrogen-powered future desc=null
+      [TextView] id=null text='It's addictive': New Yorkers weigh in on social media desc=null
+      [TextView] id=null text=The million-dollar global spectacle of Esports World Cup desc=null
+      [TextView] id=null text=How AI-powered drones are transforming warfare desc=null
+      [TextView] id=null text=The ambitious mission preparing for human life underwater desc=null
+      [TextView] id=null text=How emojis became the world's universal language desc=null
+      [TextView] id=null text=Could this machine change football training? desc=null
+      [TextView] id=null text=Are wellness supplements worth the hype? desc=null
+      [TextView] id=null text=The humanoid 'Robo Ronaldo' at this year's World Cup  desc=null
+      [TextView] id=null text=Training the immune system to fight cancer desc=null
+      [TextView] id=null text=How today's biggest blockbuster films are made desc=null
+      [TextView] id=null text=Is tech ruining the World Cup? desc=null
+      [TextView] id=null text=Am I an AI deepfake? desc=null
+      [TextView] id=null text=The science connecting extreme weather to human activity desc=null
+      [TextView] id=null text=The hunt for 'dark' vessels exploiting the world's oceans desc=null
+      [TextView] id=null text='Positive' or 'unnecessary'?  UK teens on social media ban desc=null
+      [TextView] id=null text=The insect farm raising millions of flies beneath London desc=null
+      [TextView] id=null text=The stadium with the world's largest screen built for sports desc=null
+      [TextView] id=null text=COSM: The immersive venue putting World Cup fans pitchside desc=null
+      [TextView] id=null text=The game-changing tech transforming the World Cup desc=null
+      [TextView] id=null text=The space tech solving the world's signal problem desc=null
+      [TextView] id=null text=Can a fashion fix help smart glasses finally take off? desc=null
+      [TextView] id=null text=The most innovative new cars unveiled at Beijing Auto Show 2026 desc=null
+      [TextView] id=null text=Instagram turns off privacy tech. What happens to your DMs? desc=null
+      [TextView] id=null text=The new at‑home tech helping stroke survivors in recovery desc=null
+      [TextView] id=null text=Norway's 'silent' cruise around the Oslofjord desc=null
+      [TextView] id=null text=Inside the Nordic base key to Europe's orbital space race desc=null
+      [TextView] id=null text=On the hunt for fatbergs beneath our streets desc=null
+      [TextView] id=null text=Apple at 50: Devices that defined a generation desc=null
+      [TextView] id=null text=IN CASE YOU MISSED IT desc=null
+      [View] id=null text=null desc=Why did an OpenAI agent hack Australia's health system - and can it be stopped in the future? News that an automated AI agent hacked a government IT system raises big questions about regulating the tech.
+        [TextView] id=null text=Why did an OpenAI agent hack Australia's health system - and can it be stopped in the future? desc=null
+        [TextView] id=null text=News that an automated AI agent hacked a government IT system raises big questions about regulating the tech. desc=null
+      [View] id=null text=null desc=Huge data centres rise at 'China speed' to power its AI ambitions The BBC visits Inner Mongolia, an unlikely frontier in Beijing's AI race with Washington.
+        [TextView] id=null text=Huge data centres rise at 'China speed' to power its AI ambitions desc=null
+        [TextView] id=null text=The BBC visits Inner Mongolia, an unlikely frontier in Beijing's AI race with Washington. desc=null
+      [View] id=null text=null desc=They were labelled 'pervert glasses'. Will a camera-free version transform their image? Meta has unveiled audio-only smart glasses, with some questioning whether it is a response to the backlash over privacy.
+        [TextView] id=null text=They were labelled 'pervert glasses'. Will a camera-free version transform their image? desc=null
+        [TextView] id=null text=Meta has unveiled audio-only smart glasses, with some questioning whether it is a response to the backlash over privacy. desc=null
+      [View] id=null text=null desc=Why are there concerns AI could threaten humanity, and how real are they? Existential fears about AI have once again reared their head - here's what you need to know.
+        [TextView] id=null text=Why are there concerns AI could threaten humanity, and how real are they? desc=null
+        [TextView] id=null text=Existential fears about AI have once again reared their head - here's what you need to know. desc=null
+      [TextView] id=null text=MORE TECH desc=null
+      [View] id=null text=null desc=39 mins ago A bust-up between mathematicians is fuelling fears that AI could undermine science AI has made some awesome scientific discoveries. But now, questions are being raised about its accuracy
+        [TextView] id=null text=39 mins ago desc=null
+        [TextView] id=null text=A bust-up between mathematicians is fuelling fears that AI could undermine science desc=null
+        [TextView] id=null text=AI has made some awesome scientific discoveries. But now, questions are being raised about its accuracy desc=null
+      [View] id=null text=null desc=2 hrs ago 'An annoying buzz': The search for stealthier drones As drone deliveries become more commonplace, their makers are looking for ways to make them quieter.
+        [TextView] id=null text=2 hrs ago desc=null
+        [TextView] id=null text='An annoying buzz': The search for stealthier drones desc=null
+        [TextView] id=null text=As drone deliveries become more commonplace, their makers are looking for ways to make them quieter. desc=null
+      [View] id=null text=null desc=11 hrs ago 'We got a day off work thanks to Erling Haaland' A prank challenge sparked millions of views online and a surprise response from the footballer.
+        [TextView] id=null text=11 hrs ago desc=null
+        [TextView] id=null text='We got a day off work thanks to Erling Haaland' desc=null
+        [TextView] id=null text=A prank challenge sparked millions of views online and a surprise response from the footballer. desc=null
+      [View] id=null text=null desc=13 hrs ago Ex-Britain First leader arrested in HMO attacks investigation Ashlea Simon says she was arrested at Manchester Airport in connection with her identifying HMOs.
+        [TextView] id=null text=13 hrs ago desc=null
+        [TextView] id=null text=Ex-Britain First leader arrested in HMO attacks investigation desc=null
+        [TextView] id=null text=Ashlea Simon says she was arrested at Manchester Airport in connection with her identifying HMOs. desc=null
+      [View] id=null text=null desc=15 hrs ago These Storm Boelo images were not AI - but some people thought they were Vehicles were damaged near Whitby Abbey, but dozens of online comments claimed the photos were fake.
+        [TextView] id=null text=15 hrs ago desc=null
+        [TextView] id=null text=These Storm Boelo images were not AI - but some people thought they were desc=null
+        [TextView] id=null text=Vehicles were damaged near Whitby Abbey, but dozens of online comments claimed the photos were fake. desc=null
+      [View] id=null text=null desc=17 hrs ago Girl asks council to 'fight' in data centre row About 100 people protest against plans for a data centre and battery energy storage site.
+        [TextView] id=null text=17 hrs ago desc=null
+        [TextView] id=null text=Girl asks council to 'fight' in data centre row desc=null
+        [TextView] id=null text=About 100 people protest against plans for a data centre and battery energy storage site. desc=null
+      [View] id=null text=null desc=1 day ago 'Maxxing' selected as Dictionary.com word of the year "Whatever we're doing, we want to push it further," said an expert on why Americans are embracing the term, which is short for maximising.
+        [TextView] id=null text=1 day ago desc=null
+        [TextView] id=null text='Maxxing' selected as Dictionary.com word of the year desc=null
+        [TextView] id=null text="Whatever we're doing, we want to push it further," said an expert on why Americans are embracing the term, which is short for maximising. desc=null
+      [View] id=null text=null desc=1 day ago Anthropic warns of 'catastrophic risk' to humankind ahead of blockbuster share listing The company will be the first true artificial intelligence company to go public as tech firms continue to invest heavily in AI.
+        [TextView] id=null text=1 day ago desc=null
+        [TextView] id=null text=Anthropic warns of 'catastrophic risk' to humankind ahead of blockbuster share listing desc=null
+        [TextView] id=null text=The company will be the first true artificial intelligence company to go public as tech firms continue to invest heavily in AI. desc=null
+      [View] id=null text=null desc=1 day ago Owners of Elvis music rights sue Anthropic for copyright violations The company is accused of using hundreds of songs by the American rock-and-roll star to train its Claude AI model.
+        [TextView] id=null text=1 day ago desc=null
+        [TextView] id=null text=Owners of Elvis music rights sue Anthropic for copyright violations desc=null
+        [TextView] id=null text=The company is accused of using hundreds of songs by the American rock-and-roll star to train its Claude AI model. desc=null
+      [View] id=null text=null desc=2 days ago 'It's offensively cheap': How solar power is quietly becoming bigger than nuclear After defying projections, solar's dramatic growth means it is overtaking nuclear as a global power source. Here are seven reasons for solar's success, and where it might go from here.
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text='It's offensively cheap': How solar power is quietly becoming bigger than nuclear desc=null
+        [TextView] id=null text=After defying projections, solar's dramatic growth means it is overtaking nuclear as a global power source. Here are seven reasons for solar's success, and where it might go from here. desc=null
+      [View] id=null text=null desc=2 days ago 'A £12 dog toy bought from Amazon killed my dog' After losing her cane corso, Antonia Speariett wants to warn other dog owners about rope tug toys.
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text='A £12 dog toy bought from Amazon killed my dog' desc=null
+        [TextView] id=null text=After losing her cane corso, Antonia Speariett wants to warn other dog owners about rope tug toys. desc=null
+      [View] id=null text=null desc=2 days ago Weary driver creates AI 'litter-tracking dashcam' Robin Bennett says he created the app after getting frustrated by the amount of rubbish beside roads
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text=Weary driver creates AI 'litter-tracking dashcam' desc=null
+        [TextView] id=null text=Robin Bennett says he created the app after getting frustrated by the amount of rubbish beside roads desc=null
+      [View] id=null text=null desc=2 days ago Is 'ferritin face' a real thing - and can you really spot low iron from looks? Videos in which people claim to spot the signs of low iron have attracted millions of views online.
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text=Is 'ferritin face' a real thing - and can you really spot low iron from looks? desc=null
+        [TextView] id=null text=Videos in which people claim to spot the signs of low iron have attracted millions of views online. desc=null
+      [View] id=null text=null desc=2 days ago India's cartoonists built an audience online - now their posts are being restricted Indian cartoonists say online restrictions are making satire harder, but they aren't giving up.
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text=India's cartoonists built an audience online - now their posts are being restricted desc=null
+        [TextView] id=null text=Indian cartoonists say online restrictions are making satire harder, but they aren't giving up. desc=null
+      [View] id=null text=null desc=2 days ago From agriculture to AI-griculture: How tech is changing farming From remote monitoring of cattle to automation of processes that took up valuable time, farmers in NI are rapidly becoming skilled in technology.
+        [TextView] id=null text=2 days ago desc=null
+        [TextView] id=null text=From agriculture to AI-griculture: How tech is changing farming desc=null
+        [TextView] id=null text=From remote monitoring of cattle to automation of processes that took up valuable time, farmers in NI are rapidly becoming skilled in technology. desc=null
+      [Button] id=null text=null desc=Previous Page
+      [Button] id=null text=null desc=Go to page 1
+      [Button] id=null text=null desc=Go to page 2
+      [Button] id=null text=null desc=Go to page 3
+      [Button] id=null text=null desc=Go to page 4
+      [Button] id=null text=null desc=Go to page 5
+      [TextView] id=null text=... desc=null
+      [Button] id=null text=null desc=Go to page 7
+      [Button] id=null text=null desc=Next Page
+      [View] id=null text=null desc=British Broadcasting Corporation
+      [View] id=null text=null desc=Home
+        [TextView] id=null text=Home desc=null
+      [View] id=null text=null desc=News
+        [TextView] id=null text=News desc=null
+      [View] id=null text=null desc=Sport
+        [TextView] id=null text=Sport desc=null
+      [View] id=null text=null desc=Business
+        [TextView] id=null text=Business desc=null
+      [View] id=null text=null desc=Technology
+        [TextView] id=null text=Technology desc=null
+      [View] id=null text=null desc=Health
+        [TextView] id=null text=Health desc=null
+      [View] id=null text=null desc=Culture
+        [TextView] id=null text=Culture desc=null
+      [View] id=null text=null desc=Arts
+        [TextView] id=null text=Arts desc=null
+      [View] id=null text=null desc=Travel
+        [TextView] id=null text=Travel desc=null
+      [View] id=null text=null desc=Earth
+        [TextView] id=null text=Earth desc=null
+      [View] id=null text=null desc=Audio
+        [TextView] id=null text=Audio desc=null
+      [View] id=null text=null desc=Video
+        [TextView] id=null text=Video desc=null
+      [View] id=null text=null desc=Live
+        [TextView] id=null text=Live desc=null
+      [View] id=null text=null desc=Weather
+        [TextView] id=null text=Weather desc=null
+      [View] id=null text=null desc=BBC Shop
+        [TextView] id=null text=BBC Shop desc=null
+      [View] id=null text=null desc=BritBox
+        [TextView] id=null text=BritBox desc=null
+      [Button] id=null text=BBC in other languages desc=null
+      [TextView] id=null text=Follow BBC on: desc=null
+      [Button] id=null text=null desc=Follow BBC on x
+      [Button] id=null text=null desc=Follow BBC on facebook
+      [Button] id=null text=null desc=Follow BBC on instagram
+      [Button] id=null text=null desc=Follow BBC on tiktok
+      [Button] id=null text=null desc=Follow BBC on linkedin
+      [Button] id=null text=null desc=Follow BBC on youtube
+      [View] id=null text=null desc=Terms of Use
+        [TextView] id=null text=Terms of Use desc=null
+      [View] id=null text=null desc=About the BBC
+        [TextView] id=null text=About the BBC desc=null
+      [View] id=null text=null desc=Privacy Policy
+        [TextView] id=null text=Privacy Policy desc=null
+      [View] id=null text=null desc=Cookies
+        [TextView] id=null text=Cookies desc=null
+      [View] id=null text=null desc=Do not share or sell my info
+        [TextView] id=null text=Do not share or sell my info desc=null
+      [View] id=null text=null desc=Accessibility Help
+        [TextView] id=null text=Accessibility Help desc=null
+      [View] id=null text=null desc=Contact the BBC
+        [TextView] id=null text=Contact the BBC desc=null
+      [View] id=null text=null desc=Advertise with us
+        [TextView] id=null text=Advertise with us desc=null
+      [View] id=null text=null desc=BBC.com Help & FAQs
+        [TextView] id=null text=BBC.com Help & FAQs desc=null
+      [View] id=null text=null desc=Content Index
+        [TextView] id=null text=Content Index desc=null
+      [View] id=null text=null desc=Set Preferred Source
+        [TextView] id=null text=Set Preferred Source desc=null
+      [TextView] id=null text=Copyright 2026 BBC. All rights reserved. The BBC is not responsible for the content of external sites.  desc=null
+      [View] id=null text=null desc=Read about our approach to external linking.
+        [TextView] id=null text=Read about our approach to external linking. desc=null
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [LinearLayout] id=location_bar_status text=null desc=null
+          [ImageView] id=location_bar_status_icon text=null desc=이 연결은 안전합니다.
+        [EditText] id=url_bar text=theverge.com/tech desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=64개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어
