@@ -2,7 +2,8 @@ import 'dart:typed_data';
 
 import 'vectors.dart';
 
-/// 작업 묶기 (기기 안, 순수 함수). 설정값은 2026-10-30 실데이터 541개 실험(CLAUDE.md)에서 고른 시작값.
+/// 작업 묶기 (기기 안, 순수 함수). 설정값은 2026-10-30 실데이터 실험(CLAUDE.md)에서 고름:
+/// 처음 0.25/작성자 0.10 → 손으로 단 정답 200개 기준 정밀도 63%·재현율 18%, 지금 값 → 85%·33%.
 class ClusterConfig {
   final double threshold;
   final double bonusAuthor; // 같은 작성자·채널
@@ -12,8 +13,8 @@ class ClusterConfig {
   final int minMeanSamples; // 이보다 제목이 적은 언어는 평균을 안 뺌 (평균이 불안정)
 
   const ClusterConfig({
-    this.threshold = 0.25,
-    this.bonusAuthor = 0.10,
+    this.threshold = 0.30,
+    this.bonusAuthor = 0.30, // 한 계정·채널을 몰아 본 것(웹툰 계정 등)이 뜻 비교만으론 여러 조각으로 갈라졌음
     this.bonusDomain = 0.10,
     this.bonusTime = 0.05,
     this.timeWindow = const Duration(minutes: 30),
@@ -66,6 +67,9 @@ bool isWeakTitle(String title, String? domain) {
   return !web && _letters.allMatches(title).length < 5;
 }
 
+/// 같은 사이트 판정용: "m.flyasiana.com"과 "flyasiana.com"은 같은 사이트 (10-30 실데이터에서 아시아나가 갈라졌음)
+String siteOf(String? domain) => (domain ?? '').replaceFirst(RegExp(r'^(m|www|mobile)\.'), '');
+
 /// 한글 제목인지 (언어별로 평균을 따로 빼야 영어 제목끼리만 뭉치는 걸 막음)
 bool isKorean(String title) {
   final h = _hangul.allMatches(title).length;
@@ -103,6 +107,7 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
     }
   }
 
+  final site = [for (final it in items) siteOf(it.domain)];
   final windowSec = cfg.timeWindow.inSeconds;
   final s = Float64List(n * n);
   for (var i = 0; i < n; i++) {
@@ -110,7 +115,7 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
       var v = (weak[i] || weak[j]) ? 0.0 : dot(centered[i], centered[j]);
       final a = items[i], b = items[j];
       if (a.author != null && a.author!.isNotEmpty && a.author == b.author) v += cfg.bonusAuthor;
-      if (a.domain != null && a.domain!.isNotEmpty && a.domain == b.domain) v += cfg.bonusDomain;
+      if (site[i].isNotEmpty && site[i] == site[j]) v += cfg.bonusDomain;
       if (a.pkg == b.pkg && a.first.difference(b.first).inSeconds.abs() <= windowSec) v += cfg.bonusTime;
       s[i * n + j] = v;
       s[j * n + i] = v;

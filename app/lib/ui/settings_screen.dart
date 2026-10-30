@@ -4,8 +4,12 @@ import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
+import 'format.dart';
+import 'parts.dart';
+import 'tokens.dart';
 
-/// 최소 설정: 서비스 상태, 앱별 수집 토글(기본 전부 꺼짐), 전체 삭제.
+/// 수집 설정. 토글마다 그 설정이 만든 것(최근 14일 기록 수·마지막 시각)을 옆에 보여줌 (taste-skill §8.2).
+/// 지우기는 맨 끝 따로, 몇 개를 지우는지 말하고 확인받음.
 class SettingsScreen extends StatefulWidget {
   final CaptureRepository repo;
   final EmbeddingService embed;
@@ -16,8 +20,12 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
+  static const _window = Duration(days: 14);
   bool _serviceOn = false;
+  bool _sensitiveTimes = true;
   Set<String> _enabled = {};
+  Map<String, (int, DateTime)> _stats = {};
+  int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
 
   @override
   void initState() {
@@ -39,12 +47,25 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 
   Future<void> _load() async {
+    final now = DateTime.now();
     final on = await NativeBridge.isServiceEnabled();
     final apps = await NativeBridge.enabledApps();
+    final st = await NativeBridge.sensitiveTimes();
+    final stats = await widget.repo.appStats(since: now.subtract(_window));
+    final hour = await widget.repo.countSince(now.subtract(const Duration(hours: 1)));
+    final today = await widget.repo.countSince(dayOf(now));
+    final all = await widget.repo.countSince(DateTime.fromMillisecondsSinceEpoch(0));
+    final timeOnly = await widget.repo.timeOnlyCount(now.subtract(_window));
     if (mounted) {
       setState(() {
         _serviceOn = on;
         _enabled = apps.toSet();
+        _sensitiveTimes = st;
+        _stats = stats;
+        _hour = hour;
+        _today = today;
+        _all = all;
+        _timeOnly = timeOnly;
       });
     }
   }
@@ -56,82 +77,200 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     setState(() => _enabled = next);
   }
 
-  Future<void> _deleteAll() async {
+  Future<void> _delete(String what, int count, Future<void> Function() run) async {
+    if (count == 0) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('전체 삭제'),
-        content: const Text('수집된 기록을 모두 지울까요? 되돌릴 수 없어요.'),
+        title: Text('$what 지울까요?'),
+        content: Text('수집 기록 $count개와 그 검색용 정보를 이 폰에서 지워요. 되돌릴 수 없어요.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('삭제')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: T.negative),
+            child: Text('$count개 지우기'),
+          ),
         ],
       ),
     );
     if (ok != true) return;
-    await widget.repo.deleteAll();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('모두 지웠어요')));
-    }
+    await run();
+    await _load();
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$count개 지웠어요')));
   }
 
-  // 뜻으로 찾기·묶기용 모델 (기기 안에서만 돌고, 인터넷은 처음 내려받을 때만 씀)
-  Widget _modelTile() {
-    final e = widget.embed;
-    final p = e.installProgress;
-    return ListTile(
-      leading: Icon(e.ready ? Icons.memory : Icons.download,
-          color: e.ready ? Colors.green : null),
-      title: Text(e.ready ? '검색 모델 준비됨' : '검색 모델 없음'),
-      subtitle: Text(e.error ??
-          (p != null
-              ? '내려받는 중 ${(p * 100).round()}%'
-              : e.ready
-                  ? '이번 실행에서 벡터 ${e.indexed}개 만듦'
-                  : '한 번만 내려받으면 기기 안에서만 돌아가요 (와이파이 권장)')),
-      trailing: e.ready || p != null
-          ? null
-          : TextButton(onPressed: e.install, child: const Text('내려받기')),
-    );
+  String _statLine(String pkg, bool on, DateTime now) {
+    final s = _stats[pkg];
+    if (s == null) return on ? '14일 동안 기록 없음' : '꺼져 있음';
+    return '14일 ${s.$1}개 · ${when(s.$2, now)}';
   }
+
+  Widget _switch(bool v, ValueChanged<bool> onChanged) => Switch(
+        value: v,
+        onChanged: onChanged,
+        // 켜짐은 브랜드 색이 아니라 거의 검정 (app-screens §8.1)
+        activeTrackColor: T.primary,
+        activeThumbColor: T.onPrimary,
+        inactiveTrackColor: T.secondary,
+        inactiveThumbColor: T.muted,
+        trackOutlineColor: WidgetStatePropertyAll(T.border),
+      );
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('수집 설정')),
+      appBar: AppBar(titleSpacing: 0, title: const Text('수집 설정')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(T.pad, 4, T.pad, 32),
         children: [
-          ListTile(
-            leading: Icon(_serviceOn ? Icons.check_circle : Icons.error_outline,
-                color: _serviceOn ? Colors.green : Colors.orange),
-            title: Text(_serviceOn ? '수집 서비스 켜짐' : '수집 서비스 꺼짐'),
-            subtitle: const Text('설정 > 접근성 > 설치된 앱 > 룹시 수집'),
-            trailing: TextButton(
-              onPressed: NativeBridge.openAccessibilitySettings,
-              child: const Text('설정 열기'),
-            ),
+          Panel(
+            title: '수집 서비스',
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(_serviceOn ? '켜져 있어요' : '꺼져 있어요', style: T.body),
+                    const SizedBox(height: 2),
+                    Text(
+                      _serviceOn ? '오늘 $_today개 기록' : '지금은 아무것도 기록되지 않아요',
+                      style: T.meta.copyWith(color: _serviceOn ? T.muted : T.negative, fontFeatures: T.tabular),
+                    ),
+                  ]),
+                ),
+                SecondaryButton('접근성 설정', onPressed: NativeBridge.openAccessibilitySettings),
+              ]),
+              const SizedBox(height: 8),
+              Text('설정 › 접근성 › 설치된 앱 › 룹시 수집', style: T.meta),
+            ],
           ),
-          const Divider(),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text('수집할 앱 (켠 앱의 제목·짧은 요약만 기기 안에 저장)'),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '수집할 앱',
+            children: [
+              for (final a in supportedApps) ...[
+                RowCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(a.name, style: T.body),
+                        const SizedBox(height: 3),
+                        Text(a.collects, style: T.meta),
+                        const SizedBox(height: 6),
+                        Text(_statLine(a.pkg, _enabled.contains(a.pkg), now),
+                            style: T.meta.copyWith(color: T.text, fontFeatures: T.tabular)),
+                      ]),
+                    ),
+                    _switch(_enabled.contains(a.pkg), (v) => _toggle(a.pkg, v)),
+                  ]),
+                ),
+                if (a != supportedApps.last) const SizedBox(height: 8),
+              ],
+            ],
           ),
-          for (final a in supportedApps)
-            SwitchListTile(
-              title: Text(a.name),
-              value: _enabled.contains(a.pkg),
-              onChanged: (v) => _toggle(a.pkg, v),
-            ),
-          const Divider(),
-          ListenableBuilder(listenable: widget.embed, builder: (_, _) => _modelTile()),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.delete_forever, color: Colors.red),
-            title: const Text('수집 기록 전체 삭제'),
-            onTap: _deleteAll,
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '민감 앱',
+            children: [
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('쓴 시각만 남기기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                        '카톡 대화, 은행·토스·카카오뱅크, 인증 앱은 화면 글자를 읽지 않아요. 켜 두면 "언제 썼는지"만 남겨서 '
+                        '하던 일이 어디서 끊겼는지 알 수 있어요. 끄면 이 앱들은 아예 기록하지 않아요.',
+                        style: T.meta,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(_timeOnly == 0 ? '14일 동안 기록 없음' : '14일 동안 $_timeOnly번',
+                          style: T.meta.copyWith(color: T.text, fontFeatures: T.tabular)),
+                    ]),
+                  ),
+                  _switch(_sensitiveTimes, (v) async {
+                    await NativeBridge.setSensitiveTimes(v);
+                    setState(() => _sensitiveTimes = v);
+                  }),
+                ]),
+              ),
+            ],
           ),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '남기는 것과 안 남기는 것',
+            children: [
+              _keyValue('남겨요', '제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 사이트 이름, 본 시각, 앱'),
+              const SizedBox(height: 10),
+              _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소 전체, 검색어, 비밀번호'),
+              const SizedBox(height: 10),
+              _keyValue('어디에', '이 폰 안에만. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때만 써요'),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          ListenableBuilder(listenable: widget.embed, builder: (_, _) => _model()),
+          const SizedBox(height: 28),
+          // 지우기는 맨 끝, 따로 (app-screens §8.2 destructive actions)
+          Text('기록 지우기', style: T.section),
+          const SizedBox(height: 4),
+          Text('지운 기록은 되돌릴 수 없어요. 수집 설정은 그대로예요.', style: T.meta),
+          const SizedBox(height: 8),
+          _deleteRow('최근 1시간', _hour, () => widget.repo.deleteSince(now.subtract(const Duration(hours: 1)))),
+          _deleteRow('오늘 기록', _today, () => widget.repo.deleteSince(dayOf(now))),
+          _deleteRow('전체 기록', _all, widget.repo.deleteAll),
         ],
       ),
+    );
+  }
+
+  Widget _keyValue(String k, String v) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 64, child: Text(k, style: T.meta.copyWith(color: T.text, fontWeight: FontWeight.w600))),
+        Expanded(child: Text(v, style: T.meta)),
+      ]);
+
+  Widget _deleteRow(String what, int count, Future<void> Function() run) => SizedBox(
+        height: 48,
+        child: Row(children: [
+          Expanded(child: Text(what, style: T.body)),
+          Text('$count개', style: T.meta.copyWith(fontFeatures: T.tabular)),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: count == 0 ? null : () => _delete(what, count, () async => run()),
+            style: TextButton.styleFrom(foregroundColor: T.negative, minimumSize: const Size(56, 44)),
+            child: const Text('지우기'),
+          ),
+        ]),
+      );
+
+  // 뜻으로 찾기·묶기용 모델 (기기 안에서만 돌고, 인터넷은 처음 내려받을 때만 씀)
+  Widget _model() {
+    final e = widget.embed;
+    final p = e.installProgress;
+    return Panel(
+      title: '검색 모델',
+      children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e.ready ? '준비됨' : '없음', style: T.body),
+              const SizedBox(height: 2),
+              Text(
+                e.error ??
+                    (p != null
+                        ? '내려받는 중 ${(p * 100).round()}%'
+                        : e.ready
+                            ? 'EmbeddingGemma, 이 폰 안에서만 돌아요'
+                            : '한 번만 내려받으면 이 폰 안에서만 돌아요 (와이파이 권장)'),
+                style: T.meta,
+              ),
+            ]),
+          ),
+          if (!e.ready && p == null) SecondaryButton('내려받기', onPressed: e.install),
+        ]),
+      ],
     );
   }
 }

@@ -112,6 +112,34 @@ class CaptureRepository {
     return rows.map(Capture.fromRow).toList();
   }
 
+  /// 앱별 (기록 수, 마지막 시각) — 설정 화면에서 토글 옆에 "이 설정이 만든 것"으로 보여줌
+  /// 제목 있는 행만 셈 (민감 앱의 "쓴 시각만" 행은 [timeOnlyCount]로 따로)
+  Future<Map<String, (int, DateTime)>> appStats({DateTime? since}) async {
+    final rows = await _db!.rawQuery(
+        'SELECT pkg, COUNT(*) AS n, MAX(ts) AS last FROM captures WHERE ts >= ? AND title IS NOT NULL GROUP BY pkg',
+        [since?.millisecondsSinceEpoch ?? 0]);
+    return {
+      for (final r in rows) r['pkg'] as String: (r['n'] as int, DateTime.fromMillisecondsSinceEpoch(r['last'] as int)),
+    };
+  }
+
+  /// 제목 없이 앱+시각만 남은 행 수 (민감 앱)
+  Future<int> timeOnlyCount(DateTime since) async => Sqflite.firstIntValue(await _db!.rawQuery(
+          'SELECT COUNT(*) FROM captures WHERE ts >= ? AND title IS NULL', [since.millisecondsSinceEpoch])) ??
+      0;
+
+  Future<int> countSince(DateTime since) async => Sqflite.firstIntValue(
+          await _db!.rawQuery('SELECT COUNT(*) FROM captures WHERE ts >= ?', [since.millisecondsSinceEpoch])) ??
+      0;
+
+  /// [since] 이후 기록과 그 벡터·이어보기 상태를 지움. 지운 행 수
+  Future<int> deleteSince(DateTime since) async {
+    final n = await _db!.delete('captures', where: 'ts >= ?', whereArgs: [since.millisecondsSinceEpoch]);
+    await _db!.execute('DELETE FROM vectors WHERE capture_id NOT IN (SELECT id FROM captures)');
+    await _db!.execute('DELETE FROM task_state WHERE capture_id NOT IN (SELECT id FROM captures)');
+    return n;
+  }
+
   Future<void> deleteAll() async {
     await _db!.delete('captures');
     await _db!.delete('vectors');

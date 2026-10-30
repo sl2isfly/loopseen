@@ -74,5 +74,12 @@ void main() {
     expect(items[representative(items, [0, 1])].title, '리미널 스쿨 - 유진의 생존일기');
   });
 
+  test('같은 사이트: m.·www.는 떼고 비교', () {
+    expect(siteOf('m.flyasiana.com'), siteOf('flyasiana.com'));
+    expect(siteOf('www.bbc.com'), 'bbc.com');
+    expect(siteOf('mail.google.com'), 'mail.google.com');
+    expect(siteOf(null), '');
+  });
+
   test('빈 입력', () => expect(clusterTasks([]), isEmpty));
 }

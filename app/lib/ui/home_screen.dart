@@ -38,7 +38,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _sub = NativeBridge.inserts().listen((_) => widget.embed.index());
+    // 앱이 앞에 있을 때만 바로 계산. 뒤에 있을 땐 다시 열 때(_load) 한꺼번에 채움
+    // (10-30 측정: 뒤에서도 기록마다 임베딩을 돌려서 인스타 피드 2분에 CPU 16초)
+    _sub = NativeBridge.inserts().listen((_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) widget.embed.index();
+    });
     _load();
   }
 

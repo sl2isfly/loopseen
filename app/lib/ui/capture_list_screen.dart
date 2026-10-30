@@ -32,7 +32,9 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _sub = NativeBridge.inserts().listen((_) => _reload());
+    _sub = NativeBridge.inserts().listen((_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) _reload();
+    });
     _reload();
   }
 

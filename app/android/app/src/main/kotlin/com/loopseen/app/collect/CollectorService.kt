@@ -28,6 +28,7 @@ class CollectorService : AccessibilityService() {
     private val deduper = Deduper()
     private val stale = StaleWatch()
     private var enabled: Set<String> = emptySet()
+    private var sensitiveTimes = true
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -37,6 +38,7 @@ class CollectorService : AccessibilityService() {
     private var kakaoCheckedAt = 0L
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         enabled = Prefs.enabledApps(this)
+        sensitiveTimes = Prefs.sensitiveTimes(this)
     }
 
     override fun onServiceConnected() {
@@ -44,6 +46,7 @@ class CollectorService : AccessibilityService() {
         instance = this
         db = CaptureDb(this)
         enabled = Prefs.enabledApps(this)
+        sensitiveTimes = Prefs.sensitiveTimes(this)
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
         // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
         val seeded = try {
@@ -84,7 +87,7 @@ class CollectorService : AccessibilityService() {
 
         // 민감 앱: 화면은 안 읽고 앱 전환 때 한 번만 앱+시간 기록 (세션이 끊기지 않게)
         if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) {
-            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evPkg != lastSensitivePkg) {
+            if (sensitiveTimes && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evPkg != lastSensitivePkg) {
                 lastSensitivePkg = evPkg
                 save(Capture(evPkg, null, null, null, null, System.currentTimeMillis()))
             }

@@ -11,6 +11,11 @@ class NativeBridge {
   static Future<void> setEnabledApps(List<String> apps) =>
       _control.invokeMethod('setEnabledApps', {'apps': apps});
 
+  /// 민감 앱(카톡 대화·금융·인증)의 "쓴 시각"만 남길지 (기본 켬)
+  static Future<bool> sensitiveTimes() async => (await _control.invokeMethod<bool>('getSensitiveTimes')) ?? true;
+
+  static Future<void> setSensitiveTimes(bool on) => _control.invokeMethod('setSensitiveTimes', {'on': on});
+
   static Future<bool> isServiceEnabled() async =>
       (await _control.invokeMethod<bool>('isServiceEnabled')) ?? false;
 

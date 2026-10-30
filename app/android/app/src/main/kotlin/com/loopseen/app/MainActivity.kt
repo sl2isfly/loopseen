@@ -57,6 +57,11 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
+                "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
+                "setSensitiveTimes" -> {
+                    Prefs.setSensitiveTimes(this, call.argument<Boolean>("on") ?: true)
+                    result.success(null)
+                }
                 "openAccessibilitySettings" -> {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     result.success(null)

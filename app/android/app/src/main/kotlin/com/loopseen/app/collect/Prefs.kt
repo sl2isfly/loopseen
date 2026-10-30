@@ -6,11 +6,20 @@ import android.content.Context
 object Prefs {
     private const val FILE = "loopseen_prefs"
     private const val KEY = "enabled_apps"
+    private const val SENSITIVE_TIMES = "sensitive_times"
 
     fun enabledApps(ctx: Context): Set<String> =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())!!.toSet()
 
     fun setEnabledApps(ctx: Context, apps: Set<String>) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putStringSet(KEY, apps).apply()
+    }
+
+    // 민감 앱(카톡 대화·금융·인증)은 글자 없이 "언제 썼는지"만 남김. 기본 켬(작업 흐름이 끊긴 자리를 알 수 있게), 끄면 아예 안 남김
+    fun sensitiveTimes(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(SENSITIVE_TIMES, true)
+
+    fun setSensitiveTimes(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(SENSITIVE_TIMES, on).apply()
     }
 }
