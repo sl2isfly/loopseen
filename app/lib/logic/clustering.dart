@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import 'vectors.dart';
 
 /// 작업 묶기 (기기 안, 순수 함수). 설정값은 2026-10-30 실데이터 실험(CLAUDE.md)에서 고름:
-/// 처음 0.25/작성자 0.10 → 손으로 단 정답 200개 기준 정밀도 63%·재현율 18%, 지금 값 → 85%·33%.
+/// 처음 0.25/작성자 0.10 → 손으로 단 정답 200개 기준 정밀도 63%·재현율 18%, 작성자 0.30 → 85%·33%,
+/// 검색용 벡터로 바꾸고 기준 0.22 → 93%·33% (검색용 벡터는 유사도가 전체적으로 낮아서 기준도 낮춤, 0.20~0.25는 거의 같음).
 class ClusterConfig {
   final double threshold;
   final double bonusAuthor; // 같은 작성자·채널
@@ -13,7 +14,7 @@ class ClusterConfig {
   final int minMeanSamples; // 이보다 제목이 적은 언어는 평균을 안 뺌 (평균이 불안정)
 
   const ClusterConfig({
-    this.threshold = 0.30,
+    this.threshold = 0.22,
     this.bonusAuthor = 0.30, // 한 계정·채널을 몰아 본 것(웹툰 계정 등)이 뜻 비교만으론 여러 조각으로 갈라졌음
     this.bonusDomain = 0.10,
     this.bonusTime = 0.05,

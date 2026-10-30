@@ -23,10 +23,12 @@ class CaptureRepository {
       },
     );
     // 임베딩은 Flutter만 쓰는 테이블. Kotlin 스키마(버전 1)는 건드리지 않게 버전 대신 IF NOT EXISTS로.
-    // task: 같은 제목도 검색용(retrievalDocument)·묶기용(clustering) 벡터가 다름
+    // task: 지금은 검색용(retrievalDocument)만 씀
     await _db!.execute('''CREATE TABLE IF NOT EXISTS vectors(
         capture_id INTEGER NOT NULL, task TEXT NOT NULL, vec BLOB NOT NULL,
         PRIMARY KEY(capture_id, task))''');
+    // 10-30까지 만들던 묶기용 벡터는 더 안 씀 (검색용 하나로 묶기까지)
+    await _db!.delete('vectors', where: 'task = ?', whereArgs: ['clustering']);
     // 이어보기의 "나중에"·"치우기" (Flutter 전용). 행 단위라 같은 작업에 새로 본 게 들어오면 다시 나타남
     await _db!.execute('''CREATE TABLE IF NOT EXISTS task_state(
         capture_id INTEGER PRIMARY KEY, snoozed_until INTEGER, dismissed INTEGER NOT NULL DEFAULT 0)''');
@@ -95,10 +97,10 @@ class CaptureRepository {
       FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'retrievalDocument'
       WHERE c.title IS NOT NULL''');
 
-  /// 작업 묶기 입력: 제목·작성자·도메인과 clustering 벡터가 있는 행 (오래된 것부터)
+  /// 작업 묶기 입력: 제목·작성자·도메인과 검색용 벡터가 있는 행 (오래된 것부터)
   Future<List<Map<String, Object?>>> clusterRows({DateTime? since}) => _db!.rawQuery('''
       SELECT c.id, c.ts, c.pkg, c.title, c.author, c.domain, c.summary, v.vec
-      FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'clustering'
+      FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'retrievalDocument'
       WHERE c.title IS NOT NULL AND c.ts >= ?
       ORDER BY c.ts''', [since?.millisecondsSinceEpoch ?? 0]);
 

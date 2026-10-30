@@ -19,8 +19,9 @@ class EmbeddingService extends ChangeNotifier {
   final CaptureRepository repo;
   EmbeddingService(this.repo);
 
-  // 검색용 문서 벡터와 묶기용 벡터 (title_lab v2와 같은 task)
-  static const tasks = [TaskType.retrievalDocument, TaskType.clustering];
+  // 검색·묶기 모두 검색용 문서 벡터 하나로. 예전엔 묶기용(clustering)도 따로 만들었는데, 10-30 측정에서
+  // 검색용으로 묶어도 정밀도가 더 높았고(93% vs 85%, 재현율 같음) 제목당 계산이 절반이 됨
+  static const tasks = [TaskType.retrievalDocument];
 
   EmbeddingModel? _model;
   bool get ready => _model != null;
