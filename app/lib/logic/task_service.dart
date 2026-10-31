@@ -130,6 +130,8 @@ class TaskService {
   Future<void> snooze(TaskGroup t, {Duration by = const Duration(days: 1)}) =>
       repo.setSnooze(t.ids, DateTime.now().add(by));
   Future<void> unsnooze(TaskGroup t) => repo.setSnooze(t.ids, null);
+  /// "열기"용 브라우저 주소 (이 항목의 행 중 최근 것)
+  Future<String?> urlOf(ClusterItem i) => repo.latestUrl(i.ids);
   Future<void> dismiss(TaskGroup t) => repo.setDismissed(t.ids, true);
   Future<void> undismiss(TaskGroup t) => repo.setDismissed(t.ids, false);
 

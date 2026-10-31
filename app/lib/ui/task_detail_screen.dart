@@ -15,7 +15,8 @@ class TaskDetailScreen extends StatelessWidget {
   const TaskDetailScreen({super.key, required this.task, required this.tasks});
 
   Future<void> _open(BuildContext context, ClusterItem i) async {
-    final ok = await NativeBridge.openSource(pkg: i.pkg, title: i.title, author: i.author, domain: i.domain);
+    final ok = await NativeBridge.openSource(
+        pkg: i.pkg, title: i.title, author: i.author, domain: i.domain, url: await tasks.urlOf(i));
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('원래 앱을 열지 못했어요')));
     }

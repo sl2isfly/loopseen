@@ -18,10 +18,13 @@ class CaptureRepository {
         await db.execute('''CREATE TABLE captures(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             pkg TEXT NOT NULL, title TEXT, summary TEXT, author TEXT, domain TEXT,
-            ts INTEGER NOT NULL)''');
+            ts INTEGER NOT NULL, url TEXT)''');
         await db.execute('CREATE INDEX captures_ts ON captures(ts)');
       },
     );
+    // 브라우저 주소(경로까지, 기기 안에만)는 10-31에 추가한 열. 버전 1을 Kotlin과 같이 쓰므로 없으면 직접 추가
+    final cols = await _db!.rawQuery('PRAGMA table_info(captures)');
+    if (!cols.any((c) => c['name'] == 'url')) await _db!.execute('ALTER TABLE captures ADD COLUMN url TEXT');
     // 임베딩은 Flutter만 쓰는 테이블. Kotlin 스키마(버전 1)는 건드리지 않게 버전 대신 IF NOT EXISTS로.
     // task: 지금은 검색용(retrievalDocument)만 씀
     await _db!.execute('''CREATE TABLE IF NOT EXISTS vectors(
@@ -119,6 +122,16 @@ class CaptureRepository {
       FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'retrievalDocument'
       WHERE c.title IS NOT NULL AND c.ts >= ?
       ORDER BY c.ts''', [since?.millisecondsSinceEpoch ?? 0]);
+
+  /// 이 행들 중 가장 최근에 저장된 브라우저 주소 (없으면 null)
+  Future<String?> latestUrl(List<int> ids) async {
+    if (ids.isEmpty) return null;
+    final rows = await _db!.rawQuery(
+        'SELECT url FROM captures WHERE id IN (${List.filled(ids.length, '?').join(',')}) AND url IS NOT NULL '
+        'ORDER BY ts DESC LIMIT 1',
+        ids);
+    return rows.firstOrNull?['url'] as String?;
+  }
 
   Future<Capture?> byId(int id) async {
     final rows = await _db!.query('captures', where: 'id = ?', whereArgs: [id]);

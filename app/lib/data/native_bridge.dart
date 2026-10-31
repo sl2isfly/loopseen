@@ -25,9 +25,11 @@ class NativeBridge {
   static Future<String> dbPath() async =>
       (await _control.invokeMethod<String>('dbPath'))!;
 
-  /// 원래 앱의 가장 가까운 곳 열기 (유튜브 제목 검색, 인스타 작성자, 위키 문서, 사이트 안 검색)
-  static Future<bool> openSource({required String pkg, required String title, String? author, String? domain}) async =>
-      (await _control.invokeMethod<bool>('openSource', {'pkg': pkg, 'title': title, 'author': author, 'domain': domain})) ??
+  /// 원래 앱의 가장 가까운 곳 열기 (브라우저는 저장한 주소, 유튜브 제목 검색, 인스타 작성자, 위키 문서, 사이트 안 검색)
+  static Future<bool> openSource(
+          {required String pkg, required String title, String? author, String? domain, String? url}) async =>
+      (await _control.invokeMethod<bool>(
+          'openSource', {'pkg': pkg, 'title': title, 'author': author, 'domain': domain, 'url': url})) ??
       false;
 
   /// 디버그 빌드에서 다크 화면 확인용 (adb shell run-as com.loopseen.app touch files/force_dark)

@@ -4,7 +4,7 @@ package com.loopseen.app.collect
 // browserScreen: 카톡 인앱 브라우저처럼 민감 앱 안의 웹 페이지 화면이라고 서비스가 확인한 경우만 true
 class SensitiveFilter(private val sensitive: Set<String>) {
     fun apply(c: Capture, browserScreen: Boolean = false): Capture =
-        if (c.pkg in sensitive && !browserScreen) c.copy(title = null, summary = null, author = null, domain = null) else c
+        if (c.pkg in sensitive && !browserScreen) c.copy(title = null, summary = null, author = null, domain = null, url = null) else c
 }
 
 sealed interface Decision {

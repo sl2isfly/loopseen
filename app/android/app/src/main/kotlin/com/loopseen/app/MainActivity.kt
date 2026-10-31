@@ -78,6 +78,7 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("title")!!,
                         call.argument<String>("author"),
                         call.argument<String>("domain"),
+                        call.argument<String>("url"),
                     )
                 )
                 else -> result.notImplemented()

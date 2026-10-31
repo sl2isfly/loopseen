@@ -50,6 +50,24 @@ class RulesTest {
         assertEquals("m.flyasiana.com", Rules.extract(chrome, nodes, 1L)!!.title)
     }
 
+    // "열기"용 주소: 경로까지만 저장, ?뒤(토큰·추적)와 #위치는 버림. 위키 문서는 그대로
+    @Test fun chromeUrlStoredWithoutQuery() {
+        fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)
+        fun bar(u: String) = Node(u, null, "$chrome:id/url_bar", "android.widget.EditText", 8)
+        ChromeRule.forget()
+        val c = Rules.extract(chrome, listOf(bar("m.flyasiana.com/C/KR/KO/main?token=abc&utm_source=x#top"), tv("© ASIANA AIRLINES.")), 1L)!!
+        assertEquals("m.flyasiana.com/C/KR/KO/main", c.url)
+        assertEquals("m.flyasiana.com", c.domain)
+        assertEquals("m.flyasiana.com", ChromeRule.pageUrl("m.flyasiana.com/"))
+        assertEquals("namu.wiki/w/향어", run("chrome_wiki", chrome)!!.url)
+    }
+
+    // 민감 앱 화면이면 주소도 버림
+    @Test fun sensitiveDropsUrl() {
+        val c = Capture("com.kakao.talk", "t", null, null, "a.com", 1L, url = "a.com/x")
+        assertNull(com.loopseen.app.collect.SensitiveFilter(com.loopseen.app.collect.Apps.sensitive).apply(c).url)
+    }
+
     // 아래로 스크롤하면 주소창(url_bar)이 숨고 WebView만 남음 (S25 실측) → 방금 본 주소로 이어서 읽음
     @Test fun chromeToolbarHidden() {
         fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)

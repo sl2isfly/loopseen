@@ -6,17 +6,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-// 이어보기 "열기": URL이나 영상 ID를 저장하지 않아서(개인정보) 원래 화면으로 바로는 못 감.
-// 앱마다 제목·작성자·도메인으로 갈 수 있는 가장 가까운 곳을 연다.
+// 이어보기 "열기": 크롬은 저장해 둔 주소(경로까지)로 그 페이지에 바로 간다.
+// 나머지 앱은 주소가 안 읽혀서, 제목·작성자·도메인으로 갈 수 있는 가장 가까운 곳을 연다.
 object SourceOpener {
     private const val YOUTUBE = "com.google.android.youtube"
     private const val INSTAGRAM = "com.instagram.android"
     private const val CHROME = "com.android.chrome"
     private const val NAVER = "com.nhn.android.search"
 
-    fun open(ctx: Context, pkg: String, title: String, author: String?, domain: String?): Boolean {
+    fun open(ctx: Context, pkg: String, title: String, author: String?, domain: String?, url: String? = null): Boolean {
         val q = Uri.encode(title)
-        val intents = when (pkg) {
+        val intents = if (url != null) listOf(view("https://$url", CHROME)) + listOfNotNull(webIntent(title, domain)) else when (pkg) {
             YOUTUBE -> listOf(
                 Intent(Intent.ACTION_SEARCH).setPackage(YOUTUBE).putExtra(SearchManager.QUERY, title),
                 view("https://www.youtube.com/results?search_query=$q", YOUTUBE),

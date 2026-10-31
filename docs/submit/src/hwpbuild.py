@@ -18,6 +18,7 @@ BODY_W = float(os.environ.get('BODY_W', '150'))
 hwp = win32.gencache.EnsureDispatch('HWPFrame.HwpObject')
 hwp.XHwpWindows.Item(0).Visible = False
 hwp.RegisterModule('FilePathCheckDLL', 'FilePathCheckerModule')
+hwp.SetMessageBoxMode(0x2FFF1)  # 대화상자는 자동으로 기본 답
 assert hwp.Open(os.path.join(SP, 'template.hwp'), 'HWP', 'forceopen:true')
 
 HA, HP = hwp.HAction, hwp.HParameterSet
@@ -208,7 +209,7 @@ HA.GetDefault('PageHiding', ph.HSet)
 ph.Fields = 32
 HA.Execute('PageHiding', ph.HSet)
 
-out = os.path.join(SP, 'plan_out')
+out = os.path.join(SP, os.environ.get('OUT', 'plan_out'))
 hwp.SaveAs(out + '.hwp', 'HWP', '')
 hwp.SaveAs(out + '.pdf', 'PDF', '')
 print('pages', hwp.PageCount)

@@ -7,6 +7,8 @@ class Capture {
   final String? author;
   final String? domain;
   final DateTime ts;
+  /// 브라우저 페이지 주소 ("도메인/경로", 쿼리 없음). 기기 안에만
+  final String? url;
 
   const Capture({
     required this.id,
@@ -16,6 +18,7 @@ class Capture {
     this.author,
     this.domain,
     required this.ts,
+    this.url,
   });
 
   factory Capture.fromRow(Map<String, Object?> row) => Capture(
@@ -26,5 +29,6 @@ class Capture {
         author: row['author'] as String?,
         domain: row['domain'] as String?,
         ts: DateTime.fromMillisecondsSinceEpoch(row['ts'] as int),
+        url: row['url'] as String?,
       );
 }

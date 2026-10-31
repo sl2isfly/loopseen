@@ -85,7 +85,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _open(TaskGroup t) async {
     final i = t.latest;
-    final ok = await NativeBridge.openSource(pkg: i.pkg, title: i.title, author: i.author, domain: i.domain);
+    final ok = await NativeBridge.openSource(
+        pkg: i.pkg, title: i.title, author: i.author, domain: i.domain, url: await widget.tasks.urlOf(i));
     if (!ok && mounted) _toast('원래 앱을 열지 못했어요');
   }
 

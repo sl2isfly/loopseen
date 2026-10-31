@@ -10,6 +10,8 @@ data class Capture(
     val ts: Long,
     // 캡션을 못 찾아 "작성자 게시물"처럼 임시로 붙인 제목 (DB에는 안 남음, 중복 판정용)
     val provisional: Boolean = false,
+    // 브라우저 페이지 주소 ("도메인/경로", ?쿼리·#위치 뺌). 기기 안에만, "열기"로 그 페이지에 바로 가려고
+    val url: String? = null,
 )
 
 // 접근성 트리를 순서대로 펼친 노드 하나. 앱별 규칙은 이 리스트만 본다(안드로이드 의존 없음 → JVM 테스트 가능).

@@ -18,5 +18,7 @@ void main() {
     expect(c.summary, isNull);
     expect(c.domain, 'a.com');
     expect(c.ts, DateTime.fromMillisecondsSinceEpoch(1700000000000));
+    expect(c.url, isNull); // url 열 생기기 전 행
+    expect(Capture.fromRow({'id': 2, 'pkg': 'p', 'ts': 0, 'url': 'a.com/x'}).url, 'a.com/x');
   });
 }
