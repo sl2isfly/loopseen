@@ -15,6 +15,7 @@ import com.loopseen.app.collect.CollectorService
 import com.loopseen.app.collect.Health
 import com.loopseen.app.collect.HealthWorker
 import com.loopseen.app.collect.Prefs
+import com.loopseen.app.collect.Reminder
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -26,6 +27,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         HealthWorker.schedule(this)
+        Reminder.schedule(this)
         // 알림 권한은 첫 실행 안내(5단계)에서 이유를 보여 준 뒤 요청 (전엔 여기서 설명 없이 바로 떴음)
         debugHooks(intent)
     }
@@ -46,6 +48,8 @@ class MainActivity : FlutterActivity() {
         if (intent == null || applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
         if (intent.getBooleanExtra("health_check_now", false)) HealthWorker.runNow(this)
         intent.getStringExtra("stale_test")?.let { Health.notifyStale(this, it) }
+        //   adb shell am start -n com.loopseen.app/.MainActivity --ez remind_now true
+        if (intent.getBooleanExtra("remind_now", false)) Reminder.runNow(this)
         if (intent.getBooleanExtra("export_db", false)) {
             Thread { runCatching { DbKey.exportPlain(this, java.io.File(cacheDir, "export.db")) } }.start()
         }
@@ -64,6 +68,11 @@ class MainActivity : FlutterActivity() {
                 }
                 "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
                 "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
+                "getRemindDaily" -> result.success(Prefs.remindDaily(this))
+                "setRemindDaily" -> {
+                    Prefs.setRemindDaily(this, call.argument<Boolean>("on") ?: true)
+                    result.success(null)
+                }
                 "setSensitiveTimes" -> {
                     Prefs.setSensitiveTimes(this, call.argument<Boolean>("on") ?: true)
                     result.success(null)

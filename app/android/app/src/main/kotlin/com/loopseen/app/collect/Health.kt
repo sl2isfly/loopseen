@@ -25,6 +25,8 @@ object Health {
         Apps.KAKAO to "카카오톡",
     )
 
+    fun appLabel(pkg: String) = names[pkg] ?: pkg
+
     fun serviceEnabled(ctx: Context): Boolean {
         val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
         return list.split(':').any { it.startsWith("${ctx.packageName}/") && it.endsWith("CollectorService") }

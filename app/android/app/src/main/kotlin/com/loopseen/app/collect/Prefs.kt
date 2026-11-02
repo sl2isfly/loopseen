@@ -22,4 +22,12 @@ object Prefs {
     fun setSensitiveTimes(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(SENSITIVE_TIMES, on).apply()
     }
+
+    // 하루 한 번 하다 만 일 알림 (기본 켬)
+    fun remindDaily(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("remind_daily", true)
+
+    fun setRemindDaily(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("remind_daily", on).apply()
+    }
 }

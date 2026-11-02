@@ -58,6 +58,28 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
             }
         }
 
+    // 하루 알림 후보 (제목 있는 행, 시간순)
+    fun reminderRows(since: Long): List<Reminder.Row> =
+        readableDatabase.rawQuery(
+            "SELECT id, pkg, title, domain, summary, ts FROM captures WHERE title IS NOT NULL AND ts >= ? ORDER BY ts",
+            arrayOf(since.toString()),
+        ).use { cur ->
+            buildList {
+                while (cur.moveToNext()) add(Reminder.Row(
+                    cur.getLong(0), cur.getString(1), cur.getString(2), cur.getString(3), cur.getString(4), cur.getLong(5),
+                ))
+            }
+        }
+
+    // 이어보기에서 치웠거나 나중에로 미룬 행 (task_state는 Flutter가 만들어서 없을 수 있음)
+    fun hiddenIds(now: Long): Set<Long> = try {
+        readableDatabase.rawQuery(
+            "SELECT capture_id FROM task_state WHERE dismissed = 1 OR snoozed_until > ?", arrayOf(now.toString()),
+        ).use { cur -> buildSet { while (cur.moveToNext()) add(cur.getLong(0)) } }
+    } catch (e: Exception) {
+        emptySet()
+    }
+
     // 영상 진행 시간만 갱신 (제목이 그대로라 벡터는 둠)
     fun updateSummary(id: Long, summary: String?) {
         writableDatabase.update("captures", ContentValues().apply { put("summary", summary) }, "id = ?", arrayOf(id.toString()))
