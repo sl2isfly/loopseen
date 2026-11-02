@@ -72,7 +72,10 @@ internal object WebPage {
         RegexOption.IGNORE_CASE,
     )
     private val wordRe = Regex("""[A-Za-z0-9가-힣]+""")
-    private val dateLabelRe = Regex("""(일자|일시|날짜|작성일|등록일|수정일|시각|date|time|posted|updated)\s*:?$""", RegexOption.IGNORE_CASE)
+    // 뉴스의 "입력"·"기사입력"·"수정" 같은 날짜 라벨도 (11-02 검증)
+    private val dateLabelRe = Regex("""(일자|일시|날짜|작성일|등록일|수정일|시각|입력|수정|승인|송고|업데이트|작성|date|time|posted|updated)\s*:?$""", RegexOption.IGNORE_CASE)
+    // 날짜 위 기자 이름 줄 ("홍길동 기자", "by Jane Doe")은 건너뛰고 그 위를 봄
+    private val bylineRe = Regex("""(기자|특파원|에디터|리포터|객원기자)(\s*\S+@\S+)?$|^by\s""", RegexOption.IGNORE_CASE)
     private val postDateRe =Regex("""^\d{4}[.\-/]\s?\d{1,2}[.\-/]\s?\d{1,2}\.?\s+\d{1,2}:\d{2}""")
 
     // 주소 슬러그 단어 ("…/why-is-conditional-processing-of-a-sorted-array…"). 숫자·짧은 단어는 뺌
@@ -137,7 +140,8 @@ internal object WebPage {
         // 아래 관련 글 목록의 "추천"·"이미지"가 반복 줄로 잡히던 디시 글. 목록 행은 시각만("10:44")이라 안 걸림
         val dateAt = texts.indexOfFirst { postDateRe.containsMatchIn(it) }
         // 바로 위가 "등록일자" 같은 라벨이면 표(라벨/값)라서 안 씀 (아시아나 유실물 상세)
-        if (dateAt > 0 && !dateLabelRe.containsMatchIn(texts[dateAt - 1])) (dateAt - 1 downTo maxOf(0, dateAt - 2))
+        if (dateAt > 0 && !dateLabelRe.containsMatchIn(texts[dateAt - 1])) (dateAt - 1 downTo maxOf(0, dateAt - 3))
+            .filter { !bylineRe.containsMatchIn(texts[it]) }.take(2)
             .firstOrNull { it in headIdx && !lines[it].inCard }?.let { return texts[it] }
 
         val counts = texts.groupingBy { it }.eachCount()

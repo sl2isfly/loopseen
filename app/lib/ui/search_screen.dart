@@ -66,6 +66,13 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  // 1등의 60%보다 낮거나 0.1 미만이면 관련 낮음 (첫 결과는 항상 보임)
+  static const _relative = 0.6, _floor = 0.1;
+  bool _isStrong(TaskHits<TaskGroup> g) =>
+      identical(g, _groups.first) || (g.best >= _groups.first.best * _relative && g.best >= _floor);
+  List<TaskHits<TaskGroup>> get _strong => [for (final g in _groups) if (_isStrong(g)) g];
+  List<TaskHits<TaskGroup>> get _weak => [for (final g in _groups) if (!_isStrong(g)) g];
+
   @override
   Widget build(BuildContext context) {
     final ready = widget.embed.ready;
@@ -89,13 +96,21 @@ class _SearchScreenState extends State<SearchScreen> {
           if (_ms != null)
             Padding(
               padding: const EdgeInsets.all(8),
-              child: Text('작업 ${_groups.length}개 · ${_ms}ms', style: Theme.of(context).textTheme.bodySmall),
+              child: Text(
+                  _groups.isEmpty ? '찾은 게 없어요' : '맞는 작업 ${_strong.length}개',
+                  style: Theme.of(context).textTheme.bodySmall),
             ),
           Expanded(
-            child: ListView.separated(
-              itemCount: _groups.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (_, i) => _card(_groups[i]),
+            child: ListView(
+              children: [
+                for (final g in _strong) ...[_card(g), const Divider(height: 1)],
+                // 점수가 낮은 꼬리는 접어 둠 ("json" 검색에 김치찌개·송어가 같이 나오던 것, 11-02 검증)
+                if (_weak.isNotEmpty)
+                  ExpansionTile(
+                    title: Text('관련 낮은 결과 ${_weak.length}개', style: Theme.of(context).textTheme.bodyMedium),
+                    children: [for (final g in _weak) _card(g)],
+                  ),
+              ],
             ),
           ),
         ],
@@ -115,7 +130,6 @@ class _SearchScreenState extends State<SearchScreen> {
           if (c != null) appName(c.pkg),
           if (c?.author != null) c!.author!,
           if (c?.domain != null) c!.domain!,
-          '유사도 ${h.score.toStringAsFixed(2)}',
         ].join(' · ')),
       );
     }
@@ -125,7 +139,7 @@ class _SearchScreenState extends State<SearchScreen> {
       title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         '맞은 것: ${g.hits.take(3).map((h) => h.title).join(' · ')}\n'
-        '${t.items.length}개 중 ${g.hits.length}개 · $apps · 유사도 ${g.best.toStringAsFixed(2)}',
+        '$apps · 제목 ${t.items.length}개',
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
@@ -138,6 +152,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _openTask(TaskGroup t) async {
     final u = await widget.tasks.detailOf(t);
     if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));
+    // 상세에서 나중에·치우기를 했을 수 있으니 다시 찾음
+    if (mounted && _ctl.text.trim().isNotEmpty) _search();
   }
 }

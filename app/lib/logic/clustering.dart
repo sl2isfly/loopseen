@@ -10,6 +10,10 @@ class ClusterConfig {
   final double threshold;
   final double bonusAuthor; // 같은 작성자·채널
   final double bonusDomain; // 같은 사이트
+  // 약한 제목(도메인만인 "velog.io", 디시 목록 "m.dcinside.com/board/x" 등)이 같은 사이트 글과 이어지게 더 줌.
+  // 약한 제목은 뜻 점수가 0이라 사이트 0.10 + 시간 0.05로는 기준 0.22에 못 미쳐 늘 혼자였음 (11-02 검증).
+  // 강한 제목끼리는 안 받으므로 같은 사이트의 다른 주제 글이 이걸로 붙지는 않음 (average-link라 목록 하나로 사슬도 안 생김)
+  final double bonusWeakSite;
   final double bonusTime; // 같은 앱에서 timeWindow 안
   final Duration timeWindow;
   final int minMeanSamples; // 기본 평균이 없을 때(차원이 다른 테스트 벡터 등): 이보다 제목이 적은 언어는 평균을 안 뺌
@@ -22,6 +26,7 @@ class ClusterConfig {
     this.threshold = 0.22,
     this.bonusAuthor = 0.30, // 한 계정·채널을 몰아 본 것(웹툰 계정 등)이 뜻 비교만으론 여러 조각으로 갈라졌음
     this.bonusDomain = 0.10,
+    this.bonusWeakSite = 0.13, // 합 0.23: 기준 0.22와 딱 같으면 Float32 표에서 0.2199…로 내려가 경계에서 갈림
     this.bonusTime = 0.05,
     this.timeWindow = const Duration(minutes: 30),
     this.minMeanSamples = 50,
@@ -130,7 +135,7 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
   double sim(int i, int j) {
     var v = (weak[i] || weak[j]) ? 0.0 : _dot(vecs[i], vecs[j]);
     if (author[i] >= 0 && author[i] == author[j]) v += cfg.bonusAuthor;
-    if (site[i] >= 0 && site[i] == site[j]) v += cfg.bonusDomain;
+    if (site[i] >= 0 && site[i] == site[j]) v += (weak[i] || weak[j]) ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
     if (pkg[i] == pkg[j] && (at[i] - at[j]).abs() <= windowMs) v += cfg.bonusTime;
     return v;
   }

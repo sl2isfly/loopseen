@@ -88,6 +88,13 @@ class CaptureRepository {
       ];
 
   /// 제목은 있는데 이 task 벡터가 아직 없는 행 (오래된 것부터)
+  /// 묶기 입력이 바뀌었는지 보는 값: 마지막 기록 id와 벡터 수 (기록·벡터가 늘거나 지워지면 바뀜)
+  Future<String> dataVersion() async {
+    final r = await _db!.rawQuery(
+        'SELECT (SELECT MAX(id) FROM captures) AS m, (SELECT COUNT(*) FROM captures) AS c, (SELECT COUNT(*) FROM vectors) AS v');
+    return '${r.first['m']}/${r.first['c']}/${r.first['v']}';
+  }
+
   /// [afterId]보다 큰 id만 (실패한 행을 이번 실행에서 건너뛰고 뒤로 넘어가려고)
   Future<List<({int id, String title})>> missingVectors(String task, {int limit = 200, int afterId = 0}) async {
     final rows = await _db!.rawQuery('''

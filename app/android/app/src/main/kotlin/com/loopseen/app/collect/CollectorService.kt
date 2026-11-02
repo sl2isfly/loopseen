@@ -181,6 +181,12 @@ class CollectorService : AccessibilityService() {
                 Decision.Skip -> return
                 Decision.Insert -> db.insert(c).also { deduper.saved(c, it) }
                 is Decision.Update -> d.id.also { db.replace(it, c); deduper.saved(c, it, replaced = it) }
+                is Decision.Progress -> {
+                    db.updateSummary(d.id, c.summary)
+                    deduper.progressed(d.id, c)
+                    Log.d(TAG, "progress id=${d.id} ${c.summary?.take(30)}")
+                    return
+                }
             }
             Log.d(TAG, "saved id=$id pkg=${c.pkg} title=${c.title?.take(40)}")
             onInsert?.invoke(id)

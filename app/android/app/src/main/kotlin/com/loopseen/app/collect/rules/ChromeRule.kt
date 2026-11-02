@@ -57,10 +57,17 @@ object ChromeRule : AppRule {
         // 사이트 첫 화면(경로 없음)은 피드·목록이라 화면 속 글 하나를 제목으로 고르면 틀림 (velog 홈) → 도메인만
         if (path.isEmpty() || path == "/") return Capture(pkg, host, null, null, host, ts, url = stored)
         // 섹션 페이지(경로 한 단어, 숫자·쿼리 없음: "/tech", "/technology")도 기사 목록 → "도메인/섹션"
-        if (sectionRe.matches(path) || boardListRe.matches(path)) return Capture(pkg, host + path.trimEnd('/'), null, null, host, ts, url = stored)
+        if (sectionRe.matches(path) || isBoardList(path)) return Capture(pkg, host + path.substringBefore('?').trimEnd('/'), null, null, host, ts, url = stored)
         val title = wikiTitle(path) ?: WebPage.title(page, path)
             ?: if (WebPage.hasCookieNotice(page)) return null else host
         return Capture(pkg, title.cut(TITLE_MAX), WebPage.firstParagraph(page, title), null, host, ts, url = stored)
+    }
+
+    // 쿼리(?page=2)는 떼고 판정. 마지막 마디에 하이픈이 2개 넘으면 기사 주소("/gallery/2026-best-photos")라 목록 아님 (11-02 검증)
+    internal fun isBoardList(path: String): Boolean {
+        val p = path.substringBefore('?').substringBefore('#')
+        if (!boardListRe.matches(p)) return false
+        return p.trimEnd('/').substringAfterLast('/').count { it == '-' } < 2
     }
 
     internal fun pageUrl(url: String): String = url.substringBefore('#').substringBefore('?').trimEnd('/')

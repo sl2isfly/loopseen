@@ -42,6 +42,9 @@ class TaskSignals {
 
   /// 유튜브에서 90% 넘게 본 영상으로 끝났으면 다 본 것으로
   bool get finished => (progress ?? 0) >= 0.9;
+
+  /// 5%도 안 보고 나간 영상 (열자마자 나감). 진행 시간은 보는 동안 30초마다 갱신됨 (11-02 전엔 처음 값에 멈춰 있었음)
+  bool get barelyStarted => progress != null && progress! < 0.05;
 }
 
 // 찾아 들어가서 보는 앱. 쇼츠·인스타 피드는 흘려보는 것이라 '하다 만 일'로 덜 침
@@ -90,7 +93,10 @@ TaskSignals signalsFor(List<ClusterItem> items, List<DateTime> allTimes,
   for (var k = 1; k < times.length; k++) {
     if (times[k].difference(times[k - 1]) > cfg.sessionGap) visits++;
   }
-  final latest = items.reduce((a, b) => a.last.isAfter(b.last) ? a : b);
+  // 진행 시간은 홈 '멈춘 자리'와 같은 항목에서 (찾아 들어간 것 중 가장 최근 것).
+  // 그냥 가장 최근 것으로 하면 크롬 문서를 읽고 마지막에 쇼츠를 스친 작업이 "거의 안 본 영상"으로 감점됐음 (11-02)
+  final best = items.map(itemIntent).reduce((a, b) => a > b ? a : b);
+  final latest = items.where((i) => itemIntent(i) == best).reduce((a, b) => a.last.isAfter(b.last) ? a : b);
   return TaskSignals(
     dwell: dwell,
     visits: visits,
@@ -126,5 +132,6 @@ double? unfinishedScore(TaskSignals s, DateTime now, {UnfinishedConfig cfg = con
   final breadth = ((s.titles - 1) / 4).clamp(0.0, 1.0);
   var score = 0.35 * dwell + 0.30 * revisit + 0.25 * recency + 0.10 * breadth;
   if (s.finished) score *= 0.3;
+  if (s.barelyStarted) score *= 0.5;
   return score * s.intent;
 }

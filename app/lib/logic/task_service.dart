@@ -61,6 +61,7 @@ class TaskService {
   static const _fresh = Duration(minutes: 5);
   List<TaskGroup>? _cache;
   DateTime? _cachedAt;
+  String? _version;
   Map<String, TaskGroup> _byTitle = {};
 
   /// 제목 → 그 제목이 들어 있는 작업 (마지막 load 기준)
@@ -69,12 +70,21 @@ class TaskService {
   Future<List<TaskGroup>> load({bool force = false}) async {
     final at = _cachedAt;
     if (!force && _cache != null && at != null && DateTime.now().difference(at) < _fresh) return _cache!;
+    // 앱으로 돌아올 때마다(force) 다시 묶었음 → 기록·벡터가 그대로면 이전 결과를 씀 (11-02 검증: 데이터가 쌓이면 복귀마다 수 초)
+    // 날짜도 넣음: 새 기록이 없어도 날이 바뀌면 14일 범위가 달라짐
+    final now = DateTime.now();
+    final version = '${await repo.dataVersion()}/${now.year}-${now.month}-${now.day}';
+    if (_cache != null && version == _version) {
+      _cachedAt = DateTime.now();
+      return _cache!;
+    }
     final groups = await _compute();
     for (final g in groups) {
       g.name = await namer.cached(g.items);
     }
     _cache = groups;
     _cachedAt = DateTime.now();
+    _version = version;
     _byTitle = {for (final g in groups) for (final i in g.items) i.title: g};
     return groups;
   }

@@ -215,6 +215,27 @@ class RulesTest {
 
     @Test fun chromeSearchSkipped() = assertNull(run("chrome_search", chrome))
 
+    // 11-02 검증: 작성 날짜 규칙이 뉴스의 "홍길동 기자"·"입력" 줄을 제목으로 고를 수 있었음
+    @Test fun chromeNewsBylineNotTitle() {
+        fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)
+        fun bar(u: String) = Node(u, null, "$chrome:id/url_bar", "android.widget.EditText", 8)
+        ChromeRule.forget()
+        val byline = listOf(bar("news.example.com/article/12345"), tv("양산시 중앙동민 화합한마당 행사 열려"), tv("홍길동 기자"), tv("2026.11.02 10:30"), tv("본문이 이어집니다"))
+        assertEquals("양산시 중앙동민 화합한마당 행사 열려", Rules.extract(chrome, byline, 1L)!!.title)
+        ChromeRule.forget()
+        val label = listOf(bar("news.example.com/article/12346"), tv("부산 불꽃축제 내일 열린다"), tv("입력"), tv("2026.11.02 10:30"), tv("본문"))
+        assertEquals("부산 불꽃축제 내일 열린다", Rules.extract(chrome, label, 1L)!!.title)
+    }
+
+    // 게시판 목록은 쿼리(?page=2)가 붙어도 목록, 하이픈 많은 기사 주소("/gallery/2026-best-photos")는 목록 아님
+    @Test fun chromeBoardListPaths() {
+        assertTrue(ChromeRule.isBoardList("/board/programming?page=2"))
+        assertTrue(ChromeRule.isBoardList("/board/programming"))
+        assertTrue(!ChromeRule.isBoardList("/board/programming/2942241"))
+        assertTrue(!ChromeRule.isBoardList("/gallery/2026-best-photos"))
+        assertTrue(!ChromeRule.isBoardList("/lists/best-laptops-for-students"))
+    }
+
     // 디시 (11-02 S25): 목록은 "공지"·"추천"(게시판 글자 반복), 글은 위 광고 문장을 첫 문단으로 봐서 "갤러리 & 통합검색"이 제목이었음
     @Test fun chromeDcinside() {
         assertEquals("m.dcinside.com/board/programming", run("chrome_dc_list", chrome)!!.title)

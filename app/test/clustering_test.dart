@@ -85,6 +85,18 @@ void main() {
 
   test('빈 입력', () => expect(clusterTasks([]), isEmpty));
 
+  // 11-02 검증: 도메인만인 약한 제목은 같은 사이트 글과도 안 묶였음
+  test('약한 웹 제목은 같은 사이트 글과 묶이고, 다른 주제 글끼리는 사이트만으로 안 묶임', () {
+    final items = [
+      item('m.dcinside.com/board/programming', [1, 0, 0, 0], domain: 'm.dcinside.com', minute: 0),
+      item('ai 이거 진짜 신기한점', [1, 0, 0, 0], domain: 'm.dcinside.com', minute: 10), // 목록 보고 바로 들어간 글
+      item('주식 갤러리 오늘 장 마감', [0, 1, 0, 0], domain: 'm.dcinside.com', minute: 400),
+    ];
+    final g = titles(items, clusterTasks(items));
+    expect(g, contains(grp(['m.dcinside.com/board/programming', 'ai 이거 진짜 신기한점'])));
+    expect(g, contains('주식 갤러리 오늘 장 마감'));
+  });
+
   // NN-chain(11-02)이 예전 방식(매번 전체에서 가장 가까운 쌍을 합침)과 같은 결과인지.
   // 같은 작성자·도메인 가산점으로 유사도가 똑같은 쌍이 많은 경우까지 (약한 제목끼리는 뜻 비교 0 + 가산점)
   test('NN-chain = 단순 average-link', () {
@@ -118,7 +130,9 @@ List<List<int>> naiveAverageLink(List<ClusterItem> items, ClusterConfig cfg) {
       final weak = isWeakTitle(a.title, a.domain) || isWeakTitle(b.title, b.domain);
       var v = weak ? 0.0 : dot(a.vec, b.vec);
       if (a.author != null && a.author == b.author) v += cfg.bonusAuthor;
-      if (siteOf(a.domain).isNotEmpty && siteOf(a.domain) == siteOf(b.domain)) v += cfg.bonusDomain;
+      if (siteOf(a.domain).isNotEmpty && siteOf(a.domain) == siteOf(b.domain)) {
+        v += weak ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
+      }
       if (a.pkg == b.pkg && a.first.difference(b.first).abs() <= cfg.timeWindow) v += cfg.bonusTime;
       s[i][j] = s[j][i] = v;
     }

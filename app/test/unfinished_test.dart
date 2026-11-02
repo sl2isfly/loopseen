@@ -65,6 +65,29 @@ void main() {
     expect(unfinishedScore(done, at(60))!, lessThan(unfinishedScore(half, at(60))!));
   });
 
+  // 11-02 홈 1순위가 "2분 16초 중 0분 0초에서 멈춤": 열자마자 나간 영상은 하다 만 일로 덜 침
+  test('거의 안 보고 나간 영상은 점수가 내려감', () {
+    final all = [at(0), at(5)];
+    const yt = 'com.google.android.youtube';
+    final half = signalsFor([item('롤 강의', [0], pkg: yt, summary: '11분 5초 중 5분 0초')], all);
+    final glance = signalsFor([item('롤 강의', [0], pkg: yt, summary: '11분 5초 중 0분 3초')], all);
+    expect(glance.barelyStarted, isTrue);
+    expect(half.barelyStarted, isFalse);
+    expect(unfinishedScore(glance, at(60))!, lessThan(unfinishedScore(half, at(60))!));
+  });
+
+  // 11-02: 크롬 문서를 읽고 마지막에 쇼츠를 스친 작업이 "거의 안 본 영상"으로 감점됐음
+  test('진행 시간은 찾아본 항목 기준이라 마지막에 스친 쇼츠로 감점되지 않음', () {
+    final all = [at(0), at(5), at(10)];
+    const yt = 'com.google.android.youtube';
+    final s = signalsFor([
+      item('김치찌개', [0]),
+      item('7분 김치찌개 레시피 #shorts', [10], pkg: yt, summary: '0분 40초 중 0분 1초'),
+    ], all);
+    expect(s.progress, isNull);
+    expect(s.barelyStarted, isFalse);
+  });
+
   test('쇼츠·인스타만 몰아본 묶음은 찾아본 일보다 낮음', () {
     const yt = 'com.google.android.youtube';
     final all = [for (var m = 0; m < 60; m++) at(m)];

@@ -58,6 +58,11 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
             }
         }
 
+    // 영상 진행 시간만 갱신 (제목이 그대로라 벡터는 둠)
+    fun updateSummary(id: Long, summary: String?) {
+        writableDatabase.update("captures", ContentValues().apply { put("summary", summary) }, "id = ?", arrayOf(id.toString()))
+    }
+
     // 임시 제목 행을 나중에 찾은 진짜 제목으로 덮어쓴다 (시각은 처음 본 때를 유지)
     fun replace(id: Long, c: Capture) {
         val v = values(c).apply { remove("ts") }

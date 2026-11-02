@@ -29,6 +29,7 @@ class SensitiveFilterTest {
         when (d) {
             Decision.Insert -> saved(c, nextId++)
             is Decision.Update -> saved(c, d.id, replaced = d.id)
+            is Decision.Progress -> progressed(d.id, c)
             Decision.Skip -> {}
         }
     }
@@ -83,5 +84,23 @@ class SensitiveFilterTest {
         assertEquals(Decision.Insert, d.feed(Capture("insta", "omeok911 게시물", null, "omeok911", null, 9_000, provisional = true)))
         // 1분 넘게 지난 캡션은 덮어쓰지 않고 새 행
         assertEquals(Decision.Insert, d.feed(Capture("insta", "폭발적인 갸루쨩", null, "omeok911", null, 80_000)))
+    }
+
+    // 실기기(11-02): 75초 본 영상이 "0분 5초에서 멈춤"으로 남음. 같은 제목은 10분 안이면 건너뛰어서 진행 시간이 안 바뀌었음
+    // → 진행 시간만 30초에 한 번 갱신 (행은 그대로, 다른 요약은 그대로 건너뜀)
+    @Test
+    fun youtubeProgressUpdated() {
+        val d = Deduper()
+        val v = Capture("yt", "Flutter State Management", "14분 6초 중 0분 5초", "@fireship", null, 0)
+        assertEquals(Decision.Insert, d.feed(v))
+        assertEquals(Decision.Skip, d.feed(v.copy(summary = "14분 6초 중 0분 20초", ts = 15_000))) // 30초 안 됨
+        assertEquals(Decision.Progress(1), d.feed(v.copy(summary = "14분 6초 중 0분 40초", ts = 35_000)))
+        assertEquals(Decision.Skip, d.feed(v.copy(summary = "14분 6초 중 0분 50초", ts = 45_000))) // 마지막 갱신에서 30초 안 됨
+        assertEquals(Decision.Progress(1), d.feed(v.copy(summary = "14분 6초 중 1분 15초", ts = 70_000)))
+        assertEquals(Decision.Skip, d.feed(v.copy(summary = "14분 6초 중 1분 15초", ts = 110_000))) // 같은 진행 시간
+        // 진행 시간 형식이 아닌 요약 변화(크롬 첫 문단 등)는 그대로 건너뜀
+        val page = Capture("chrome", "잉어", "잉어는…", null, "ko.wikipedia.org", 0)
+        assertEquals(Decision.Insert, d.feed(page))
+        assertEquals(Decision.Skip, d.feed(page.copy(summary = "다른 문단", ts = 60_000)))
     }
 }

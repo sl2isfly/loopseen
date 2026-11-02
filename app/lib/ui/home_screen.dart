@@ -176,9 +176,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator(color: T.text)))
             else ...[
               _greeting(d),
-              SizedBox(height: 24),
+              SizedBox(height: 14),
               _counts(d),
-              SizedBox(height: T.gap),
+              SizedBox(height: 20),
               _resume(d),
               if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],
             ],
@@ -222,40 +222,30 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ]);
   }
 
-  // 2×2 숫자 칸: 라벨, 보통 굵기 숫자, 짧은 설명. 증감 없음.
+  // 숫자는 한 줄로 (11-02 검증: 2×2 숫자 칸이 화면 위 절반을 차지하고 "이번 주 작업 469"는 뜻이 안 읽혔음)
   Widget _counts(HomeData d) {
-    final nextLater = d.snoozed.isEmpty ? null : d.snoozed.first.snoozedUntil!;
-    final cells = [
-      ('하다 만 일', d.unfinished.length, '20분 넘게 멈춘 것'),
-      ('나중에', d.snoozed.length, nextLater == null ? '미뤄 둔 것 없음' : '다음은 ${when(nextLater, d.now)}'),
-      ('오늘 본 화면', d.seenToday, _serviceOn ? '지금도 모으는 중' : '수집 꺼짐'),
-      ('이번 주 작업', d.tasksThisWeek, '2개 이상 묶인 것'),
+    final bold = T.meta.copyWith(fontSize: 15, color: T.text, fontWeight: FontWeight.w600);
+    final parts = <(String, int?)>[
+      ('하다 만 일 ', d.unfinished.length),
+      if (d.snoozed.isNotEmpty) ('나중에 ', d.snoozed.length),
+      if (_serviceOn) ('오늘 ', d.seenToday) else ('수집 꺼짐', null),
     ];
-    Widget cell((String, int, String) c) => Expanded(
-          child: Container(
-            height: 108,
-            padding: EdgeInsets.fromLTRB(14, 12, 12, 12),
-            decoration: BoxDecoration(color: T.surface, borderRadius: BorderRadius.circular(T.radiusPanel)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(c.$1, style: T.meta.copyWith(fontSize: 13)),
-              Spacer(),
-              Text('${c.$2}', style: T.kpi),
-              SizedBox(height: 4),
-              Text(c.$3, style: T.meta, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ]),
-          ),
-        );
-    return Column(children: [
-      Row(children: [cell(cells[0]), SizedBox(width: T.gap), cell(cells[1])]),
-      SizedBox(height: T.gap),
-      Row(children: [cell(cells[2]), SizedBox(width: T.gap), cell(cells[3])]),
-    ]);
+    return Text.rich(
+      TextSpan(style: T.meta.copyWith(fontSize: 15), children: [
+        for (final (i, p) in parts.indexed) ...[
+          if (i > 0) const TextSpan(text: ' · '),
+          TextSpan(text: p.$1),
+          if (p.$2 != null) TextSpan(text: '${p.$2}', style: bold),
+          if (p.$1 == '오늘 ') const TextSpan(text: '개 모음'),
+        ],
+      ]),
+    );
   }
 
   Widget _resume(HomeData d) {
     final list = d.unfinished;
     final shown = _showAll ? list : list.take(_cap).toList();
-    // 개수는 위 칸에 있으니 여기선 안 보여줌 (한 숫자는 한 곳에)
+    // 개수는 위 요약 줄에 있으니 여기선 안 보여줌 (한 숫자는 한 곳에)
     return Panel(
       title: '이어보기',
       trailing: TextButton(

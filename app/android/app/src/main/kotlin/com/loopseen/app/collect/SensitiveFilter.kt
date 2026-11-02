@@ -11,13 +11,21 @@ sealed interface Decision {
     data object Insert : Decision
     data object Skip : Decision
     data class Update(val id: Long) : Decision
+    // 같은 영상의 진행 시간("14분 6초 중 1분 15초")만 갱신 (행·벡터는 그대로)
+    data class Progress(val id: Long) : Decision
 }
 
 // 중복 판정. 실기기에서 본 경우:
 // - 같은 화면이 3초마다 다시 들어옴 / 카톡 갔다 오면 같은 게시물이 또 저장됨 → 같은 앱+제목은 10분 안이면 건너뜀
 // - 인스타 피드는 헤더가 먼저 보이고 캡션이 나중에 보임 → "작성자 게시물"(임시) 행을 1분 안에 같은 작성자 캡션으로 덮어씀
-class Deduper(private val windowMs: Long = 10 * 60_000L, private val upgradeMs: Long = 60_000L) {
-    private data class Saved(val id: Long, val c: Capture)
+// - 유튜브는 같은 영상을 보는 동안 진행 시간이 바뀜 → 그 행의 진행 시간만 [progressMs]에 한 번 갱신
+//   (전엔 같은 제목이라 건너뛰어서 75초 본 영상이 "0분 5초에서 멈춤"으로 남았음, 11-02)
+class Deduper(
+    private val windowMs: Long = 10 * 60_000L,
+    private val upgradeMs: Long = 60_000L,
+    private val progressMs: Long = 30_000L,
+) {
+    private data class Saved(val id: Long, val c: Capture, var summary: String? = c.summary, var progressAt: Long = c.ts)
     private val recent = ArrayDeque<Saved>()
     private var last: Capture? = null
 
@@ -25,7 +33,10 @@ class Deduper(private val windowMs: Long = 10 * 60_000L, private val upgradeMs: 
         recent.removeAll { c.ts - it.c.ts > windowMs }
         // 민감 앱처럼 제목이 없으면 바로 직전과만 비교
         if (c.title == null) return if (last?.pkg == c.pkg && last?.title == null) Decision.Skip else Decision.Insert
-        if (recent.any { it.c.pkg == c.pkg && it.c.title == c.title }) return Decision.Skip
+        recent.lastOrNull { it.c.pkg == c.pkg && it.c.title == c.title }?.let { same ->
+            val moved = c.summary != same.summary && isProgress(c.summary) && c.ts - same.progressAt >= progressMs
+            return if (moved) Decision.Progress(same.id) else Decision.Skip
+        }
         val sameAuthor = recent.lastOrNull()?.takeIf {
             c.author != null && it.c.pkg == c.pkg && it.c.author == c.author && c.ts - it.c.ts <= upgradeMs
         }
@@ -35,6 +46,16 @@ class Deduper(private val windowMs: Long = 10 * 60_000L, private val upgradeMs: 
         }
         return Decision.Insert
     }
+
+    fun progressed(id: Long, c: Capture) {
+        recent.lastOrNull { it.id == id }?.let {
+            it.summary = c.summary
+            it.progressAt = c.ts
+        }
+    }
+
+    private val progressRe = Regex("""^(?:\d+시간 )?(?:\d+분 )?\d+초 중 """)
+    private fun isProgress(s: String?) = s != null && progressRe.containsMatchIn(s)
 
     fun saved(c: Capture, id: Long, replaced: Long? = null) {
         if (replaced != null) recent.removeAll { it.id == replaced }
