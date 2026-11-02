@@ -23,7 +23,10 @@ class CollectorService : AccessibilityService() {
         private const val CHROME = "com.android.chrome"
     }
 
-    private lateinit var db: CaptureDb
+    // 키를 못 받으면(키스토어 일시 오류 등) 서비스를 죽이지 않고 비워 두고 1분 뒤 다시 엶.
+    // 전엔 생성자 예외로 프로세스가 죽었고, 반복되면 시스템이 접근성 서비스를 꺼 버릴 수 있었음
+    private var db: CaptureDb? = null
+    private var dbRetryAt = 0L
     private val filter = SensitiveFilter(Apps.sensitive)
     private val deduper = Deduper()
     private val stale = StaleWatch()
@@ -45,14 +48,15 @@ class CollectorService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         // uiautomator 등이 붙으면 같은 인스턴스에 다시 불림 → 전 연결 닫고 새로 엶
-        if (::db.isInitialized) db.close()
-        db = CaptureDb(this)
+        db?.close()
+        db = null
+        dbRetryAt = 0L
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
         // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
         val seeded = try {
-            db.since(System.currentTimeMillis() - 10 * 60_000L).onEach { (id, c) -> deduper.saved(c, id) }.size
+            db()?.since(System.currentTimeMillis() - 10 * 60_000L)?.onEach { (id, c) -> deduper.saved(c, id) }?.size ?: 0
         } catch (e: Exception) { Log.w(TAG, "seed failed", e); 0 }
         Log.d(TAG, "collector connected, enabled=$enabled seeded=$seeded")
     }
@@ -61,7 +65,7 @@ class CollectorService : AccessibilityService() {
         instance = null
         handler.removeCallbacksAndMessages(null)
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefListener)
-        if (::db.isInitialized) db.close()
+        db?.close()
         super.onDestroy()
     }
 
@@ -156,8 +160,22 @@ class CollectorService : AccessibilityService() {
         Log.d(DUMP_TAG, "=== END")
     }
 
+    private fun db(): CaptureDb? {
+        db?.let { return it }
+        val now = System.currentTimeMillis()
+        if (now < dbRetryAt) return null
+        return try {
+            CaptureDb(this).also { db = it }
+        } catch (e: Exception) {
+            dbRetryAt = now + 60_000L
+            Log.e(TAG, "database open failed, retrying in 1 min", e)
+            null
+        }
+    }
+
     private fun save(raw: Capture, browserScreen: Boolean = false) {
         val c = filter.apply(raw, browserScreen)
+        val db = db() ?: return
         try {
             val id = when (val d = deduper.decide(c)) {
                 Decision.Skip -> return

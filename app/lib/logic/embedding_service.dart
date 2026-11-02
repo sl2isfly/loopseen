@@ -78,12 +78,20 @@ class EmbeddingService extends ChangeNotifier {
         final known = <String, Uint8List>{
           for (final e in (await repo.vectors(t.name)).values) e.title: e.vec,
         };
+        // 한 제목에서 계산이 실패해도 그 뒤 기록은 계속 채움 (전엔 같은 행에서 매번 멈춰 이후 기록이 영영 안 들어갔음).
+        // 실패한 행은 다음에 앱을 열 때 다시 시도
+        var after = 0;
         while (true) {
-          final todo = await repo.missingVectors(t.name, limit: 50);
+          final todo = await repo.missingVectors(t.name, limit: 50, afterId: after);
           if (todo.isEmpty) break;
+          after = todo.last.id;
           final out = <int, Uint8List>{};
           for (final r in todo) {
-            out[r.id] = known[r.title] ??= encodeVec(await _embed(r.title, t));
+            try {
+              out[r.id] = known[r.title] ??= encodeVec(await _embed(r.title, t));
+            } catch (e) {
+              error = '임베딩 실패(id ${r.id}): $e';
+            }
           }
           await repo.putVectors(t.name, out);
           indexed += out.length;

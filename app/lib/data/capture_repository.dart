@@ -88,12 +88,13 @@ class CaptureRepository {
       ];
 
   /// 제목은 있는데 이 task 벡터가 아직 없는 행 (오래된 것부터)
-  Future<List<({int id, String title})>> missingVectors(String task, {int limit = 200}) async {
+  /// [afterId]보다 큰 id만 (실패한 행을 이번 실행에서 건너뛰고 뒤로 넘어가려고)
+  Future<List<({int id, String title})>> missingVectors(String task, {int limit = 200, int afterId = 0}) async {
     final rows = await _db!.rawQuery('''
         SELECT c.id, c.title FROM captures c
-        WHERE c.title IS NOT NULL
+        WHERE c.title IS NOT NULL AND c.id > ?
           AND NOT EXISTS (SELECT 1 FROM vectors v WHERE v.capture_id = c.id AND v.task = ?)
-        ORDER BY c.id LIMIT ?''', [task, limit]);
+        ORDER BY c.id LIMIT ?''', [afterId, task, limit]);
     return [for (final r in rows) (id: r['id'] as int, title: r['title'] as String)];
   }
 

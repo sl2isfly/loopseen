@@ -210,11 +210,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           Panel(
             title: '남기는 것과 안 남기는 것',
             children: [
-              _keyValue('남겨요', '제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 사이트 이름, 본 시각, 앱'),
+              _keyValue('남겨요', '제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 크롬 페이지 주소(사이트와 경로까지), 본 시각, 앱'),
               const SizedBox(height: 10),
-              _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소 전체, 검색어, 비밀번호'),
+              _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소의 ? 뒤(검색어·로그인·추적 값), 검색 결과 화면, 비밀번호'),
               const SizedBox(height: 10),
-              _keyValue('어디에', '이 폰 안에만. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 작업 이름을 켰을 때만 써요'),
+              _keyValue('어디에', '이 폰 안에만, 암호화해서. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 작업 이름을 켰을 때만 써요'),
             ],
           ),
           const SizedBox(height: T.gap),

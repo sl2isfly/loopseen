@@ -10,7 +10,13 @@ import 'ui/tokens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = CaptureRepository();
-  await repo.open(await NativeBridge.dbPath(), password: await NativeBridge.dbKey());
+  try {
+    await repo.open(await NativeBridge.dbPath(), password: await NativeBridge.dbKey());
+  } catch (e) {
+    // 키를 못 받거나(키스토어 일시 오류 등) DB를 못 열면 첫 화면에서 멈추지 않게 안내와 다시 시도
+    runApp(_OpenFailedApp(error: '$e', retry: main));
+    return;
+  }
   await EmbeddingService.initialize();
   final embed = EmbeddingService(repo);
   await embed.load();
@@ -38,6 +44,39 @@ class LoopseenApp extends StatelessWidget {
         return child!;
       },
       home: HomeScreen(repo: repo, embed: embed, tasks: tasks),
+    );
+  }
+}
+
+class _OpenFailedApp extends StatelessWidget {
+  final String error;
+  final Future<void> Function() retry;
+  const _OpenFailedApp({required this.error, required this.retry});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: '룹시',
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('기록을 열지 못했어요', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                const Text('기록은 지우지 않았어요. 잠시 뒤 다시 시도해 주세요.'),
+                const SizedBox(height: 8),
+                Text(error, style: const TextStyle(fontSize: 12, color: Colors.grey), maxLines: 4, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 20),
+                FilledButton(onPressed: retry, child: const Text('다시 시도')),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

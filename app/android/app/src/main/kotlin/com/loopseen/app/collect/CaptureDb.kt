@@ -61,6 +61,13 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
     // 임시 제목 행을 나중에 찾은 진짜 제목으로 덮어쓴다 (시각은 처음 본 때를 유지)
     fun replace(id: Long, c: Capture) {
         val v = values(c).apply { remove("ts") }
-        writableDatabase.update("captures", v, "id = ?", arrayOf(id.toString()))
+        val db = writableDatabase
+        db.update("captures", v, "id = ?", arrayOf(id.toString()))
+        // 임시 제목으로 이미 계산된 벡터는 버림 → Flutter가 진짜 제목으로 다시 계산 (vectors 표는 Flutter가 만들어서 없을 수 있음)
+        try {
+            db.delete("vectors", "capture_id = ?", arrayOf(id.toString()))
+        } catch (e: Exception) {
+            Log.d("Loopseen", "no vectors table yet")
+        }
     }
 }
