@@ -87,6 +87,23 @@ object DbKey {
         Log.d(TAG, "database encrypted")
     }
 
+    /** 개발용(디버그 빌드에서만 부름): 암호화 DB의 평문 사본. 키가 빈 DB로 export하면 평문 */
+    fun exportPlain(ctx: Context, out: File) {
+        out.delete()
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.CREATE_IF_NECESSARY,
+            { _, e -> Log.e(TAG, "export error (not deleting)", e) }, null,
+        )
+        try {
+            db.execSQL("ATTACH DATABASE ? AS plain KEY ''", arrayOf<Any>(out.path))
+            db.rawQuery("SELECT sqlcipher_export('plain')", null).use { it.moveToFirst() }
+            db.execSQL("DETACH DATABASE plain")
+        } finally {
+            db.close()
+        }
+        Log.d(TAG, "exported ${out.length()} bytes")
+    }
+
     private fun secret(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }

@@ -40,10 +40,17 @@ class MainActivity : FlutterActivity() {
     // 디버그 빌드에서만: adb로 점검을 바로 돌려 알림 확인 (6시간 주기 작업은 강제 실행해도 일정 전엔 안 돎)
     //   adb shell am start -n com.loopseen.app/.MainActivity --ez health_check_now true
     //   adb shell am start -n com.loopseen.app/.MainActivity --es stale_test com.google.android.youtube
+    // 암호화된 기록을 PC에서 튜닝·평가하려고 평문 사본을 앱 전용 폴더(cache)에 만듦. 가져간 뒤 바로 지울 것
+    //   adb shell am start -n com.loopseen.app/.MainActivity --ez export_db true
+    //   adb exec-out run-as com.loopseen.app cat cache/export.db > export.db
+    //   adb shell run-as com.loopseen.app rm cache/export.db
     private fun debugHooks(intent: Intent?) {
         if (intent == null || applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
         if (intent.getBooleanExtra("health_check_now", false)) HealthWorker.runNow(this)
         intent.getStringExtra("stale_test")?.let { Health.notifyStale(this, it) }
+        if (intent.getBooleanExtra("export_db", false)) {
+            Thread { runCatching { DbKey.exportPlain(this, java.io.File(cacheDir, "export.db")) } }.start()
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
