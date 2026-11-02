@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'clustering.dart' show isWeakTitle;
+import 'default_means.dart';
 import 'vectors.dart';
 
 /// 기억 검색 점수 방식 (search_eval로 폰에서 비교해서 고름)
@@ -45,10 +46,12 @@ double lexicalOverlap(Set<String> q, SearchDoc d) {
   return q.where(t.contains).length / q.length;
 }
 
-/// 약한 제목을 뺀 문서 벡터 평균
-Float64List docMean(List<SearchDoc> docs) {
+/// 약한 제목을 뺀 문서 벡터 평균. 기본 평균(백업 실데이터)을 문서 [priorSamples]개 분량으로 섞음:
+/// 문서가 몇 개뿐이면 평균이 문서 자신과 거의 같아져서 점수가 무너졌음 (11-02, 기록 지운 뒤 유사도 -0.15)
+Float64List docMean(List<SearchDoc> docs, {List<double>? prior = defaultMeanAll, int priorSamples = 50}) {
   final dim = docs.first.vec.length;
   final mean = Float64List(dim);
+  final k = (prior != null && prior.length == dim) ? priorSamples : 0;
   var n = 0;
   for (final d in docs) {
     if (isWeakTitle(d.title, d.domain)) continue;
@@ -57,9 +60,9 @@ Float64List docMean(List<SearchDoc> docs) {
     }
     n++;
   }
-  if (n > 0) {
-    for (var k = 0; k < dim; k++) {
-      mean[k] /= n;
+  if (n + k > 0) {
+    for (var d = 0; d < dim; d++) {
+      mean[d] = (mean[d] + (k > 0 ? k * prior![d] : 0)) / (n + k);
     }
   }
   return mean;

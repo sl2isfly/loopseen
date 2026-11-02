@@ -48,7 +48,7 @@ void main() {
       item('리센느 신곡 안무', [0, 0, 1, 0.1], minute: 600),
       item('리센느 원이 직캠', [0, 0, 0.9, 0.2], minute: 900),
     ];
-    // 평균 빼기는 제목이 적으면 안 함 (minMeanSamples)
+    // 기본 평균은 차원이 달라 안 쓰이고, 평균 빼기는 제목이 적으면 안 함 (minMeanSamples)
     final g = titles(items, clusterTasks(items, cfg: const ClusterConfig(threshold: 0.5)));
     expect(g, containsAll([
       grp(['아이폰 듀오 화면 문제', '아이폰 듀오 공식 광고 논란']),

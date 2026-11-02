@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'default_means.dart';
 import 'vectors.dart';
 
 /// 작업 묶기 (기기 안, 순수 함수). 설정값은 2026-10-30 실데이터 실험(CLAUDE.md)에서 고름:
@@ -11,7 +12,11 @@ class ClusterConfig {
   final double bonusDomain; // 같은 사이트
   final double bonusTime; // 같은 앱에서 timeWindow 안
   final Duration timeWindow;
-  final int minMeanSamples; // 이보다 제목이 적은 언어는 평균을 안 뺌 (평균이 불안정)
+  final int minMeanSamples; // 기본 평균이 없을 때(차원이 다른 테스트 벡터 등): 이보다 제목이 적은 언어는 평균을 안 뺌
+  // 기본 평균(백업 실데이터)을 제목 [priorSamples]개 분량으로 섞음. 기록을 막 지운 뒤 제목이 몇 개뿐이면
+  // 평균을 못 빼서 유사도가 다 높게 나와 전부 한 작업이 됐음 (11-02 S25: 제주·Flutter·찌개 18개가 한 묶음)
+  final List<double>? priorKo, priorOther;
+  final int priorSamples;
 
   const ClusterConfig({
     this.threshold = 0.22,
@@ -20,6 +25,9 @@ class ClusterConfig {
     this.bonusTime = 0.05,
     this.timeWindow = const Duration(minutes: 30),
     this.minMeanSamples = 50,
+    this.priorKo = defaultMeanKo,
+    this.priorOther = defaultMeanOther,
+    this.priorSamples = 50,
   });
 }
 
@@ -91,7 +99,9 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
   for (final lang in [true, false]) {
     final idx = [for (var i = 0; i < n; i++) if (ko[i] == lang) i];
     final basis = [for (final i in idx) if (!weak[i]) i];
-    if (basis.length < cfg.minMeanSamples) continue;
+    final prior = lang ? cfg.priorKo : cfg.priorOther;
+    final k = (prior != null && prior.length == dim) ? cfg.priorSamples : 0;
+    if (k == 0 && basis.length < cfg.minMeanSamples) continue;
     final mean = Float64List(dim);
     for (final i in basis) {
       final v = items[i].vec;
@@ -100,7 +110,7 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
       }
     }
     for (var d = 0; d < dim; d++) {
-      mean[d] /= basis.length;
+      mean[d] = (mean[d] + (k > 0 ? k * prior![d] : 0)) / (basis.length + k);
     }
     for (final i in idx) {
       final v = items[i].vec;
