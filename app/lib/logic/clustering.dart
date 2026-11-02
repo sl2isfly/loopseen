@@ -108,53 +108,111 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
     }
   }
 
-  final site = [for (final it in items) siteOf(it.domain)];
-  final windowSec = cfg.timeWindow.inSeconds;
-  final s = Float64List(n * n);
+  // 쌍 비교가 n²번이라 안쪽에서 쓰는 값은 미리 숫자로 (문자열 비교·DateTime 계산이 시간 대부분이었음)
+  final vecs = [for (final v in centered) _simd(v)];
+  int code(Map<String, int> m, String? s) => (s == null || s.isEmpty) ? -1 : m.putIfAbsent(s, () => m.length);
+  final authors = <String, int>{}, sites = <String, int>{}, pkgs = <String, int>{};
+  final author = Int32List.fromList([for (final it in items) code(authors, it.author)]);
+  final site = Int32List.fromList([for (final it in items) code(sites, siteOf(it.domain))]);
+  final pkg = Int32List.fromList([for (final it in items) code(pkgs, it.pkg)]);
+  final at = [for (final it in items) it.first.millisecondsSinceEpoch];
+  final windowMs = cfg.timeWindow.inMilliseconds;
+  double sim(int i, int j) {
+    var v = (weak[i] || weak[j]) ? 0.0 : _dot(vecs[i], vecs[j]);
+    if (author[i] >= 0 && author[i] == author[j]) v += cfg.bonusAuthor;
+    if (site[i] >= 0 && site[i] == site[j]) v += cfg.bonusDomain;
+    if (pkg[i] == pkg[j] && (at[i] - at[j]).abs() <= windowMs) v += cfg.bonusTime;
+    return v;
+  }
+
+  // 위 삼각형만 Float32로: 2393개 11MB (전엔 n×n Float64 46MB, 14일 치 수천 개면 수백 MB)
+  final tri = _Tri(n);
   for (var i = 0; i < n; i++) {
     for (var j = i + 1; j < n; j++) {
-      var v = (weak[i] || weak[j]) ? 0.0 : dot(centered[i], centered[j]);
-      final a = items[i], b = items[j];
-      if (a.author != null && a.author!.isNotEmpty && a.author == b.author) v += cfg.bonusAuthor;
-      if (site[i].isNotEmpty && site[i] == site[j]) v += cfg.bonusDomain;
-      if (a.pkg == b.pkg && a.first.difference(b.first).inSeconds.abs() <= windowSec) v += cfg.bonusTime;
-      s[i * n + j] = v;
-      s[j * n + i] = v;
+      tri.set(i, j, sim(i, j));
     }
   }
-  return _averageLink(s, n, cfg.threshold);
+  return _averageLink(tri, n, cfg.threshold);
 }
 
-// average-link 병합 (Lance-Williams). n이 수백 개라 단순 O(n³)로 충분 (실험 541개).
-List<List<int>> _averageLink(Float64List s, int n, double threshold) {
-  final alive = List<bool>.filled(n, true);
+/// 대칭 행렬의 위 삼각형 (대각선 제외)
+class _Tri {
+  final int n;
+  final Float32List v;
+  _Tri(this.n) : v = Float32List(n * (n - 1) ~/ 2);
+  int _at(int i, int j) => i < j ? i * (2 * n - i - 1) ~/ 2 + j - i - 1 : j * (2 * n - j - 1) ~/ 2 + i - j - 1;
+  double get(int i, int j) => v[_at(i, j)];
+  void set(int i, int j, double x) => v[_at(i, j)] = x;
+}
+
+// 4개씩 한 번에 곱함 (SIMD). 쌍 비교 시간의 대부분이 내적이었음
+Float32x4List _simd(List<double> v) {
+  final f = Float32List(((v.length + 3) ~/ 4) * 4)..setAll(0, v);
+  return Float32x4List.view(f.buffer);
+}
+
+double _dot(Float32x4List a, Float32x4List b) {
+  var acc = Float32x4.zero();
+  for (var d = 0; d < a.length; d++) {
+    acc += a[d] * b[d];
+  }
+  return acc.x + acc.y + acc.z + acc.w;
+}
+
+// average-link 병합 (Lance-Williams), 최근접 이웃 사슬(NN-chain)로 O(n²).
+// 전엔 매번 전체에서 가장 가까운 쌍을 찾는 O(n³)라 실데이터 2393개에 5초 넘게 걸렸음 (11-02).
+// average-link는 합칠수록 유사도가 커지지 않아서, 서로 가장 가까운 짝부터 합쳐도 결과가 같음.
+// 가장 가까운 상대도 기준 미만인 묶음은 앞으로도 기준을 넘을 수 없으니 그대로 확정.
+List<List<int>> _averageLink(_Tri s, int n, double threshold) {
+  final active = List<bool>.filled(n, true); // 아직 합쳐질 수 있는 묶음
+  final alive = List<bool>.filled(n, true); // 결과에 남는 묶음 (다른 묶음에 합쳐지면 false)
   final size = List<int>.filled(n, 1);
   final members = List<List<int>>.generate(n, (i) => [i]);
+  final chain = <int>[];
+  var next = 0;
   while (true) {
+    if (chain.isEmpty) {
+      while (next < n && !active[next]) {
+        next++;
+      }
+      if (next == n) break;
+      chain.add(next);
+    }
+    final a = chain.last;
+    final prev = chain.length >= 2 ? chain[chain.length - 2] : -1;
     var best = double.negativeInfinity;
-    var bi = -1, bj = -1;
-    for (var i = 0; i < n; i++) {
-      if (!alive[i]) continue;
-      final row = i * n;
-      for (var j = i + 1; j < n; j++) {
-        if (alive[j] && s[row + j] > best) {
-          best = s[row + j];
-          bi = i;
-          bj = j;
-        }
+    var b = -1;
+    for (var k = 0; k < n; k++) {
+      if (k == a || !active[k]) continue;
+      final v = s.get(a, k);
+      // 같으면 사슬 바로 아래 것을 골라야 사슬이 돌지 않음
+      if (v > best || (v == best && k == prev)) {
+        best = v;
+        b = k;
       }
     }
-    if (bi < 0 || best < threshold) break;
-    final si = size[bi], sj = size[bj];
-    for (var k = 0; k < n; k++) {
-      if (!alive[k] || k == bi || k == bj) continue;
-      final v = (s[bi * n + k] * si + s[bj * n + k] * sj) / (si + sj);
-      s[bi * n + k] = v;
-      s[k * n + bi] = v;
+    if (b < 0 || best < threshold) {
+      active[a] = false;
+      chain.removeLast();
+      continue;
     }
-    size[bi] = si + sj;
-    alive[bj] = false;
-    members[bi].addAll(members[bj]);
+    if (b != prev) {
+      chain.add(b);
+      continue;
+    }
+    // a와 b가 서로 가장 가까움 → 합침 (작은 번호 쪽으로)
+    chain.removeLast();
+    chain.removeLast();
+    final keep = a < b ? a : b, gone = a < b ? b : a;
+    final sk = size[keep], sg = size[gone];
+    for (var k = 0; k < n; k++) {
+      if (!active[k] || k == keep || k == gone) continue;
+      s.set(keep, k, (s.get(keep, k) * sk + s.get(gone, k) * sg) / (sk + sg));
+    }
+    size[keep] = sk + sg;
+    active[gone] = false;
+    alive[gone] = false;
+    members[keep].addAll(members[gone]);
   }
   return [for (var i = 0; i < n; i++) if (alive[i]) members[i]];
 }

@@ -48,7 +48,7 @@ class HomeData {
   HomeData(this.unfinished, this.snoozed, this.seenToday, this.tasksThisWeek, this.now);
 }
 
-/// DB에서 읽어 작업으로 묶음. 묶기는 O(n³)이라 별도 isolate에서 (실데이터 541개 기준).
+/// DB에서 읽어 작업으로 묶음. 묶기는 쌍 비교가 O(n²)이라 별도 isolate에서 (PC 2393개 약 1초).
 class TaskService {
   final CaptureRepository repo;
   final UnfinishedConfig cfg;
@@ -57,7 +57,7 @@ class TaskService {
 
   static const window = Duration(days: 14);
 
-  // 묶기는 0.5초쯤 걸려서(S25, 557개) 검색할 때마다 다시 하지 않고 잠깐 재사용
+  // 묶기는 제목이 쌓일수록 오래 걸려서 검색할 때마다 다시 하지 않고 잠깐 재사용
   static const _fresh = Duration(minutes: 5);
   List<TaskGroup>? _cache;
   DateTime? _cachedAt;
@@ -108,6 +108,13 @@ class TaskService {
       groups.where((g) => g.items.length > 1 && g.last.isAfter(weekAgo)).length,
       now,
     );
+  }
+
+  /// 검색 결과에서 작업 상세로 갈 때: 홈 목록에 없는 작업도 같은 신호로 계산
+  Future<Unfinished> detailOf(TaskGroup g) async {
+    final now = DateTime.now();
+    final s = signalsFor(g.items, await repo.captureTimes(now.subtract(window)), cfg: cfg);
+    return Unfinished(g, s, unfinishedScore(s, now, cfg: cfg) ?? 0, null);
   }
 
   /// 이름 없는 작업에 서버 이름을 받아 붙임 (설정에서 켰을 때만). 새로 붙은 수

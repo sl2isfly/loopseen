@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopseen/logic/clustering.dart';
 import 'package:loopseen/logic/vectors.dart';
@@ -82,4 +84,65 @@ void main() {
   });
 
   test('빈 입력', () => expect(clusterTasks([]), isEmpty));
+
+  // NN-chain(11-02)이 예전 방식(매번 전체에서 가장 가까운 쌍을 합침)과 같은 결과인지.
+  // 같은 작성자·도메인 가산점으로 유사도가 똑같은 쌍이 많은 경우까지 (약한 제목끼리는 뜻 비교 0 + 가산점)
+  test('NN-chain = 단순 average-link', () {
+    final rnd = Random(7);
+    for (var round = 0; round < 20; round++) {
+      final items = [
+        for (var i = 0; i < 45; i++) // 50개 미만: 평균 빼기 없이 비교
+          item(
+            rnd.nextInt(5) == 0 ? 'acc${rnd.nextInt(4)} 게시물' : 'title $round-$i 제목입니다',
+            [for (var d = 0; d < 8; d++) rnd.nextDouble() - 0.5],
+            pkg: rnd.nextBool() ? 'yt' : 'insta',
+            author: rnd.nextInt(3) == 0 ? 'a${rnd.nextInt(5)}' : null,
+            domain: rnd.nextInt(4) == 0 ? 'd${rnd.nextInt(3)}.com' : null,
+            minute: rnd.nextInt(240),
+          ),
+      ];
+      final want = titles(items, naiveAverageLink(items, const ClusterConfig()))..sort();
+      final got = titles(items, clusterTasks(items))..sort();
+      expect(got, want, reason: 'round $round');
+    }
+  });
+}
+
+// 비교용 기준: n×n 표에서 매번 가장 가까운 쌍을 찾아 합침 (예전 구현, 평균 빼기 없음 = 제목 50개 미만일 때와 같음)
+List<List<int>> naiveAverageLink(List<ClusterItem> items, ClusterConfig cfg) {
+  final n = items.length;
+  final s = List.generate(n, (_) => List<double>.filled(n, 0));
+  for (var i = 0; i < n; i++) {
+    for (var j = i + 1; j < n; j++) {
+      final a = items[i], b = items[j];
+      final weak = isWeakTitle(a.title, a.domain) || isWeakTitle(b.title, b.domain);
+      var v = weak ? 0.0 : dot(a.vec, b.vec);
+      if (a.author != null && a.author == b.author) v += cfg.bonusAuthor;
+      if (siteOf(a.domain).isNotEmpty && siteOf(a.domain) == siteOf(b.domain)) v += cfg.bonusDomain;
+      if (a.pkg == b.pkg && a.first.difference(b.first).abs() <= cfg.timeWindow) v += cfg.bonusTime;
+      s[i][j] = s[j][i] = v;
+    }
+  }
+  final alive = List.filled(n, true), size = List.filled(n, 1);
+  final members = List.generate(n, (i) => [i]);
+  while (true) {
+    var best = double.negativeInfinity, bi = -1, bj = -1;
+    for (var i = 0; i < n; i++) {
+      for (var j = i + 1; j < n; j++) {
+        if (alive[i] && alive[j] && s[i][j] > best) {
+          best = s[i][j];
+          bi = i;
+          bj = j;
+        }
+      }
+    }
+    if (bi < 0 || best < cfg.threshold) break;
+    for (var k = 0; k < n; k++) {
+      if (alive[k] && k != bi && k != bj) s[bi][k] = s[k][bi] = (s[bi][k] * size[bi] + s[bj][k] * size[bj]) / (size[bi] + size[bj]);
+    }
+    size[bi] += size[bj];
+    alive[bj] = false;
+    members[bi].addAll(members[bj]);
+  }
+  return [for (var i = 0; i < n; i++) if (alive[i]) members[i]];
 }

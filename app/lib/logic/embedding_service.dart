@@ -28,6 +28,7 @@ class EmbeddingService extends ChangeNotifier {
   double? installProgress; // 0~1, null이면 설치 중 아님
   String? error;
   bool _indexing = false;
+  bool get indexing => _indexing;
   int indexed = 0; // 이번 실행 동안 새로 만든 벡터 수
 
   static Future<void> initialize() =>
@@ -94,6 +95,7 @@ class EmbeddingService extends ChangeNotifier {
       notifyListeners();
     } finally {
       _indexing = false;
+      notifyListeners();
     }
   }
 

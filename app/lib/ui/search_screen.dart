@@ -6,6 +6,7 @@ import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_search.dart';
 import '../logic/task_service.dart';
+import 'task_detail_screen.dart';
 
 /// 기억 검색: 흐릿한 말로 쳐도 뜻이 가까운 제목을 찾고, 작업 단위로 묶어 보여줌.
 /// 작업 카드를 펼치면 검색어와 맞은 항목이 먼저, 같은 작업의 나머지가 아래에.
@@ -118,28 +119,25 @@ class _SearchScreenState extends State<SearchScreen> {
         ].join(' · ')),
       );
     }
-    final matched = {for (final h in g.hits) h.title};
-    final rest = t.items.where((i) => !matched.contains(i.title)).toList().reversed;
     final apps = t.apps.map(appName).join(', ');
-    return ExpansionTile(
+    // 누르면 작업 상세(멈춘 자리 + 열기). 맞은 제목은 아래 줄에: 대표 이름과 단어가 달라도 왜 나왔는지 보이게
+    return ListTile(
       title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${t.items.length}개 중 ${g.hits.length}개 일치 · $apps · 유사도 ${g.best.toStringAsFixed(2)}'),
-      children: [
-        for (final h in g.hits)
-          ListTile(
-            dense: true,
-            leading: const Icon(Icons.search, size: 18),
-            title: Text(h.title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text('유사도 ${h.score.toStringAsFixed(2)}'),
-          ),
-        for (final i in rest)
-          ListTile(
-            dense: true,
-            title: Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text([appName(i.pkg), if (i.author != null) i.author!].join(' · ')),
-          ),
-      ],
+      subtitle: Text(
+        '맞은 것: ${g.hits.take(3).map((h) => h.title).join(' · ')}\n'
+        '${t.items.length}개 중 ${g.hits.length}개 · $apps · 유사도 ${g.best.toStringAsFixed(2)}',
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      isThreeLine: true,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _openTask(t),
     );
+  }
+
+  Future<void> _openTask(TaskGroup t) async {
+    final u = await widget.tasks.detailOf(t);
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));
   }
 }

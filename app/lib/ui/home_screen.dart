@@ -60,22 +60,31 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _load({bool force = false}) async {
     try {
+      // 벡터가 이미 있는 것만으로 먼저 보여주고, 밀린 제목을 채운 뒤 새로 생겼으면 다시 묶음.
+      // 전엔 다 채운 뒤에 보여줘서 사흘 만에 열면 1분 넘게 빈 화면이었음 (11-02 S25)
+      final before = widget.embed.indexed;
+      var d = await _show(force: force);
       await widget.embed.index(); // 새 제목에 벡터를 채워야 묶기에 들어감
-      final d = await widget.tasks.home(force: force);
-      final on = await NativeBridge.isServiceEnabled();
-      if (mounted) {
-        setState(() {
-          _data = d;
-          _serviceOn = on;
-          _error = null;
-        });
-      }
+      if (widget.embed.indexed != before) d = await _show(force: true);
       // 보이는 작업만 이름 받기 (설정에서 켰을 때만, 실패하면 대표 제목 그대로)
       final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
       if (named > 0 && mounted) setState(() {});
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
+  }
+
+  Future<HomeData> _show({required bool force}) async {
+    final d = await widget.tasks.home(force: force);
+    final on = await NativeBridge.isServiceEnabled();
+    if (mounted) {
+      setState(() {
+        _data = d;
+        _serviceOn = on;
+        _error = null;
+      });
+    }
+    return d;
   }
 
   Future<void> _push(Widget page) async {
@@ -143,6 +152,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           SizedBox(width: 4),
         ],
+        // 밀린 새 기록에 벡터 채우는 중 (그동안 화면은 전에 정리된 것으로 보임)
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ListenableBuilder(
+            listenable: widget.embed,
+            builder: (_, _) => widget.embed.indexing && _data != null
+                ? LinearProgressIndicator(minHeight: 2, color: T.text, backgroundColor: Colors.transparent)
+                : SizedBox(height: 2),
+          ),
+        ),
       ),
       body: RefreshIndicator(
         color: T.text,
