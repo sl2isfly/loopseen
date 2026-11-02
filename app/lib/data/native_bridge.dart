@@ -22,6 +22,15 @@ class NativeBridge {
   static Future<void> openAccessibilitySettings() =>
       _control.invokeMethod('openAccessibilitySettings');
 
+  /// 앱 정보 화면 (APK로 깐 앱은 여기 ⋮에서 "제한된 설정 허용"을 해야 접근성을 켤 수 있음)
+  static Future<void> openAppInfo() => _control.invokeMethod('openAppInfo');
+
+  static Future<bool> notificationsAllowed() async =>
+      (await _control.invokeMethod<bool>('notificationsAllowed')) ?? false;
+
+  /// 알림 권한 요청 (안드로이드 13+). 결과는 화면으로 돌아왔을 때 [notificationsAllowed]로 다시 확인
+  static Future<void> requestNotifications() => _control.invokeMethod('requestNotifications');
+
   static Future<String> dbPath() async =>
       (await _control.invokeMethod<String>('dbPath'))!;
 

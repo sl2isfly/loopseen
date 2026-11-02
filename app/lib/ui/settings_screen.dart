@@ -7,6 +7,7 @@ import '../logic/embedding_service.dart';
 import '../logic/task_namer.dart';
 import '../logic/task_service.dart';
 import 'format.dart';
+import 'onboarding_screen.dart';
 import 'parts.dart';
 import 'tokens.dart';
 
@@ -251,6 +252,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
           const SizedBox(height: T.gap),
           ListenableBuilder(listenable: widget.embed, builder: (_, _) => _model()),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (ctx) => OnboardingScreen(embed: widget.embed, onDone: () => Navigator.of(ctx).pop()))),
+              style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(0, 44)),
+              child: const Text('처음 안내 다시 보기'),
+            ),
+          ),
           const SizedBox(height: 28),
           // 지우기는 맨 끝, 따로 (app-screens §8.2 destructive actions)
           Text('기록 지우기', style: T.section),

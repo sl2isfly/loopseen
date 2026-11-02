@@ -26,9 +26,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         HealthWorker.schedule(this)
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        // 알림 권한은 첫 실행 안내(5단계)에서 이유를 보여 준 뒤 요청 (전엔 여기서 설명 없이 바로 떴음)
         debugHooks(intent)
     }
 
@@ -68,6 +66,17 @@ class MainActivity : FlutterActivity() {
                 "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
                 "setSensitiveTimes" -> {
                     Prefs.setSensitiveTimes(this, call.argument<Boolean>("on") ?: true)
+                    result.success(null)
+                }
+                "openAppInfo" -> {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)))
+                    result.success(null)
+                }
+                "notificationsAllowed" -> result.success(androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled())
+                "requestNotifications" -> {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
                     result.success(null)
                 }
                 "openAccessibilitySettings" -> {

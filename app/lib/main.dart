@@ -5,6 +5,7 @@ import 'data/native_bridge.dart';
 import 'logic/embedding_service.dart';
 import 'logic/task_service.dart';
 import 'ui/home_screen.dart';
+import 'ui/onboarding_screen.dart';
 import 'ui/tokens.dart';
 
 Future<void> main() async {
@@ -21,7 +22,8 @@ Future<void> main() async {
   final embed = EmbeddingService(repo);
   await embed.load();
   final dark = await NativeBridge.forceDark();
-  runApp(LoopseenApp(repo: repo, embed: embed, tasks: TaskService(repo), forceDark: dark));
+  final onboarded = await repo.pref('onboarded') == '1';
+  runApp(LoopseenApp(repo: repo, embed: embed, tasks: TaskService(repo), forceDark: dark, onboarded: onboarded));
 }
 
 class LoopseenApp extends StatelessWidget {
@@ -29,7 +31,9 @@ class LoopseenApp extends StatelessWidget {
   final EmbeddingService embed;
   final TaskService tasks;
   final bool forceDark;
-  const LoopseenApp({super.key, required this.repo, required this.embed, required this.tasks, this.forceDark = false});
+  final bool onboarded;
+  const LoopseenApp(
+      {super.key, required this.repo, required this.embed, required this.tasks, this.forceDark = false, this.onboarded = true});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,20 @@ class LoopseenApp extends StatelessWidget {
         T.dark = Theme.of(context).brightness == Brightness.dark;
         return child!;
       },
-      home: HomeScreen(repo: repo, embed: embed, tasks: tasks),
+      // 처음이면 안내부터 ("안내 봤음"은 app_prefs라 기록을 지워도 남음)
+      home: onboarded
+          ? HomeScreen(repo: repo, embed: embed, tasks: tasks)
+          : Builder(
+              builder: (context) => OnboardingScreen(
+                embed: embed,
+                onDone: () async {
+                  await repo.setPref('onboarded', '1');
+                  if (!context.mounted) return;
+                  Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => HomeScreen(repo: repo, embed: embed, tasks: tasks)));
+                },
+              ),
+            ),
     );
   }
 }
