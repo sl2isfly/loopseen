@@ -44,6 +44,8 @@ class CollectorService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // uiautomator 등이 붙으면 같은 인스턴스에 다시 불림 → 전 연결 닫고 새로 엶
+        if (::db.isInitialized) db.close()
         db = CaptureDb(this)
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
