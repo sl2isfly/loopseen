@@ -72,6 +72,8 @@ internal object WebPage {
         RegexOption.IGNORE_CASE,
     )
     private val wordRe = Regex("""[A-Za-z0-9가-힣]+""")
+    private val dateLabelRe = Regex("""(일자|일시|날짜|작성일|등록일|수정일|시각|date|time|posted|updated)\s*:?$""", RegexOption.IGNORE_CASE)
+    private val postDateRe =Regex("""^\d{4}[.\-/]\s?\d{1,2}[.\-/]\s?\d{1,2}\.?\s+\d{1,2}:\d{2}""")
 
     // 주소 슬러그 단어 ("…/why-is-conditional-processing-of-a-sorted-array…"). 숫자·짧은 단어는 뺌
     private fun slugWords(path: String?): Set<String> =
@@ -101,7 +103,8 @@ internal object WebPage {
         // 옆 줄 검사는 링크 글자까지 포함한 화면 순서로 (velog 탭은 링크라 후보에선 빠지지만 이웃으로는 보여야 함)
         val lines = lines(nodes)
         val texts = lines.map { it.text }
-        val firstPara = texts.indexOfFirst(::isParagraph)
+        // 링크 카드 안 문장은 첫 문단 아님 (디시 글 위 광고 "…완벽한 청소 보장!" 때문에 제목이 후보에서 잘렸음)
+        val firstPara = lines.indexOfFirst { !it.inCard && isParagraph(it.text) }
         val headIdx = (if (firstPara >= 0) 0 until firstPara else texts.indices)
             .filter {
                 !lines[it].link && !fragmentRe.containsMatchIn(lines[it].raw) &&
@@ -129,6 +132,13 @@ internal object WebPage {
             }
         }
             .maxByOrNull { it.length }?.let { return it }
+
+        // 게시판 글: 제목 바로 아래 작성 날짜·시각 줄 ("2026.11.02 10:30", 작성자는 Button이라 줄에 안 들어옴).
+        // 아래 관련 글 목록의 "추천"·"이미지"가 반복 줄로 잡히던 디시 글. 목록 행은 시각만("10:44")이라 안 걸림
+        val dateAt = texts.indexOfFirst { postDateRe.containsMatchIn(it) }
+        // 바로 위가 "등록일자" 같은 라벨이면 표(라벨/값)라서 안 씀 (아시아나 유실물 상세)
+        if (dateAt > 0 && !dateLabelRe.containsMatchIn(texts[dateAt - 1])) (dateAt - 1 downTo maxOf(0, dateAt - 2))
+            .firstOrNull { it in headIdx && !lines[it].inCard }?.let { return texts[it] }
 
         val counts = texts.groupingBy { it }.eachCount()
         fun repeated(t: String?) = t != null && (counts[t] ?: 0) >= 2

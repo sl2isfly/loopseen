@@ -10,6 +10,8 @@ object ChromeRule : AppRule {
     private const val TOOLBAR_PREFIX = "com.android.chrome:id/"
     private val urlRe = Regex("""^([a-z0-9-]+\.)+[a-z]{2,}(/.*)?$""")
     private val sectionRe = Regex("""^/[A-Za-z][A-Za-z\-]{0,23}/?$""")
+    // 게시판 목록 ("/board/programming"; 글은 "/board/programming/2942241"): 화면 속 글 제목·"공지"·"추천"이 잡힘 → 섹션처럼
+    private val boardListRe = Regex("""^/(board|bbs|lists?|category|tags?|forums?|gallery)/[\w\-]*[A-Za-z][\w\-]*/?$""")
     private val wikiPathRe =Regex("""^/(?:w|wiki)/([^?#]+)""")
 
     // 아래로 스크롤하면 주소창이 숨고 WebView만 남는다(S25 실측). 링크로 페이지가 바뀌면 크롬이 주소창을 다시 보여주므로
@@ -55,7 +57,7 @@ object ChromeRule : AppRule {
         // 사이트 첫 화면(경로 없음)은 피드·목록이라 화면 속 글 하나를 제목으로 고르면 틀림 (velog 홈) → 도메인만
         if (path.isEmpty() || path == "/") return Capture(pkg, host, null, null, host, ts, url = stored)
         // 섹션 페이지(경로 한 단어, 숫자·쿼리 없음: "/tech", "/technology")도 기사 목록 → "도메인/섹션"
-        if (sectionRe.matches(path)) return Capture(pkg, host + path.trimEnd('/'), null, null, host, ts, url = stored)
+        if (sectionRe.matches(path) || boardListRe.matches(path)) return Capture(pkg, host + path.trimEnd('/'), null, null, host, ts, url = stored)
         val title = wikiTitle(path) ?: WebPage.title(page, path)
             ?: if (WebPage.hasCookieNotice(page)) return null else host
         return Capture(pkg, title.cut(TITLE_MAX), WebPage.firstParagraph(page, title), null, host, ts, url = stored)

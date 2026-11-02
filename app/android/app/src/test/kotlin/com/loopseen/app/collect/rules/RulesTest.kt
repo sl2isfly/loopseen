@@ -215,6 +215,12 @@ class RulesTest {
 
     @Test fun chromeSearchSkipped() = assertNull(run("chrome_search", chrome))
 
+    // 디시 (11-02 S25): 목록은 "공지"·"추천"(게시판 글자 반복), 글은 위 광고 문장을 첫 문단으로 봐서 "갤러리 & 통합검색"이 제목이었음
+    @Test fun chromeDcinside() {
+        assertEquals("m.dcinside.com/board/programming", run("chrome_dc_list", chrome)!!.title)
+        assertEquals("ai 이거 진짜 신기한점", run("chrome_dc_post", chrome)!!.title)
+    }
+
     // --- 네이버
     @Test fun naverArticle() {
         val c = run("naver_article", naver)!!

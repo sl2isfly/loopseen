@@ -1,0 +1,275 @@
+      [View] id=null text=null desc=디시인사이드
+        [TextView] id=null text=디시인사이드 desc=null
+        [TextView] id=null text=갤러리 & 통합검색 desc=null
+        [View] id=null text=null desc=전체보기
+          [TextView] id=null text=전체보기 desc=null
+        [Button] id=null text=최근 방문 desc=null
+      [View] id=null text=null desc=갤러리
+        [TextView] id=null text=갤러리 desc=null
+      [View] id=null text=null desc=마이너갤
+        [TextView] id=null text=마이너갤 desc=null
+      [View] id=null text=null desc=미니갤
+        [TextView] id=null text=미니갤 desc=null
+      [View] id=null text=null desc=인물갤
+        [TextView] id=null text=인물갤 desc=null
+      [View] id=null text=null desc=갤로그
+        [TextView] id=null text=갤로그 desc=null
+      [View] id=null text=null desc=이벤트
+        [TextView] id=null text=이벤트 desc=null
+      [View] id=null text=null desc=디시콘
+        [TextView] id=null text=디시콘 desc=null
+      [View] id=null text=null desc=광고문의
+        [TextView] id=null text=광고문의 desc=null
+      [View] id=null text=null desc=programming
+      [View] id=null text=null desc=프로그래밍
+        [TextView] id=null text=프로그래밍 desc=null
+      [View] id=null text=null desc=javascript:;
+      [View] id=null text=null desc=설정 new
+        [TextView] id=null text=설정 desc=null
+        [TextView] id=null text=new desc=null
+      [View] id=null text=null desc=연관
+        [TextView] id=null text=연관 desc=null
+      [View] id=null text=null desc=글쓰기
+        [TextView] id=null text=글쓰기 desc=null
+      [View] id=null text=null desc=부평입주청소, AD 보건복지부 건강복지서비스 인증, 청소서비스 관련 자격증 취득, 완벽한 청소 보장!
+        [TextView] id=null text=부평입주청소, desc=null
+        [TextView] id=null text=AD desc=null
+        [TextView] id=null text=보건복지부 건강복지서비스 인증, 청소서비스 관련 자격증 취득, 완벽한 청소 보장! desc=null
+      [TextView] id=null text=ai 이거 진짜 신기한점 desc=null
+      [Button] id=null text=ㅇㅇ desc=null
+      [View] id=null text=null desc=signal3756
+      [TextView] id=null text=2026.11.02 10:30 desc=null
+      [Button] id=null text=스크랩 desc=null
+      [View] id=null text=null desc=갤로그 가기
+        [TextView] id=null text=갤로그 가기 desc=null
+      [TextView] id=null text=조회수 21 desc=null
+      [TextView] id=null text=추천  desc=null
+      [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=댓글 0
+        [TextView] id=null text=댓글  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=body@auto_8?ads_id=26158&creative_id=105446&click_id=104106&content_series=&event=
+      [TextView] id=null text=ai 나와서 관련 기업들(ex,삼전,하이닉스)은  desc=null
+      [TextView] id=null text=뗴돈 버는데 막상 ai하는 기업들은 왜이러냐 desc=null
+      [TextView] id=null text=미래 사업인것도 알겠는데 desc=null
+      [TextView] id=null text=걍 막막~허네 우리 회사도 ai 들어오고나서 desc=null
+      [TextView] id=null text=개발자들은 ㄹㅇ 하나둘 없어지더라 desc=null
+      [TextView] id=null text=솔직히 나도 회의감 오지게 드는게 desc=null
+      [TextView] id=null text=애가 나보다 잘하는것같은데 내가 왜 필요한가 생각듬 ㅋㅋ.. desc=null
+      [TextView] id=null text=맨날 술만 늘어나서 뱃살만 늘어남.. desc=null
+      [TextView] id=null text=데일리샷 지우든가 해야지  desc=null
+      [Button] id=recommend_join text=개념글 추천하기 desc=null
+      [TextView] id=null text=0 desc=null
+      [TextView] id=null text=고정닉 추천수 desc=null
+      [TextView] id=null text=0 desc=null
+      [Button] id=nonrecommend_join text=비추천하기 desc=null
+      [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=실베추
+        [TextView] id=null text=실베추 desc=null
+      [View] id=null text=null desc=펌 0
+        [TextView] id=null text=펌 0 desc=null
+      [View] id=null text=null desc=공유
+        [TextView] id=null text=공유 desc=null
+      [View] id=null text=null desc=스크랩
+        [TextView] id=null text=스크랩 desc=null
+      [View] id=null text=null desc=신고
+        [TextView] id=null text=신고 desc=null
+      [TextView] id=null text=AD desc=null
+      [Button] id=null text=목록보기 desc=null
+      [Button] id=null text=글쓰기 desc=null
+      [View] id=null text=null desc=댓글 [0] 새로고침
+        [TextView] id=null text=댓글 desc=null
+        [TextView] id=null text=[0] desc=null
+        [TextView] id=null text=새로고침 desc=null
+      [View] id=null text=null desc=본문
+        [TextView] id=null text=본문 desc=null
+      [View] id=null text=등록순 desc=null
+      [EditText] id=comment_nick text=프갤러 desc=null
+      [Button] id=delete_nickname_btn text=삭제 desc=null
+      [EditText] id=comment_pw text=null desc=null
+      [EditText] id=comment_memo text=null desc=null
+      [Button] id=commentWrite text=만두 desc=null
+      [Button] id=txtconWrite text=글자콘 desc=null
+      [Button] id=submit_voice text=보이스리플 desc=null
+      [Button] id=null text=등록 desc=null
+      [TextView] id=null text=파워링크 광고 desc=null
+      [View] id=null text=null desc=광고 부평면허학원 코스영상 인천 도로주행 코스 안내 영상 제공! 쉬운 코스와 자체시험으로 빠른 면허 취득. http://isdrive.co.kr
+        [TextView] id=null text=광고 desc=null
+        [TextView] id=null text=부평면허학원 코스영상 desc=null
+        [TextView] id=null text=인천 도로주행 코스 안내 영상 제공! 쉬운 코스와 자체시험으로 빠른 면허 취득. desc=null
+        [TextView] id=null text=http://isdrive.co.kr desc=null
+      [View] id=null text=null desc=광고 서울경기인천 하수구 파워클린 배관 하수구 내시경 촬영 하수구고압세척 꽉막히고 자주막히고 못뚫는배관100%해결 http://blog.naver.com/ds2990
+        [TextView] id=null text=광고 desc=null
+        [TextView] id=null text=서울경기인천 하수구 파워클린 desc=null
+        [TextView] id=null text=배관 하수구 내시경 촬영 하수구고압세척 꽉막히고 자주막히고 못뚫는배관100%해결 desc=null
+        [TextView] id=null text=http://blog.naver.com/ds2990 desc=null
+      [View] id=null text=null desc=이미지 나태주 풀꽃문학관에서.. ㅇㅅㅇ 헤르 미온.. 09:38 조회 31 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=나태주 풀꽃문학관에서.. ㅇㅅㅇ desc=null
+        [TextView] id=null text=헤르 미온.. desc=null
+        [TextView] id=null text=09:38 desc=null
+        [TextView] id=null text=조회 31 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=2
+        [TextView] id=null text=2 desc=null
+      [View] id=null text=null desc=이미지 태연 ㅇㅅㅇ 헤르 미온.. 09:04 조회 26 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=태연 ㅇㅅㅇ desc=null
+        [TextView] id=null text=헤르 미온.. desc=null
+        [TextView] id=null text=09:04 desc=null
+        [TextView] id=null text=조회 26 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=이미지 하루 한 번 헤르미온느 찬양 헤르 미온.. 09:03 조회 24 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=하루 한 번 헤르미온느 찬양 desc=null
+        [TextView] id=null text=헤르 미온.. desc=null
+        [TextView] id=null text=09:03 desc=null
+        [TextView] id=null text=조회 24 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=이미지 물류센터에서 관찰한 빈곤의 악순환. 개발자들도 참고하셈. ㅎㅎ guiyom.org 07:35 조회 74 추천 1
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=물류센터에서 관찰한 빈곤의 악순환. 개발자들도 참고하셈. ㅎㅎ desc=null
+        [TextView] id=null text=guiyom.org desc=null
+        [TextView] id=null text=07:35 desc=null
+        [TextView] id=null text=조회 74 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=3
+        [TextView] id=null text=3 desc=null
+      [View] id=null text=null desc=이미지 이란 애들 미국 양아치 앞에서도 당당한거 너무 멋잇다 0착한야옹..(211.235) 05:13 조회 56 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=이란 애들 미국 양아치 앞에서도 당당한거 너무 멋잇다 desc=null
+        [TextView] id=null text=0착한야옹..(211.235) desc=null
+        [TextView] id=null text=05:13 desc=null
+        [TextView] id=null text=조회 56 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=1
+        [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=이미지 호빵 먹으려다가 든 생각 착한야옹씨..(223.39) 03:59 조회 62 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=호빵 먹으려다가 든 생각 desc=null
+        [TextView] id=null text=착한야옹씨..(223.39) desc=null
+        [TextView] id=null text=03:59 desc=null
+        [TextView] id=null text=조회 62 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=1
+        [TextView] id=null text=1 desc=null
+      [View] id=null text=null desc=이미지 스위치 수리 노하우 넥도리아(112.170) 02:43 조회 67 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=스위치 수리 노하우 desc=null
+        [TextView] id=null text=넥도리아(112.170) desc=null
+        [TextView] id=null text=02:43 desc=null
+        [TextView] id=null text=조회 67 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=이미지 AI 발전에도 경제는 왜 그대로일까? 딥마인드가 논문으로 밝혔습니다 발명도둑잡..(221.138) 01:17 조회 72 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=AI 발전에도 경제는 왜 그대로일까? 딥마인드가 논문으로 밝혔습니다 desc=null
+        [TextView] id=null text=발명도둑잡..(221.138) desc=null
+        [TextView] id=null text=01:17 desc=null
+        [TextView] id=null text=조회 72 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=이미지 관세협상과 대한민국의 ‘실존적’ 위기 발명도둑잡..(221.138) 00:56 조회 49 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=관세협상과 대한민국의 ‘실존적’ 위기 desc=null
+        [TextView] id=null text=발명도둑잡..(221.138) desc=null
+        [TextView] id=null text=00:56 desc=null
+        [TextView] id=null text=조회 49 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=이미지 웹 게임 하나 만 프갤러(167.103) 00:48 조회 67 추천 0
+        [TextView] id=null text=이미지 desc=null
+        [TextView] id=null text=웹 게임 하나 만 desc=null
+        [TextView] id=null text=프갤러(167.103) desc=null
+        [TextView] id=null text=00:48 desc=null
+        [TextView] id=null text=조회 67 desc=null
+        [TextView] id=null text=추천  desc=null
+        [TextView] id=null text=0 desc=null
+      [View] id=null text=null desc=0
+        [TextView] id=null text=0 desc=null
+      [View] id=viewlistMore text=null desc=더보기
+        [TextView] id=null text=더보기 desc=null
+      [View] id=null text=null desc=광고 부천돌잔치 연그리다뷔페하우스 부천돌잔치 부천돌잔치장소 부천돌잔치주천 부천소규모돌잔치 부천생신연 부천송년회 https://cafe.naver.com/yeongrida
+        [TextView] id=null text=광고 desc=null
+        [TextView] id=null text=부천돌잔치 연그리다뷔페하우스 desc=null
+        [TextView] id=null text=부천돌잔치 부천돌잔치장소 부천돌잔치주천 부천소규모돌잔치 부천생신연 부천송년회 desc=null
+        [TextView] id=null text=https://cafe.naver.com/yeongrida desc=null
+        [TextView] id=null text=검색 desc=null
+        [View] id=s_type text=제목+내용 desc=null
+        [EditText] id=serval text=null desc=null
+      [View] id=null text=null desc=실베
+        [TextView] id=null text=실베 desc=null
+      [View] id=null text=null desc=개념
+        [TextView] id=null text=개념 desc=null
+      [View] id=null text=null desc=디시미디어
+        [TextView] id=null text=디시미디어 desc=null
+      [View] id=null text=null desc=디시이슈
+        [TextView] id=null text=디시이슈 desc=null
+      [TextView] id=null text=다음 검색 desc=null
+      [TextView] id=null text=제공 Daum검색 desc=null
+        [TextView] id=null text=다음 검색 desc=null
+        [Button] id=null text=다음 검색 desc=null
+      [View] id=null text=null desc=날씨
+        [TextView] id=null text=날씨 desc=null
+      [View] id=null text=null desc=운세
+        [TextView] id=null text=운세 desc=null
+      [View] id=null text=null desc=환율
+        [TextView] id=null text=환율 desc=null
+      [View] id=cmt_fab text=null desc=댓글
+        [TextView] id=null text=댓글 desc=null
+      [View] id=null text=null desc=즐겨찾기
+        [TextView] id=null text=즐겨찾기 desc=null
+      [View] id=null text=null desc=이용안내
+        [TextView] id=null text=이용안내 desc=null
+      [View] id=null text=null desc=야간 모드
+        [TextView] id=null text=야간 모드 desc=null
+      [View] id=null text=null desc=PC버전
+        [TextView] id=null text=PC버전 desc=null
+      [View] id=null text=null desc=맨위로
+        [TextView] id=null text=맨위로 desc=null
+      [View] id=callAppBtn text=null desc=앱 설치
+        [TextView] id=null text=앱 설치 desc=null
+      [View] id=null text=null desc=전체리스트
+        [TextView] id=null text=전체리스트 desc=null
+      [View] id=null text=null desc=로그인
+        [TextView] id=null text=로그인 desc=null
+      [View] id=null text=null desc=회사소개
+        [TextView] id=null text=회사소개 desc=null
+      [View] id=null text=null desc=광고안내
+        [TextView] id=null text=광고안내 desc=null
+      [View] id=null text=null desc=이용약관
+        [TextView] id=null text=이용약관 desc=null
+      [View] id=null text=null desc=개인정보처리방침
+        [TextView] id=null text=개인정보처리방침 desc=null
+      [View] id=null text=null desc=청소년보호정책
+        [TextView] id=null text=청소년보호정책 desc=null
+      [TextView] id=null text=Copyright ⓒ 1999 - 2026 dcinside. All rights reserved. desc=null
+      [View] id=null text=null desc=미쁜살롱 미용실부평붙임머리 AD 디테일컷성지 앞머리붙임 남성컷 여성컷 여성펌 레이어드펌 레이어드컷 붙임머리 전문
+        [TextView] id=null text=미쁜살롱 미용실부평붙임머리 desc=null
+        [TextView] id=null text=AD desc=null
+        [TextView] id=null text=디테일컷성지 앞머리붙임 남성컷 여성컷 여성펌 레이어드펌 레이어드컷 붙임머리 전문 desc=null
+      [View] id=null text=null desc=javascript:
+  [ViewGroup] id=toolbar_container text=null desc=null
+    [FrameLayout] id=toolbar text=null desc=null
+      [ImageButton] id=home_button text=null desc=홈페이지 열기
+      [ViewGroup] id=location_bar text=null desc=null
+        [EditText] id=url_bar text=m.dcinside.com/board/programming/2942241 desc=null
+      [ImageButton] id=optional_toolbar_button text=null desc=새 탭
+      [ImageButton] id=tab_switcher_button text=null desc=71개 탭 보기
+      [ImageButton] id=menu_button text=null desc=Chrome 맞춤설정 및 제어
