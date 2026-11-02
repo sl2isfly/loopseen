@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import 'capture.dart';
 
@@ -9,9 +9,11 @@ import 'capture.dart';
 class CaptureRepository {
   Database? _db;
 
-  Future<void> open(String path) async {
+  /// [password]: Kotlin DbKey가 만든 키 (같은 파일을 수집기와 같이 엶)
+  Future<void> open(String path, {required String password}) async {
     _db = await openDatabase(
       path,
+      password: password,
       version: 1,
       onConfigure: (db) => db.rawQuery('PRAGMA journal_mode=WAL'),
       onCreate: (db, _) async {

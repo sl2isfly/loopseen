@@ -10,7 +10,7 @@ import 'ui/tokens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final repo = CaptureRepository();
-  await repo.open(await NativeBridge.dbPath());
+  await repo.open(await NativeBridge.dbPath(), password: await NativeBridge.dbKey());
   await EmbeddingService.initialize();
   final embed = EmbeddingService(repo);
   await embed.load();

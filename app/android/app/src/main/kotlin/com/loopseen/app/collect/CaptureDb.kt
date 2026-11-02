@@ -2,17 +2,19 @@ package com.loopseen.app.collect
 
 import android.content.ContentValues
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
+import net.zetetic.database.DatabaseErrorHandler
+import android.util.Log
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
-// 수집 서비스가 직접 쓰는 DB. Flutter(sqflite)는 같은 파일을 읽는다.
-class CaptureDb(ctx: Context) : SQLiteOpenHelper(ctx, NAME, null, 1) {
+// 수집 서비스가 직접 쓰는 DB (SQLCipher로 암호화, 키는 DbKey). Flutter(sqflite_sqlcipher)는 같은 파일을 같은 키로 읽는다.
+// 기본 오류 처리기는 "손상"이면 파일을 지움 → 키가 틀린 경우에도 기록을 날릴 수 있어서 로그만 남김
+class CaptureDb(ctx: Context) : SQLiteOpenHelper(
+    ctx, NAME, DbKey.get(ctx), null, 1, 0,
+    DatabaseErrorHandler { db, _ -> Log.e("Loopseen", "database error (not deleting): ${db.path}") }, null, true,
+) {
     companion object {
         const val NAME = "loopseen.db"
-    }
-
-    init {
-        setWriteAheadLoggingEnabled(true)
     }
 
     override fun onCreate(db: SQLiteDatabase) {

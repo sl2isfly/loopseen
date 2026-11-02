@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import com.loopseen.app.collect.CaptureDb
+import com.loopseen.app.collect.DbKey
 import com.loopseen.app.collect.CollectorService
 import com.loopseen.app.collect.Health
 import com.loopseen.app.collect.HealthWorker
@@ -67,6 +68,11 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "dbPath" -> result.success(getDatabasePath(CaptureDb.NAME).absolutePath)
+                // 처음 부를 때 평문 DB를 암호화로 옮기므로 메인 스레드 밖에서
+                "dbKey" -> Thread {
+                    val r = runCatching { DbKey.get(this) }
+                    runOnUiThread { r.fold({ result.success(it) }, { result.error("dbKey", it.message, null) }) }
+                }.start()
                 // 디버그 빌드에서만: files/force_dark 가 있으면 다크로 (폰 설정을 안 바꾸고 다크 화면 확인)
                 "forceDark" -> result.success(
                     applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 && java.io.File(filesDir, "force_dark").exists()

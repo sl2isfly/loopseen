@@ -25,6 +25,9 @@ class NativeBridge {
   static Future<String> dbPath() async =>
       (await _control.invokeMethod<String>('dbPath'))!;
 
+  /// 기록 DB 암호화 키 (키스토어로 감싸 둔 것을 Kotlin이 풀어 줌). 처음엔 평문 DB를 암호화로 옮기느라 조금 걸림
+  static Future<String> dbKey() async => (await _control.invokeMethod<String>('dbKey'))!;
+
   /// 원래 앱의 가장 가까운 곳 열기 (브라우저는 저장한 주소, 유튜브 제목 검색, 인스타 작성자, 위키 문서, 사이트 안 검색)
   static Future<bool> openSource(
           {required String pkg, required String title, String? author, String? domain, String? url}) async =>

@@ -36,6 +36,8 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // SQLCipher는 JNI로 자바 클래스를 찾아서 줄이기(R8)에서 지우면 안 됨
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
@@ -55,4 +57,7 @@ dependencies {
     // 수집 꺼짐 점검(6시간마다)과 알림
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.core:core-ktx:1.13.1")
+    // 기록 DB 암호화. Flutter 쪽 sqflite_sqlcipher와 같은 라이브러리·버전 (한 앱에 두 벌이 들어가면 안 됨)
+    implementation("net.zetetic:sqlcipher-android:4.10.0@aar")
+    implementation("androidx.sqlite:sqlite:2.5.2")
 }
