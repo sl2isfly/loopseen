@@ -111,6 +111,25 @@ void main() {
     expect(g, containsAll(['우도', grp(['오즈', '모과'])]));
   });
 
+  test('짧은 명사 웹 제목끼리는 같은 세션일 때만 뜻 점수', () {
+    const chrome = 'com.android.chrome';
+    final items = [
+      item('문동균', [1, 0.5, 0], pkg: chrome, domain: 'namu.wiki', minute: 0),
+      item('모과', [0.5, 1, 0], pkg: chrome, domain: 'namu.wiki', minute: 5 * 24 * 60),
+      item('잉어', [0, 1, 0.5], pkg: chrome, domain: 'namu.wiki', minute: 10 * 24 * 60),
+      item('붕어', [0, 0.5, 1], pkg: chrome, domain: 'namu.wiki', minute: 10 * 24 * 60 + 5),
+    ];
+    // 뜻만 0.8 ≥ 0.7. 문동균-모과는 세션이 달라 0, 잉어-붕어는 같은 세션이라 뜻 0.8 + 세션·사이트 가산
+    const cfg = ClusterConfig(threshold: 0.7, priorKo: null, priorOther: null, minMeanSamples: 1000);
+    expect(titles(items, clusterTasks(items, cfg: cfg)), containsAll(['문동균', '모과', grp(['잉어', '붕어'])]));
+    const off = ClusterConfig(
+        threshold: 0.7, shortNounSession: false, priorKo: null, priorOther: null, minMeanSamples: 1000);
+    expect(titles(items, clusterTasks(items, cfg: off)), contains(grp(['문동균', '모과'])));
+    expect(isShortNoun('우도', 'namu.wiki'), isTrue);
+    expect(isShortNoun('예상치 못한 필름', 'namu.wiki'), isFalse);
+    expect(isShortNoun('우도', null), isFalse);
+  });
+
   // NN-chain(11-02)이 예전 방식(매번 전체에서 가장 가까운 쌍을 합침)과 같은 결과인지.
   // 같은 작성자·도메인 가산점으로 유사도가 똑같은 쌍이 많은 경우까지 (약한 제목끼리는 뜻 비교 0 + 가산점)
   test('피드와 찾아본 것은 뜻이 같아도 안 섞임', () {

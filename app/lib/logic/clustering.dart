@@ -26,6 +26,9 @@ class ClusterConfig {
   final double bonusSession;
   final double bonusRevisit;
   final Duration sessionGap;
+  // 찾아본 것 중 짧은 명사 하나인 웹 제목("우도", "문동균")끼리는 같은 세션일 때만 뜻 점수를 씀 (11-09: 따로 본
+  // 인물·지명 위키 문서가 뜻 점수 0.1~0.4로 한 작업이 됐음. 짧은 명사끼리는 모델이 관계를 잘 못 가림)
+  final bool shortNounSession;
   final bool splitIntent; // false: 피드·찾아본 것을 한데 묶음 (11-09 전 방식, 측정 도구 비교용)
   final int minMeanSamples; // 기본 평균이 없을 때(차원이 다른 테스트 벡터 등): 이보다 제목이 적은 언어는 평균을 안 뺌
   // 기본 평균(백업 실데이터)을 제목 [priorSamples]개 분량으로 섞음. 기록을 막 지운 뒤 제목이 몇 개뿐이면
@@ -44,6 +47,7 @@ class ClusterConfig {
     this.bonusSession = 0.15,
     this.bonusRevisit = 0.10,
     this.sessionGap = const Duration(minutes: 30),
+    this.shortNounSession = true,
     this.splitIntent = true,
     this.minMeanSamples = 50,
     this.priorKo = defaultMeanKo,
@@ -96,6 +100,10 @@ bool isWeakTitle(String title, String? domain) {
   if (web && (title == domain || title.startsWith('$domain/'))) return true;
   return !web && _letters.allMatches(title).length < 5;
 }
+
+/// 짧은 명사 하나인 웹 제목: 띄어쓰기 없고 글자 8개 이하 ("우도", "문동균", "Kotlin"). 약한 제목은 아님
+bool isShortNoun(String title, String? domain) =>
+    domain != null && domain.isNotEmpty && !title.trim().contains(RegExp(r'\s')) && _letters.allMatches(title).length <= 8;
 
 /// 같은 사이트 판정용: "m.flyasiana.com"과 "flyasiana.com"은 같은 사이트 (10-30 실데이터에서 아시아나가 갈라졌음)
 String siteOf(String? domain) => (domain ?? '').replaceFirst(RegExp(r'^(m|www|mobile)\.'), '');
@@ -191,13 +199,15 @@ List<List<int>> _clusterPart(List<ClusterItem> all, List<int> idx, List<Float32x
   int gap(int i, int j) => max(0, max(at[i], at[j]) - min(lastAt[i], lastAt[j]));
   final windowMs = cfg.timeWindow.inMilliseconds;
   final sess = delib ? _sessions(items, cfg.sessionGap) : const <Set<int>>[];
+  final short = [for (final it in items) delib && cfg.shortNounSession && isShortNoun(it.title, it.domain)];
   double sim(int i, int j) {
-    var v = (weak[i] || weak[j]) ? 0.0 : _dot(vecs[i], vecs[j]);
+    final shared = delib ? sess[i].where(sess[j].contains).length : 0;
+    final meaning = !(weak[i] || weak[j]) && !(short[i] && short[j] && shared == 0);
+    var v = meaning ? _dot(vecs[i], vecs[j]) : 0.0;
     if (author[i] >= 0 && author[i] == author[j]) v += cfg.bonusAuthor;
     if (site[i] >= 0 && site[i] == site[j] && gap(i, j) <= siteMs) v += (weak[i] || weak[j]) ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
     if (delib) {
       // 한 번에 이어서 찾아본 것(세션)은 앱이 달라도 같은 일일 가능성이 큼, 여러 세션에 같이 나오면 더
-      final shared = sess[i].where(sess[j].contains).length;
       if (shared >= 1) v += cfg.bonusSession;
       if (shared >= 2) v += cfg.bonusRevisit;
     } else if (pkg[i] == pkg[j] && (at[i] - at[j]).abs() <= windowMs) {
