@@ -53,6 +53,12 @@ class MainActivity : FlutterActivity() {
         if (intent.getBooleanExtra("export_db", false)) {
             Thread { runCatching { DbKey.exportPlain(this, java.io.File(cacheDir, "export.db")) } }.start()
         }
+        // 개인정보가 새어 들어간 행 지우기 (그 벡터·나중에/치움 상태도)
+        //   adb shell am start -n com.loopseen.app/.MainActivity --es delete_ids 5450,5451
+        intent.getStringExtra("delete_ids")?.let { s ->
+            val ids = s.split(',').mapNotNull { it.trim().toLongOrNull() }
+            Thread { runCatching { DbKey.deleteRows(this, ids) }.onFailure { android.util.Log.e("DbKey", "deleteRows", it) } }.start()
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

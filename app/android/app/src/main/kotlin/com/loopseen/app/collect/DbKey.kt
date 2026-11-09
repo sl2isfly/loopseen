@@ -146,6 +146,34 @@ object DbKey {
         Log.d(TAG, "exported ${out.length()} bytes")
     }
 
+    /** 디버그: 지정한 기록 행과 그 벡터·나중에/치움 상태를 지움 (개인정보가 새어 들어간 행 정리용) */
+    fun deleteRows(ctx: Context, ids: List<Long>) {
+        if (ids.isEmpty()) return
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
+            { _, e -> Log.e(TAG, "delete error (not deleting file)", e) }, null,
+        )
+        try {
+            val marks = ids.joinToString(",") { "?" }
+            val args = ids.map { it as Any }.toTypedArray()
+            db.beginTransaction()
+            try {
+                for (t in listOf("vectors", "task_state")) {
+                    runCatching { db.execSQL("DELETE FROM $t WHERE capture_id IN ($marks)", args) }
+                }
+                db.execSQL("DELETE FROM captures WHERE id IN ($marks)", args)
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+            val left = db.rawQuery("SELECT COUNT(*) FROM captures WHERE id IN ($marks)", ids.map { it.toString() }.toTypedArray())
+                .use { it.moveToFirst(); it.getInt(0) }
+            Log.d(TAG, "deleteRows ${ids.size} requested, $left left")
+        } finally {
+            db.close()
+        }
+    }
+
     private fun secret(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
