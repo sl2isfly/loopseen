@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/capture.dart';
 import '../data/capture_repository.dart';
+import '../data/native_bridge.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_search.dart';
@@ -131,6 +132,9 @@ class _SearchScreenState extends State<SearchScreen> {
           if (c?.author != null) c!.author!,
           if (c?.domain != null) c!.domain!,
         ].join(' · ')),
+        // 작업이 없으니 원래 앱으로 바로 (상세와 같은 열기)
+        trailing: c == null ? null : const Icon(Icons.open_in_new, size: 20),
+        onTap: c == null ? null : () => _openSource(c, h.title),
       );
     }
     final apps = t.apps.map(appName).join(', ');
@@ -147,6 +151,13 @@ class _SearchScreenState extends State<SearchScreen> {
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _openTask(t),
     );
+  }
+
+  Future<void> _openSource(Capture c, String title) async {
+    final ok = await NativeBridge.openSource(pkg: c.pkg, title: title, author: c.author, domain: c.domain, url: c.url);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('원래 앱을 열지 못했어요')));
+    }
   }
 
   Future<void> _openTask(TaskGroup t) async {

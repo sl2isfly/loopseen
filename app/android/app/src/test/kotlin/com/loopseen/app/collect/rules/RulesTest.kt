@@ -390,6 +390,18 @@ class RulesTest {
 
     @Test fun instaCommentsSkipped() = assertNull(run("insta_comments", insta))
 
+    // 내 게시물(홍보하기·인사이트 버튼)과 내 프로필("회원님의 프로필")은 저장 안 함 (11-09 실데이터 218행)
+    @Test fun instaOwnAccountSkipped() {
+        val caption = Node("si2isf 07:20 — rolled out a new path", null, null, "android.widget.IgTextLayoutView", 12)
+        assertEquals("07:20 — rolled out a new path", Rules.extract(insta, listOf(caption), 1L)!!.title)
+        val boost = Node("게시물 홍보하기", null, "$insta:id/boost_post", "android.widget.TextView", 12)
+        assertNull(Rules.extract(insta, listOf(caption, boost), 1L))
+        val insights = Node("1천 · 인사이트 보기", null, "$insta:id/inline_insights_text", "android.widget.TextView", 12)
+        assertNull(Rules.extract(insta, listOf(insights, caption), 1L))
+        val profile = Node(null, "회원님의 프로필. 조회한 스토리", "$insta:id/row_profile_header_imageview", "android.widget.ImageView", 8)
+        assertNull(Rules.extract(insta, listOf(profile, caption), 1L))
+    }
+
     // --- 카톡 인앱 브라우저
     private val kakao = "com.kakao.talk"
 

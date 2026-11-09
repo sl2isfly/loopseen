@@ -35,9 +35,19 @@ object InstagramRule : AppRule {
     private fun cleanAuthor(raw: String): String =
         raw.trim().substringBefore(" 외 ").substringBefore("님과").removeSuffix("님").trim()
 
+    // 내 게시물·내 프로필 화면은 이어볼 게 아님 (11-09 실데이터: 인스타 1475행 중 218행이 내 계정 si2isf 캡션·"게시물" 임시 제목).
+    // 내 게시물에만 "게시물 홍보하기"(boost_post)·"인사이트 보기"(inline_insights_*)가 붙고,
+    // 내 프로필은 프로필 사진 desc가 "회원님의 프로필. …". 남의 게시물·프로필엔 없음 (S25 덤프)
+    private fun isOwn(n: Node): Boolean {
+        val id = n.shortId
+        return id == "boost_post" || id?.startsWith("inline_insights") == true ||
+            n.desc?.startsWith("회원님의 프로필") == true
+    }
+
     override fun extract(pkg: String, nodes: List<Node>, ts: Long): Capture? {
         val vis = nodes.filter { it.visible }
         if (vis.any { it.cls?.contains("EditText") == true || it.cls?.contains("AutoCompleteTextView") == true }) return null
+        if (vis.any(::isOwn)) return null
         return reel(pkg, vis, ts) ?: feedPost(pkg, vis, ts)
     }
 
