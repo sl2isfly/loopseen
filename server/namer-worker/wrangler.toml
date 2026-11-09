@@ -9,3 +9,8 @@ compatibility_date = "2026-10-01"
 
 [observability]
 enabled = false   # 요청 내용(제목)이 로그로 남지 않게
+
+# 한국 요청이 홍콩(HKG) 데이터센터로 가는데 Anthropic API는 홍콩에서 403(forbidden).
+# Worker를 미국 동부에서 돌게 함.
+[placement]
+region = "aws:us-east-1"

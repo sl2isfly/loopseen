@@ -174,6 +174,20 @@ object DbKey {
         }
     }
 
+    /** 작업 이름 캐시만 비움 (기록은 그대로, 이름은 다시 받으면 됨) */
+    fun clearNames(ctx: Context) {
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
+            { _, e -> Log.e(TAG, "clearNames error (not deleting file)", e) }, null,
+        )
+        try {
+            runCatching { db.execSQL("DELETE FROM task_names") }
+            Log.d(TAG, "clearNames done")
+        } finally {
+            db.close()
+        }
+    }
+
     private fun secret(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }

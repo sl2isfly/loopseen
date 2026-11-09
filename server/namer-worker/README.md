@@ -36,3 +36,12 @@ npx wrangler deploy
 ```
 flutter build apk --release --dart-define-from-file=secrets.release.json
 ```
+
+## 배포된 곳
+
+`https://loopseen-namer.namer-worker.workers.dev`
+
+- 한국 요청은 홍콩(HKG) 데이터센터로 가는데 Anthropic API는 홍콩에서 403(`forbidden`). 그래서 `wrangler.toml`에 `[placement] region = "aws:us-east-1"`.
+- 위치 확인: `https://<주소>/cdn-cgi/trace`의 `colo=`.
+- 오류 응답엔 Anthropic 오류 종류(`type`)만 붙임. 제목은 안 들어감.
+- 요청 오는지 보기: `npx wrangler tail` (주소·상태만 나옴, 본문 안 나옴).

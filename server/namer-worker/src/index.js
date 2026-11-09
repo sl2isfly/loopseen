@@ -83,8 +83,13 @@ export default {
     }
     // 상태 코드만 로그 (제목·답은 안 남김)
     if (res.status !== 200) {
-      console.log(`upstream ${res.status}`);
-      return json({ error: '모델 서버 오류', status: res.status }, 502);
+      // 오류 종류만(Anthropic 오류 본문엔 제목이 안 들어 있음)
+      let type = null;
+      try {
+        type = (await res.json())?.error?.type ?? null;
+      } catch {}
+      console.log(`upstream ${res.status} ${type}`);
+      return json({ error: '모델 서버 오류', status: res.status, type }, 502);
     }
     const data = await res.json();
     if (data.stop_reason === 'refusal') return json({ name: null });

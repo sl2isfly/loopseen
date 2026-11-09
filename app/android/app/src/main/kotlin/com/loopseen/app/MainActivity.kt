@@ -59,6 +59,11 @@ class MainActivity : FlutterActivity() {
             val ids = s.split(',').mapNotNull { it.trim().toLongOrNull() }
             Thread { runCatching { DbKey.deleteRows(this, ids) }.onFailure { android.util.Log.e("DbKey", "deleteRows", it) } }.start()
         }
+        // 작업 이름 캐시만 비움 (이름 서버 확인용). 앱을 다시 열면 이름을 새로 받음
+        //   adb shell am start -n com.loopseen.app/.MainActivity --ez clear_names true
+        if (intent.getBooleanExtra("clear_names", false)) {
+            Thread { runCatching { DbKey.clearNames(this) }.onFailure { android.util.Log.e("DbKey", "clearNames", it) } }.start()
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
