@@ -62,6 +62,17 @@ object YoutubeRule : AppRule {
         }
         // 작성자는 쇼츠·일반 영상 모두 @핸들 (표시 이름을 섞으면 같은 채널이 두 이름이 됨: "하늘음표" vs "@SkyTaste")
         val author = handle
-        return Capture(pkg, title.cut(TITLE_MAX), progress, author, null, ts)
+        return Capture(pkg, clean(title).cut(TITLE_MAX), progress, author, null, ts)
+    }
+
+    // 제목 정리: 해시태그(#shorts·#리센느…)와 보이지 않는 글자(u200b) 빼기. "#1"처럼 숫자만은 해시태그로 안 봄. 해시태그만 있는 제목은 # 만 떼고 남김 (11-09 실데이터)
+    private val invisibleRe = Regex("[\u200b\u200c\u200d\u2060\ufeff]")
+    private val hashtagRe = Regex("""(^|\s)#[^\s#]*[A-Za-z가-힣][^\s#]*""")
+    private val edgeSepRe = Regex("""^[\s|·•\-–—]+|[\s|·•\-–—]+$""")
+    internal fun clean(raw: String): String {
+        val t = raw.replace(invisibleRe, " ")
+        val stripped = t.replace(hashtagRe, " ").replace(Regex("""\s+"""), " ").replace(edgeSepRe, "")
+        if (stripped.length >= 4) return stripped
+        return t.replace("#", " ").replace(Regex("""\s+"""), " ").trim()
     }
 }

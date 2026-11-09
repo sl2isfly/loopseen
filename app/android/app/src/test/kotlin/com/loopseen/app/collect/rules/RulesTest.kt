@@ -474,4 +474,14 @@ class RulesTest {
             Node("박병욱", null, null, "android.widget.TextView", 8))
         assertEquals("주문 중", Rules.extract(kakao, page, 1L)!!.title)
     }
+
+    // 유튜브 제목의 해시태그·​ 정리 (11-09 실데이터)
+    @Test fun youtubeTitleClean() {
+        assertEquals("전자레인지는 불도 없이 어떻게 데울까?", YoutubeRule.clean("전자레인지는 불도 없이 어떻게 데울까? #shorts​"))
+        assertEquals("또 한번 역대급 연출 뽑은 피디니무", YoutubeRule.clean("또 한번 역대급 연출 뽑은 피디니무 #원이​ #미나미​  #리센느​ #rescene​"))
+        assertEquals("씨유, 장점과 단점 그대로 | 입지맵 우수 브랜드", YoutubeRule.clean("씨유, 장점과 단점 그대로 | 입지맵 우수 브랜드 #Shorts​"))
+        assertEquals("\"고추장 사 먹으면 바보\"", YoutubeRule.clean("​\"고추장 사 먹으면 바보\"  #수제고추장​ #고추장​"))
+        assertEquals("Top #1 song", YoutubeRule.clean("Top #1 song"))
+        assertEquals("리센느 rescene", YoutubeRule.clean("#리센느 #rescene"))
+    }
 }
