@@ -3,6 +3,7 @@ package com.loopseen.app.collect.rules
 import com.loopseen.app.collect.Capture
 import com.loopseen.app.collect.Node
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -424,5 +425,53 @@ class RulesTest {
     @Test fun kakaoTypingSkipped() {
         val typing = listOf(Node("향어 맛집", null, "$kakao:id/webview_navi_address_bar", "android.widget.EditText", 5))
         assertNull(Rules.extract(kakao, typing, 1L))
+    }
+
+    // 주문·결제 페이지는 화면 글자(받는 사람·배송지) 대신 "주문 중: 직전에 본 상품", 인증 페이지는 버림 (11-09 지마켓·토스)
+    @Test fun checkoutKeepsProductOnly() {
+        fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)
+        fun bar(u: String) = Node(u, null, "$chrome:id/url_bar", "android.widget.EditText", 8)
+        ChromeRule.forget()
+        val item = Rules.extract(chrome, listOf(bar("item.gmarket.co.kr/Item?goodscode=1"), tv("평점"),
+            tv("갤럭시버즈4프로 오른쪽 이어폰 화이트"), tv("상품번호"), tv("배송안내")), 1_000L)!!
+        assertEquals("갤럭시버즈4프로 오른쪽 이어폰 화이트", item.title)
+        val pay = Rules.extract(chrome, listOf(bar("checkout.gmarket.co.kr/ko/pc/checkout"), tv("주문결제"),
+            tv("박병욱"), tv("서울특별시 성동구 성수이로26길 13 (성수동2가)"), tv("010-1234-5678")), 60_000L)!!
+        assertEquals("주문 중: 갤럭시버즈4프로 오른쪽 이어폰 화이트", pay.title)
+        assertNull(pay.summary); assertNull(pay.url)
+        val done = Rules.extract(chrome, listOf(bar("checkout.gmarket.co.kr/ko/pc/order-complete"), tv("박병욱")), 120_000L)!!
+        assertEquals("주문 완료: 갤럭시버즈4프로 오른쪽 이어폰 화이트", done.title)
+        assertNull(Rules.extract(chrome, listOf(bar("auth.cert.toss.im/oauth/start"), tv("토스로 인증하기")), 130_000L))
+        assertNull(Rules.extract(chrome, listOf(bar("i-auth.gmarket.co.kr/authenticate"), tv("서울특별시 성동구 성수이로26길 13")), 140_000L))
+        // 30분 넘게 지나면 상품 이름 없이
+        val late = Rules.extract(chrome, listOf(bar("checkout.gmarket.co.kr/ko/pc/checkout"), tv("주문결제")), 60 * 60_000L)!!
+        assertEquals("주문 중", late.title)
+    }
+
+    @Test fun pagePrivacyKinds() {
+        assertEquals(PagePrivacy.Kind.NORMAL, PagePrivacy.kind("en.wikipedia.org", "/wiki/Order_(biology)"))
+        assertEquals(PagePrivacy.Kind.NORMAL, PagePrivacy.kind("www.bbc.com", "/news/apple-pay-launch-in-korea-today"))
+        assertEquals(PagePrivacy.Kind.AUTH, PagePrivacy.kind("nid.naver.com", "/nidlogin.login"))
+        assertEquals(PagePrivacy.Kind.CHECKOUT, PagePrivacy.kind("pay.naver.com", "/o/home"))
+        assertEquals(PagePrivacy.Kind.CHECKOUT, PagePrivacy.kind("www.coupang.com", "/vp/cart"))
+        assertEquals("gmarket.co.kr", PagePrivacy.site("checkout.gmarket.co.kr"))
+        assertTrue(PagePrivacy.looksPersonal("경기도 성남시 분당구 판교역로 235"))
+        assertTrue(PagePrivacy.looksPersonal("연락처 010 1234 5678"))
+        assertFalse(PagePrivacy.looksPersonal("서울 맛집 10곳"))
+    }
+
+    // 주소·전화번호 같은 줄은 일반 페이지에서도 제목·요약 후보가 아님
+    @Test fun addressLineNotTitle() {
+        fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)
+        fun bar(u: String) = Node(u, null, "$chrome:id/url_bar", "android.widget.EditText", 8)
+        ChromeRule.forget()
+        val c = Rules.extract(chrome, listOf(bar("example.com/shop/info"), tv("서울특별시 성동구 성수이로26길 13 (성수동2가)"), tv("성수 카페 영업시간 안내")), 1L)!!
+        assertEquals("성수 카페 영업시간 안내", c.title)
+    }
+
+    @Test fun kakaoCheckout() {
+        val page = listOf(Node("pay.kakao.com", null, "$kakao:id/webview_navi_address_bar", "android.widget.EditText", 5),
+            Node("박병욱", null, null, "android.widget.TextView", 8))
+        assertEquals("주문 중", Rules.extract(kakao, page, 1L)!!.title)
     }
 }

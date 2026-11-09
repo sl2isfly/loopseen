@@ -15,8 +15,14 @@ object KakaoBrowserRule : AppRule {
         val bar = nodes.firstOrNull { it.shortId == ADDRESS_BAR } ?: return null
         val host = bar.text?.trim()?.takeIf { hostRe.matches(it) } ?: return null // 입력 중인 검색어 등
         if (host.contains("google.") || host.contains("search.")) return null // 검색 결과 페이지
+        when (val kind = PagePrivacy.kind(host)) {
+            PagePrivacy.Kind.AUTH -> return null
+            PagePrivacy.Kind.NORMAL -> {}
+            else -> return Capture(pkg, PagePrivacy.orderTitle(kind, host, ts), null, null, host, ts)
+        }
         val page = nodes.filter { it.id?.startsWith("$pkg:id/") != true } // 카톡 툴바 제외
         val title = WebPage.title(page) ?: host
+        if (title != host) PagePrivacy.remember(host, title.cut(TITLE_MAX), ts)
         return Capture(pkg, title.cut(TITLE_MAX), WebPage.firstParagraph(page, title), null, host, ts)
     }
 }

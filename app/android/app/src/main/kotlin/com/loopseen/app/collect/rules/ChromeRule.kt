@@ -23,7 +23,7 @@ object ChromeRule : AppRule {
     private const val SAME_PAGE_MIN = 0.3
     @Volatile private var lastPage: Pair<String, Set<String>>? = null
 
-    internal fun forget() { lastUrl = null; lastPage = null }
+    internal fun forget() { lastUrl = null; lastPage = null; PagePrivacy.forget() }
 
     private fun looksStale(url: String, page: List<Node>): Boolean {
         val words = page.mapNotNullTo(HashSet()) { n -> n.text?.trim()?.takeIf { it.isNotEmpty() } }
@@ -48,6 +48,12 @@ object ChromeRule : AppRule {
         val host = url.substringBefore('/')
         val path = url.removePrefix(host)
         if (isSearch(host, path)) return null
+        // 로그인·인증은 버림, 주문·결제는 화면 글자 대신 "주문 중: 직전에 본 상품" (이름·배송지 누출, 11-09)
+        when (val kind = PagePrivacy.kind(host, path)) {
+            PagePrivacy.Kind.AUTH -> return null
+            PagePrivacy.Kind.NORMAL -> {}
+            else -> return Capture(pkg, PagePrivacy.orderTitle(kind, host, ts), null, null, host, ts)
+        }
 
         val page = nodes.filter { it.id?.startsWith(TOOLBAR_PREFIX) != true }
         if (WebPage.isLoading(page)) return null
@@ -60,6 +66,7 @@ object ChromeRule : AppRule {
         if (sectionRe.matches(path) || isBoardList(path)) return Capture(pkg, host + path.substringBefore('?').trimEnd('/'), null, null, host, ts, url = stored)
         val title = wikiTitle(path) ?: WebPage.title(page, path)
             ?: if (WebPage.hasCookieNotice(page)) return null else host
+        if (title != host) PagePrivacy.remember(host, title.cut(TITLE_MAX), ts)
         return Capture(pkg, title.cut(TITLE_MAX), WebPage.firstParagraph(page, title), null, host, ts, url = stored)
     }
 

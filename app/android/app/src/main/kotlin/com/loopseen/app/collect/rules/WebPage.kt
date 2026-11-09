@@ -24,7 +24,8 @@ internal object WebPage {
 
     private fun isParagraph(t: String) =
         t.length >= PARAGRAPH_MIN && sentenceEndRe.containsMatchIn(t) && !citationRe.containsMatchIn(t) &&
-            !cookieRe.containsMatchIn(t) && !footerRe.containsMatchIn(t) && !disclaimerRe.containsMatchIn(t)
+            !cookieRe.containsMatchIn(t) && !footerRe.containsMatchIn(t) && !disclaimerRe.containsMatchIn(t) &&
+            !PagePrivacy.looksPersonal(t)
 
     private fun isTextView(n: Node) = n.cls?.endsWith("TextView") == true
 
@@ -71,6 +72,11 @@ internal object WebPage {
             """^(advertisement|ad|ads|sponsored|광고|스폰서)$|^install .*(app|android|ios)|open in app|앱(으로| 설치| 다운로드)""",
         RegexOption.IGNORE_CASE,
     )
+    // 쇼핑몰 상품 페이지의 탭·라벨 (지마켓 "평점"·"배송안내"·"상품번호"가 제목으로 저장됨, 11-09)
+    private val shopLabelRe = Regex(
+        """^(평점|별점|리뷰|상품평|배송안내|배송정보|배송비|상품번호|상품정보|상품상세|상세정보|문의|상품문의|Q&A|교환/반품|반품/교환|판매자정보|구매하기|바로구매|장바구니|쿠폰받기|스킵 네비게이션|네비게이션 건너뛰기)$""",
+        RegexOption.IGNORE_CASE,
+    )
     private val wordRe = Regex("""[A-Za-z0-9가-힣]+""")
     // 뉴스의 "입력"·"기사입력"·"수정" 같은 날짜 라벨도 (11-02 검증)
     private val dateLabelRe = Regex("""(일자|일시|날짜|작성일|등록일|수정일|시각|입력|수정|승인|송고|업데이트|작성|date|time|posted|updated)\s*:?$""", RegexOption.IGNORE_CASE)
@@ -90,7 +96,8 @@ internal object WebPage {
     private const val ECHO_SCAN = 80
 
     private fun isCandidate(t: String) =
-        !sentenceRe.containsMatchIn(t) && !junkRe.containsMatchIn(t) && !footerRe.containsMatchIn(t) && !metaRe.containsMatchIn(t) && !cookieRe.containsMatchIn(t)
+        !sentenceRe.containsMatchIn(t) && !junkRe.containsMatchIn(t) && !footerRe.containsMatchIn(t) && !metaRe.containsMatchIn(t) && !cookieRe.containsMatchIn(t) &&
+            !PagePrivacy.looksPersonal(t) && !shopLabelRe.containsMatchIn(t)
 
     /**
      * 첫 문단 앞에 나온 줄(첫 문단이 없으면 전체)이 후보. 푸터·연락처·메타데이터·광고·문장 조각은 뺀다.
