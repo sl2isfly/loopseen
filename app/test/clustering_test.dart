@@ -97,6 +97,20 @@ void main() {
     expect(g, contains('주식 갤러리 오늘 장 마감'));
   });
 
+  // 11-09 S25: 나무위키에서 며칠 간격으로 따로 본 짧은 문서들이 사이트 가산만으로 한 작업이 됐음
+  test('같은 사이트 가산은 하루 안에 본 것끼리만', () {
+    final items = [
+      item('우도', [1, 0.3, 0, 0], pkg: 'com.android.chrome', domain: 'namu.wiki', minute: 0),
+      item('오즈', [0.3, 1, 0, 0], pkg: 'com.android.chrome', domain: 'namu.wiki', minute: 3 * 24 * 60),
+      item('모과', [0, 1, 0, 1.5], pkg: 'com.android.chrome', domain: 'namu.wiki', minute: 3 * 24 * 60 + 5),
+    ];
+    // 뜻만: 우도-오즈 0.55, 오즈-모과 0.53 (둘 다 < 0.6). 사이트 +0.10은 5분 차이인 오즈-모과만 받음 (세션 가산은 끔)
+    final cfg = const ClusterConfig(
+        threshold: 0.6, bonusSession: 0, priorKo: null, priorOther: null, minMeanSamples: 1000);
+    final g = titles(items, clusterTasks(items, cfg: cfg));
+    expect(g, containsAll(['우도', grp(['오즈', '모과'])]));
+  });
+
   // NN-chain(11-02)이 예전 방식(매번 전체에서 가장 가까운 쌍을 합침)과 같은 결과인지.
   // 같은 작성자·도메인 가산점으로 유사도가 똑같은 쌍이 많은 경우까지 (약한 제목끼리는 뜻 비교 0 + 가산점)
   test('피드와 찾아본 것은 뜻이 같아도 안 섞임', () {
@@ -153,7 +167,8 @@ List<List<int>> naiveAverageLink(List<ClusterItem> items, ClusterConfig cfg) {
       final weak = isWeakTitle(a.title, a.domain) || isWeakTitle(b.title, b.domain);
       var v = weak ? 0.0 : dot(a.vec, b.vec);
       if (a.author != null && a.author == b.author) v += cfg.bonusAuthor;
-      if (siteOf(a.domain).isNotEmpty && siteOf(a.domain) == siteOf(b.domain)) {
+      final gap = [Duration.zero, a.first.difference(b.last), b.first.difference(a.last)].reduce((x, y) => x > y ? x : y);
+      if (siteOf(a.domain).isNotEmpty && siteOf(a.domain) == siteOf(b.domain) && gap <= cfg.siteWindow) {
         v += weak ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
       }
       if (a.pkg == b.pkg && a.first.difference(b.first).abs() <= cfg.timeWindow) v += cfg.bonusTime;

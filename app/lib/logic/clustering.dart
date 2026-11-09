@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'default_means.dart';
@@ -16,6 +17,9 @@ class ClusterConfig {
   // 약한 제목은 뜻 점수가 0이라 사이트 0.10 + 시간 0.05로는 기준 0.22에 못 미쳐 늘 혼자였음 (11-02 검증).
   // 강한 제목끼리는 안 받으므로 같은 사이트의 다른 주제 글이 이걸로 붙지는 않음 (average-link라 목록 하나로 사슬도 안 생김)
   final double bonusWeakSite;
+  // 같은 사이트 가산은 본 기간이 이만큼 안에 붙어 있을 때만 (11-09: 나무위키 "모과·문동균·오즈·우도·장용원"이
+  // 11-02~11-08에 따로 본 건데 사이트 가산 0.10만으로 한 작업이 됐음)
+  final Duration siteWindow;
   final double bonusTime; // 피드: 같은 앱에서 timeWindow 안
   final Duration timeWindow;
   // 찾아본 것: 같은 세션(사이 [sessionGap] 넘게 안 비고 이어서 찾아본 것)이면 [bonusSession], 두 세션 넘게 같이 나오면 [bonusRevisit] 더
@@ -34,6 +38,7 @@ class ClusterConfig {
     this.bonusAuthor = 0.30, // 한 계정·채널을 몰아 본 것(웹툰 계정 등)이 뜻 비교만으론 여러 조각으로 갈라졌음
     this.bonusDomain = 0.10,
     this.bonusWeakSite = 0.13, // 합 0.23: 기준 0.22와 딱 같으면 Float32 표에서 0.2199…로 내려가 경계에서 갈림
+    this.siteWindow = const Duration(hours: 24),
     this.bonusTime = 0.05,
     this.timeWindow = const Duration(minutes: 30),
     this.bonusSession = 0.15,
@@ -180,12 +185,16 @@ List<List<int>> _clusterPart(List<ClusterItem> all, List<int> idx, List<Float32x
   final site = Int32List.fromList([for (final it in items) code(sites, siteOf(it.domain))]);
   final pkg = Int32List.fromList([for (final it in items) code(pkgs, it.pkg)]);
   final at = [for (final it in items) it.first.millisecondsSinceEpoch];
+  final lastAt = [for (final it in items) it.last.millisecondsSinceEpoch];
+  final siteMs = cfg.siteWindow.inMilliseconds;
+  // 두 항목을 본 기간 [처음, 마지막] 사이 빈 시간 (겹치면 0)
+  int gap(int i, int j) => max(0, max(at[i], at[j]) - min(lastAt[i], lastAt[j]));
   final windowMs = cfg.timeWindow.inMilliseconds;
   final sess = delib ? _sessions(items, cfg.sessionGap) : const <Set<int>>[];
   double sim(int i, int j) {
     var v = (weak[i] || weak[j]) ? 0.0 : _dot(vecs[i], vecs[j]);
     if (author[i] >= 0 && author[i] == author[j]) v += cfg.bonusAuthor;
-    if (site[i] >= 0 && site[i] == site[j]) v += (weak[i] || weak[j]) ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
+    if (site[i] >= 0 && site[i] == site[j] && gap(i, j) <= siteMs) v += (weak[i] || weak[j]) ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
     if (delib) {
       // 한 번에 이어서 찾아본 것(세션)은 앱이 달라도 같은 일일 가능성이 큼, 여러 세션에 같이 나오면 더
       final shared = sess[i].where(sess[j].contains).length;
