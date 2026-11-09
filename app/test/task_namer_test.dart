@@ -108,4 +108,41 @@ void main() {
       expect(await dead.name(['a', 'b']), isNull);
     });
   });
+
+  group('중계 서버 (가짜 서버)', () {
+    late HttpServer server;
+    late Map<String, dynamic> sent;
+    late String token, apiKey;
+    void Function(HttpResponse) reply = (_) {};
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((req) async {
+        token = req.headers.value('x-loopseen-token') ?? '';
+        apiKey = req.headers.value('x-api-key') ?? '';
+        sent = jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+        reply(req.response);
+        await req.response.close();
+      });
+    });
+    tearDown(() => server.close(force: true));
+    RelayNameSource src() => RelayNameSource(url: 'http://127.0.0.1:${server.port}/', token: 't0k');
+
+    test('제목만 보내고 키는 안 보냄', () async {
+      reply = (r) => r.write(jsonEncode({'name': '"Flutter 공부"'}));
+      expect(await src().name(['Riverpod 입문', '위젯 생명주기']), 'Flutter 공부');
+      expect(sent.keys, ['titles']);
+      expect(sent['titles'], ['Riverpod 입문', '위젯 생명주기']);
+      expect(token, 't0k');
+      expect(apiKey, '');
+    });
+
+    test('오류·빈 이름이면 null', () async {
+      reply = (r) => r
+        ..statusCode = 401
+        ..write('{"error":"x"}');
+      expect(await src().name(['a', 'b']), isNull);
+      reply = (r) => r.write('{"name":null}');
+      expect(await src().name(['a', 'b']), isNull);
+    });
+  });
 }

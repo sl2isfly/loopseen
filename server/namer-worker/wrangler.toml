@@ -1,0 +1,11 @@
+name = "loopseen-namer"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# 키는 여기 쓰지 말 것. 배포 전에:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put APP_TOKEN
+# 로컬 실행(npx wrangler dev)은 .dev.vars 파일에 같은 이름으로 (저장소에 안 넣음)
+
+[observability]
+enabled = false   # 요청 내용(제목)이 로그로 남지 않게

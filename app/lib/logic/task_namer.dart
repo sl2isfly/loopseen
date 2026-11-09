@@ -11,12 +11,18 @@ import 'clustering.dart';
 
 // 빌드할 때 넘김: flutter build apk --dart-define-from-file=secrets.json (secrets.json은 저장소에 안 넣음)
 const _apiKey = String.fromEnvironment('ANTHROPIC_API_KEY');
-// 중계 서버로 바꿀 땐 주소만 (중계 서버가 키를 붙이면 앱엔 키 없이 NAMER_URL만)
+// 제출용 빌드: 키 없이 중계 서버(server/namer-worker) 주소와 앱 토큰만. 키는 중계 서버가 쥠
 const _url = String.fromEnvironment('NAMER_URL', defaultValue: 'https://api.anthropic.com/v1/messages');
+const _token = String.fromEnvironment('NAMER_TOKEN');
 const _model = 'claude-haiku-5-5';
 
+bool get _relay => _apiKey.isEmpty && !_url.startsWith('https://api.anthropic.com/');
+
 /// 이 빌드에서 이름 만들기를 쓸 수 있는지 (키 또는 중계 서버 주소가 있음)
-bool get namerConfigured => _apiKey.isNotEmpty || !_url.startsWith('https://api.anthropic.com/');
+bool get namerConfigured => _apiKey.isNotEmpty || _relay;
+
+/// 키가 있으면 Anthropic에 바로(개인 폰용), 없으면 중계 서버로
+NameSource defaultNameSource() => _relay ? RelayNameSource() : ClaudeNameSource();
 
 const namerPrefKey = 'task_names_on';
 
@@ -98,12 +104,38 @@ class ClaudeNameSource implements NameSource {
   }
 }
 
+/// 중계 서버: {"titles": [...]} 보내고 {"name": "..."} 받음. 모델·프롬프트는 서버가 정함
+class RelayNameSource implements NameSource {
+  final String url, token;
+  RelayNameSource({this.url = _url, this.token = _token});
+
+  @override
+  Future<String?> name(List<String> titles) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final req = await client.postUrl(Uri.parse(url));
+      req.headers.contentType = ContentType.json;
+      if (token.isNotEmpty) req.headers.set('x-loopseen-token', token);
+      req.add(utf8.encode(jsonEncode({'titles': titles})));
+      final res = await req.close().timeout(const Duration(seconds: 15));
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode != 200) return null;
+      final name = (jsonDecode(body) as Map<String, dynamic>)['name'];
+      return name is String ? cleanName(name) : null;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+}
+
 class TaskNamer {
   final CaptureRepository repo;
   final NameSource source;
   final bool configured;
   TaskNamer(this.repo, {NameSource? source, bool? configured})
-      : source = source ?? ClaudeNameSource(),
+      : source = source ?? defaultNameSource(),
         configured = configured ?? namerConfigured;
 
   Map<String, String>? _cache;
