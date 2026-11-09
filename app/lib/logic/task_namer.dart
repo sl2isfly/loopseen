@@ -58,9 +58,10 @@ class ClaudeNameSource implements NameSource {
   final String url, apiKey;
   ClaudeNameSource({this.url = _url, this.apiKey = _apiKey});
 
-  static const _system = '사용자가 휴대폰에서 본 화면 제목 몇 개가 주어진다. 이것들이 같이 묶인 하나의 관심사·작업이라고 보고, '
-      '그걸 가리키는 짧은 한국어 이름을 붙여라. 2~12자 명사구 하나만 출력한다. 따옴표, 설명, 마침표 없이. '
-      '고유명사(사람·게임·제품 이름)는 그대로 써도 된다.';
+  // "관심사·작업"이라고 쓰면 이름 끝에 "관심사"가 붙어 나옴 (11-09 실제 호출: "리그 오브 레전드 관심사")
+  static const _system = '사용자가 휴대폰에서 본 화면 제목 몇 개가 주어진다. 모두 같은 주제다. '
+      '그 주제를 가리키는 짧은 한국어 이름을 붙여라. 2~12자 명사구 하나만 출력한다. 따옴표, 설명, 마침표 없이. '
+      '"관심사", "작업", "모음" 같은 말은 붙이지 않는다. 고유명사(사람·게임·제품 이름)는 그대로 써도 된다.';
 
   @override
   Future<String?> name(List<String> titles) async {
