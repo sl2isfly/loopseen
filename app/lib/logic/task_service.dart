@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../data/capture_repository.dart';
 import 'clustering.dart';
 import 'task_namer.dart';
+import 'title_clean.dart';
 import 'unfinished.dart';
 import 'vectors.dart';
 
@@ -65,7 +66,7 @@ class TaskService {
   Map<String, TaskGroup> _byTitle = {};
 
   /// 제목 → 그 제목이 들어 있는 작업 (마지막 load 기준)
-  TaskGroup? taskOf(String title) => _byTitle[title];
+  TaskGroup? taskOf(String title) => _byTitle[cleanTitle(title)];
 
   Future<List<TaskGroup>> load({bool force = false}) async {
     final at = _cachedAt;
@@ -161,31 +162,7 @@ class TaskService {
 
   Future<List<TaskGroup>> _compute() async {
     final rows = await repo.clusterRows(since: DateTime.now().subtract(window));
-    // 같은 제목은 한 묶기 단위로 (쇼츠 다시 보기 등)
-    final byTitle = <String, ClusterItem>{};
-    for (final r in rows) {
-      final title = r['title'] as String;
-      final ts = DateTime.fromMillisecondsSinceEpoch(r['ts'] as int);
-      final hit = byTitle[title];
-      if (hit != null) {
-        hit.ids.add(r['id'] as int);
-        hit.seen.add(ts);
-        hit.summary = (r['summary'] as String?) ?? hit.summary; // 행이 시간순이라 마지막 것이 최신
-        continue;
-      }
-      byTitle[title] = ClusterItem(
-        ids: [r['id'] as int],
-        first: ts,
-        pkg: r['pkg'] as String,
-        title: title,
-        author: r['author'] as String?,
-        domain: r['domain'] as String?,
-        vec: decodeVec(r['vec'] as Uint8List).toList(),
-        seen: [ts],
-        summary: r['summary'] as String?,
-      );
-    }
-    final items = byTitle.values.toList();
+    final items = buildClusterItems(rows, (r) => decodeVec(r['vec'] as Uint8List).toList());
     final groups = await Isolate.run(() => clusterTasks(items));
     final out = [
       for (final g in groups)

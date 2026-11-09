@@ -5,6 +5,7 @@ import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 import '../data/capture_repository.dart';
 import 'search_eval.dart';
 import 'search_rank.dart';
+import 'title_clean.dart';
 import 'vectors.dart';
 
 // legacy/title_lab과 같은 모델(EmbeddingGemma 270M, 768차원). 앱마다 저장소가 따로라 여기서 다시 받아야 함.
@@ -74,9 +75,18 @@ class EmbeddingService extends ChangeNotifier {
     if (!ready || _indexing) return;
     _indexing = true;
     try {
+      // 11-09: 해시태그·보이지 않는 글자를 뗀 제목으로 계산 (#리센느 #shorts가 뜻을 덮어서 해시태그 많은 쇼츠끼리 뭉쳤음).
+      // 그 전에 원래 제목으로 계산한 벡터는 한 번 지우고 다시 계산
+      if (await repo.pref('vec_clean_v1') == null) {
+        for (final t in tasks) {
+          final old = await repo.vectors(t.name);
+          await repo.deleteVectors([for (final e in old.entries) if (cleanTitle(e.value.title) != e.value.title) e.key]);
+        }
+        await repo.setPref('vec_clean_v1', '1');
+      }
       for (final t in tasks) {
         final known = <String, Uint8List>{
-          for (final e in (await repo.vectors(t.name)).values) e.title: e.vec,
+          for (final e in (await repo.vectors(t.name)).values) cleanTitle(e.title): e.vec,
         };
         // 한 제목에서 계산이 실패해도 그 뒤 기록은 계속 채움 (전엔 같은 행에서 매번 멈춰 이후 기록이 영영 안 들어갔음).
         // 실패한 행은 다음에 앱을 열 때 다시 시도
@@ -88,7 +98,8 @@ class EmbeddingService extends ChangeNotifier {
           final out = <int, Uint8List>{};
           for (final r in todo) {
             try {
-              out[r.id] = known[r.title] ??= encodeVec(await _embed(r.title, t));
+              final c = cleanTitle(r.title);
+              out[r.id] = known[c] ??= encodeVec(await _embed(c, t));
             } catch (e) {
               error = '임베딩 실패(id ${r.id}): $e';
             }

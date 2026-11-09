@@ -112,6 +112,14 @@ class CaptureRepository {
     await b.commit(noResult: true);
   }
 
+  Future<void> deleteVectors(Iterable<int> ids) async {
+    final b = _db!.batch();
+    for (final id in ids) {
+      b.delete('vectors', where: 'capture_id = ?', whereArgs: [id]);
+    }
+    await b.commit(noResult: true);
+  }
+
   /// 이 task 벡터가 있는 모든 행의 id·제목·벡터
   Future<Map<int, ({String title, Uint8List vec})>> vectors(String task) async {
     final rows = await _db!.rawQuery('''

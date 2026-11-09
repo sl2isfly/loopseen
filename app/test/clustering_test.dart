@@ -99,6 +99,29 @@ void main() {
 
   // NN-chain(11-02)이 예전 방식(매번 전체에서 가장 가까운 쌍을 합침)과 같은 결과인지.
   // 같은 작성자·도메인 가산점으로 유사도가 똑같은 쌍이 많은 경우까지 (약한 제목끼리는 뜻 비교 0 + 가산점)
+  test('피드와 찾아본 것은 뜻이 같아도 안 섞임', () {
+    final items = [
+      item('찌개 끓이는 법', [1, 0.05, 0], pkg: 'com.android.chrome', domain: 'a.com'),
+      item('김치찌개 레시피', [1, 0, 0.05], pkg: 'com.android.chrome', domain: 'b.com', minute: 3),
+      item('찌개 쇼츠', [1, 0.02, 0.02], pkg: 'com.google.android.youtube', minute: 5),
+    ];
+    final g = titles(items, clusterTasks(items, cfg: const ClusterConfig(priorKo: null, priorOther: null)));
+    expect(g, containsAll([grp(['찌개 끓이는 법', '김치찌개 레시피']), '찌개 쇼츠']));
+  });
+
+  test('찾아본 것: 이어서 찾아본 세션이면 앱이 달라도 붙음, 세션이 다르면 안 붙음', () {
+    const chrome = 'com.android.chrome', naver = 'com.nhn.android.search';
+    final items = [
+      item('제주 항공권 가격', [1, 0, 0], pkg: chrome, domain: 'a.com'),
+      item('성산 일출봉 입장료', [0.6, 0.8, 0], pkg: naver, minute: 10),
+      item('코틀린 코루틴', [0.6, 0, 0.8], pkg: chrome, domain: 'k.org', minute: 300),
+    ];
+    // 평균 빼기 없이: 0.6 + 세션 0.15 = 0.75 ≥ 0.7, 세션 다른 것은 0.6 < 0.7
+    final cfg = const ClusterConfig(threshold: 0.7, priorKo: null, priorOther: null, minMeanSamples: 1000);
+    final g = titles(items, clusterTasks(items, cfg: cfg));
+    expect(g, containsAll([grp(['제주 항공권 가격', '성산 일출봉 입장료']), '코틀린 코루틴']));
+  });
+
   test('NN-chain = 단순 average-link', () {
     final rnd = Random(7);
     for (var round = 0; round < 20; round++) {

@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'default_means.dart';
+import 'title_clean.dart';
+import 'unfinished.dart' show itemIntent;
 import 'vectors.dart';
 
 /// 작업 묶기 (기기 안, 순수 함수). 설정값은 2026-10-30 실데이터 실험(CLAUDE.md)에서 고름:
@@ -14,8 +16,13 @@ class ClusterConfig {
   // 약한 제목은 뜻 점수가 0이라 사이트 0.10 + 시간 0.05로는 기준 0.22에 못 미쳐 늘 혼자였음 (11-02 검증).
   // 강한 제목끼리는 안 받으므로 같은 사이트의 다른 주제 글이 이걸로 붙지는 않음 (average-link라 목록 하나로 사슬도 안 생김)
   final double bonusWeakSite;
-  final double bonusTime; // 같은 앱에서 timeWindow 안
+  final double bonusTime; // 피드: 같은 앱에서 timeWindow 안
   final Duration timeWindow;
+  // 찾아본 것: 같은 세션(사이 [sessionGap] 넘게 안 비고 이어서 찾아본 것)이면 [bonusSession], 두 세션 넘게 같이 나오면 [bonusRevisit] 더
+  final double bonusSession;
+  final double bonusRevisit;
+  final Duration sessionGap;
+  final bool splitIntent; // false: 피드·찾아본 것을 한데 묶음 (11-09 전 방식, 측정 도구 비교용)
   final int minMeanSamples; // 기본 평균이 없을 때(차원이 다른 테스트 벡터 등): 이보다 제목이 적은 언어는 평균을 안 뺌
   // 기본 평균(백업 실데이터)을 제목 [priorSamples]개 분량으로 섞음. 기록을 막 지운 뒤 제목이 몇 개뿐이면
   // 평균을 못 빼서 유사도가 다 높게 나와 전부 한 작업이 됐음 (11-02 S25: 제주·Flutter·찌개 18개가 한 묶음)
@@ -29,6 +36,10 @@ class ClusterConfig {
     this.bonusWeakSite = 0.13, // 합 0.23: 기준 0.22와 딱 같으면 Float32 표에서 0.2199…로 내려가 경계에서 갈림
     this.bonusTime = 0.05,
     this.timeWindow = const Duration(minutes: 30),
+    this.bonusSession = 0.15,
+    this.bonusRevisit = 0.10,
+    this.sessionGap = const Duration(minutes: 30),
+    this.splitIntent = true,
     this.minMeanSamples = 50,
     this.priorKo = defaultMeanKo,
     this.priorOther = defaultMeanOther,
@@ -123,8 +134,46 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
     }
   }
 
-  // 쌍 비교가 n²번이라 안쪽에서 쓰는 값은 미리 숫자로 (문자열 비교·DateTime 계산이 시간 대부분이었음)
   final vecs = [for (final v in centered) _simd(v)];
+  // 피드(쇼츠·릴스·인스타)와 찾아본 것(웹 문서·긴 영상)은 따로 묶고 서로 안 섞음 (11-09 실데이터: 쇼츠 1200여 개가
+  // 찾아본 것 120여 개를 뜻 비교로 빨아들여 작업이 다 피드 덩어리가 됐음)
+  final delib = [for (final it in items) cfg.splitIntent && deliberate(it)];
+  final out = <List<int>>[];
+  for (final part in [false, true]) {
+    final idx = [for (var i = 0; i < n; i++) if (delib[i] == part) i];
+    if (idx.isEmpty) continue;
+    for (final g in _clusterPart(items, idx, vecs, weak, cfg, part)) {
+      out.add([for (final k in g) idx[k]]);
+    }
+  }
+  return out;
+}
+
+/// 찾아본 것인지: 웹 문서·카톡 링크·2분 넘는 유튜브 영상 (unfinished.dart의 의도 1과 같은 기준)
+bool deliberate(ClusterItem i) => itemIntent(i) >= 1;
+
+/// 찾아본 것의 세션: 찾아본 것을 본 시각들을 줄 세워 [gap]보다 오래 비면 새 세션. 항목마다 들어간 세션 번호들
+List<Set<int>> _sessions(List<ClusterItem> items, Duration gap) {
+  final views = <(int, int)>[
+    for (var k = 0; k < items.length; k++)
+      for (final t in items[k].seen) (t.millisecondsSinceEpoch, k),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  final out = List.generate(items.length, (_) => <int>{});
+  var session = 0;
+  for (var v = 0; v < views.length; v++) {
+    if (v > 0 && views[v].$1 - views[v - 1].$1 > gap.inMilliseconds) session++;
+    out[views[v].$2].add(session);
+  }
+  return out;
+}
+
+List<List<int>> _clusterPart(List<ClusterItem> all, List<int> idx, List<Float32x4List> allVecs, List<bool> allWeak,
+    ClusterConfig cfg, bool delib) {
+  final n = idx.length;
+  final items = [for (final i in idx) all[i]];
+  final vecs = [for (final i in idx) allVecs[i]];
+  final weak = [for (final i in idx) allWeak[i]];
+  // 쌍 비교가 n²번이라 안쪽에서 쓰는 값은 미리 숫자로 (문자열 비교·DateTime 계산이 시간 대부분이었음)
   int code(Map<String, int> m, String? s) => (s == null || s.isEmpty) ? -1 : m.putIfAbsent(s, () => m.length);
   final authors = <String, int>{}, sites = <String, int>{}, pkgs = <String, int>{};
   final author = Int32List.fromList([for (final it in items) code(authors, it.author)]);
@@ -132,11 +181,19 @@ List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const
   final pkg = Int32List.fromList([for (final it in items) code(pkgs, it.pkg)]);
   final at = [for (final it in items) it.first.millisecondsSinceEpoch];
   final windowMs = cfg.timeWindow.inMilliseconds;
+  final sess = delib ? _sessions(items, cfg.sessionGap) : const <Set<int>>[];
   double sim(int i, int j) {
     var v = (weak[i] || weak[j]) ? 0.0 : _dot(vecs[i], vecs[j]);
     if (author[i] >= 0 && author[i] == author[j]) v += cfg.bonusAuthor;
     if (site[i] >= 0 && site[i] == site[j]) v += (weak[i] || weak[j]) ? cfg.bonusDomain + cfg.bonusWeakSite : cfg.bonusDomain;
-    if (pkg[i] == pkg[j] && (at[i] - at[j]).abs() <= windowMs) v += cfg.bonusTime;
+    if (delib) {
+      // 한 번에 이어서 찾아본 것(세션)은 앱이 달라도 같은 일일 가능성이 큼, 여러 세션에 같이 나오면 더
+      final shared = sess[i].where(sess[j].contains).length;
+      if (shared >= 1) v += cfg.bonusSession;
+      if (shared >= 2) v += cfg.bonusRevisit;
+    } else if (pkg[i] == pkg[j] && (at[i] - at[j]).abs() <= windowMs) {
+      v += cfg.bonusTime;
+    }
     return v;
   }
 
@@ -252,4 +309,66 @@ int representative(List<ClusterItem> items, List<int> group) {
     }
   }
   return best;
+}
+
+/// DB 행(시간순: id, ts, pkg, title, author, domain, summary, vec) → 묶기 입력. 앱(task_service)과 측정 도구가 같이 씀
+List<ClusterItem> buildClusterItems(List<Map<String, Object?>> rows, List<double> Function(Map<String, Object?> r) vecOf) {
+  // 같은 제목은 한 묶기 단위로 (쇼츠 다시 보기 등). 해시태그·보이지 않는 글자를 뗀 제목으로 비교
+  final byTitle = <String, ClusterItem>{};
+  for (final r in rows) {
+    final title = cleanTitle(r['title'] as String);
+    final ts = DateTime.fromMillisecondsSinceEpoch(r['ts'] as int);
+    final hit = byTitle[title];
+    if (hit != null) {
+      hit.ids.add(r['id'] as int);
+      hit.seen.add(ts);
+      hit.summary = (r['summary'] as String?) ?? hit.summary; // 행이 시간순이라 마지막 것이 최신
+      continue;
+    }
+    byTitle[title] = ClusterItem(
+      ids: [r['id'] as int],
+      first: ts,
+      pkg: r['pkg'] as String,
+      title: title,
+      author: r['author'] as String?,
+      domain: r['domain'] as String?,
+      vec: vecOf(r),
+      seen: [ts],
+      summary: r['summary'] as String?,
+    );
+  }
+  return mergeTruncated(byTitle.values.toList());
+}
+
+/// 화면 폭에 잘린 인스타 캡션("07:20 — rolled out a new path. take i")을 같은 작성자의 전체 캡션에 합침
+/// (11-09 실데이터: 한 게시물이 잘린 길이마다 다른 제목으로 3~4개씩 들어가 있었음)
+List<ClusterItem> mergeTruncated(List<ClusterItem> items) {
+  final byAuthor = <String, List<ClusterItem>>{};
+  for (final i in items) {
+    final a = i.author;
+    if (a != null && a.isNotEmpty) (byAuthor[a] ??= []).add(i);
+  }
+  final gone = <ClusterItem>{};
+  final replaced = <ClusterItem, ClusterItem>{};
+  for (final list in byAuthor.values) {
+    if (list.length < 2) continue;
+    list.sort((a, b) => b.title.length.compareTo(a.title.length)); // 긴 것부터
+    for (var s = list.length - 1; s > 0; s--) {
+      final short = replaced[list[s]] ?? list[s]; // 자기보다 짧은 걸 이미 합친 것일 수 있음
+      for (var l = 0; l < s; l++) {
+        final long = list[l];
+        if (!isTruncationOf(short.title, long.title)) continue;
+        final cur = replaced[long] ?? long;
+        final seen = [...cur.seen, ...short.seen];
+        final first = cur.first.isBefore(short.first) ? cur.first : short.first;
+        final last = short.last.isAfter(cur.last);
+        replaced[long] = ClusterItem(
+          ids: [...cur.ids, ...short.ids], first: first, pkg: cur.pkg, title: cur.title, author: cur.author,
+          domain: cur.domain, vec: cur.vec, seen: seen, summary: last ? (short.summary ?? cur.summary) : cur.summary);
+        gone.add(list[s]);
+        break;
+      }
+    }
+  }
+  return [for (final i in items) if (!gone.contains(i)) replaced[i] ?? i];
 }
