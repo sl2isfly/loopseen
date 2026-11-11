@@ -42,7 +42,7 @@ class PersonaEvalTest {
         val exp = expectations()
         var caught = 0
         var common = 0
-        var extra = 0
+        val promises = ArrayList<String>()
         val falsePositives = ArrayList<String>()
         for (d in 1..4) {
             for ((scene, bubbles) in scenes(d)) {
@@ -52,11 +52,11 @@ class PersonaEvalTest {
                     val c = here.filter { it.kind == "catch" && hit.phrase.contains(it.keyword) }
                         .sortedBy { !bubbles[hit.at].text.contains(it.keyword) }
                     val k = here.filter { it.kind == "common" && hit.phrase.contains(it.keyword) }
-                    val x = here.filter { it.kind == "extra" && hit.phrase.contains(it.keyword) }
+                    val x = here.filter { it.kind == "promise" && hit.phrase.contains(it.keyword) }
                     when {
                         c.isNotEmpty() -> { (c.firstOrNull { !it.used } ?: c.first()).used = true; caught++ }
-                        x.isNotEmpty() -> extra++
-                        k.isNotEmpty() || hit.common -> { k.firstOrNull { !it.used }?.used = true; common++ }
+                        x.isNotEmpty() -> promises.add("d$d s$scene: \"${hit.phrase}\" <- ${bubbles[hit.at].text}")
+                        k.isNotEmpty() -> { k.firstOrNull { !it.used }?.used = true; common++ }
                         else -> falsePositives.add("d$d s$scene: \"${hit.phrase}\" <- ${bubbles[hit.at].text}")
                     }
                 }
@@ -64,10 +64,11 @@ class PersonaEvalTest {
         }
         val catches = exp.filter { it.kind == "catch" }
         val missed = catches.filter { !it.used }
-        println("== 맞게 잡음 ${catches.size - missed.size} / 정답 ${catches.size} (맞은 hit ${caught}개), 놓침 ${missed.size}, 오탐 ${falsePositives.size}, 흔한 말 $common, 라벨에 없던 진짜 약속 $extra")
+        println("== 맞게 잡음 ${catches.size - missed.size} / 정답 ${catches.size} (맞은 hit ${caught}개), 놓침 ${missed.size}, 오탐 ${falsePositives.size}, 흔한 말 $common, 약속(§5) ${promises.size}")
+        println("== 약속"); promises.forEach { println("  $it") }
         println("== 오탐"); falsePositives.forEach { println("  $it") }
         println("== 놓침"); missed.forEach { println("  d${it.dialog} s${it.scene}: ${it.keyword}") }
         assertTrue("오탐 ${falsePositives.size} > 6", falsePositives.size <= 6)
-        assertTrue("맞게 잡음 ${catches.size - missed.size}/${catches.size} < 50%", (catches.size - missed.size) * 2 >= catches.size)
+        assertTrue("맞게 잡음 ${catches.size - missed.size}/${catches.size} < 50", catches.size - missed.size >= 50)
     }
 }

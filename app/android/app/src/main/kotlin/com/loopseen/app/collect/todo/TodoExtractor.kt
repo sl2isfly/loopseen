@@ -19,17 +19,17 @@ private val ORDER_TAIL = Regex("(줘|주라|줄래)$")
 private val OTHER_TAKES = Regex("(내가|제가)[^?]*게")
 private val NEG = Regex("(안|못)\\s?했|(안|못)\\s?[가-힣]{0,2}(췄|갔|봤|샀|썼|냈|왔)|아직|까먹|깜빡|잊었|잊어버렸")
 private val NEG_TOKEN = Regex("^(아직|안\\S*|못했\\S*|했(어|다|음|네)\\S*|까먹\\S*|깜빡\\S*|잊\\S*)$")
-private val NOT_TODO = Regex("(?<![가-힣])아님(?![가-힣])|힘낼|까먹을\\s?뻔|뻔했")
+private val NOT_TODO = Regex("(?<![가-힣])아님(?![가-힣])|힘낼|까먹을\\s?뻔|뻔했|(나|들어)(갈|올)게")
 /** 상대 "내가 ~게"가 내 일을 가져가는 게 아니라 도와주기·알려주기일 때. */
 private val NOT_TAKE = Regex("알려|도와|못하면|안하면")
 private val COMPLETE = Regex("했[다어음네]|보냄|올렸[다어]|냈[다어]|보냈[다어]|끝냈|끝났|없어!!|완료")
 private val MUST_AHEAD = Regex("야(?=(하|되|돼|대|됨|함|겠|한[다대]))")
 private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|돼|됨|되는\\S*|된다\\S*|되지\\S*|대|함|겠\\S*)$")
-private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|만들|찾을|받을|할|낼|갈|볼|올|줄|쓸|살)(게요|게|거임|께)$")
+private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|만들|찾을|받을|할|낼|갈|볼|올|쓸|살)(게요|게|거임|께)$")
 private val POSTPONE_NOUN = Regex("^(.*?(제출|신청|확인|연락|정리|예약|결제|반납|작성|발송|등록))함$")
 private val POSTPONE_STEM = mapOf(
     "사갈" to "사가", "보낼" to "보내", "올릴" to "올려", "챙길" to "챙겨", "놓을" to "놔", "넣을" to "넣어",
-    "할" to "해", "낼" to "내", "갈" to "가", "볼" to "봐", "올" to "와", "줄" to "줘",
+    "할" to "해", "낼" to "내", "갈" to "가", "볼" to "봐", "올" to "와",
     "만들" to "만들어", "찾을" to "찾아", "받을" to "받아", "쓸" to "써", "살" to "사",
 )
 /** "신분증 챙기기"처럼 동사 이름꼴로 끝내는 다짐. */

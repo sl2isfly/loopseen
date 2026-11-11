@@ -170,4 +170,11 @@ class TodoExtractorTest {
     fun helpingIsNotTakingOver() {
         assertEquals(1, phrases(a("알겠어 이번주 안에 낼게"), b("이번주 안에 못하면 내가 알려줄게")).size)
     }
+
+    @Test
+    fun favorAndLeavingAreNotTasks() {
+        assertTrue(phrases(a("사진 많이 찍어줄게")).isEmpty())
+        assertTrue(phrases(a("웅 씻고 나갈게")).isEmpty())
+        assertEquals(1, phrases(a("파일은 내가 이따 보낼게")).size)
+    }
 }

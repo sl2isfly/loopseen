@@ -1,6 +1,6 @@
 # dialog	scene	kind	keyword  (scene ? = 그 대화 어느 장면이든)
 # 라벨은 Claude가 단 것, 사용자 확인 안 받음. 키워드는 문구에 들어 있어야 할 낱말: 대상이 말풍선·바로 앞 상대 말에 있으면 그 대상, 없으면 그 말풍선 안의 신호 낱말.
-# kind: catch=labels.md §1~3 / common=§4 흔한 말 / extra=labels.md에 안 적혔지만 실행 결과에서 보니 진짜 약속·할 일인 것(오탐·재현율 어디에도 안 셈)
+# kind: catch=labels.md §1~3 / common=§4 흔한 말 / promise=§5 약속(해당 §5 줄을 위에 적음). 어느 것에도 안 맞는 hit은 전부 오탐.
 # 1. 내 말에 해야 + 대상
 1	6	catch	롱패딩
 1	6	catch	빨
@@ -68,17 +68,7 @@
 2	6	common	먹
 3	3	common	밤새
 3	6	common	일어나
-3	6	common	자# 5. labels.md에 없던 진짜 약속·할 일 (실행 결과를 보고 보충, 오탐에서 따로 셈)
-3	2	extra	찾아
-3	3	extra	전화
-3	3	extra	집중
-3	6	extra	11시
-4	3	extra	물어
-4	4	extra	봐줘
-3	1	extra	찍어
-3	5	extra	씻고
-4	2	extra	회비
-2	2	extra	시린
-2	3	extra	사장님
-3	1	extra	저녁
-3	5	extra	인증
+3	6	common	자
+2	6	common	자
+# 5. 약속: labels.md §5 "11시 전화(d3)" 에 해당하는 것만. 나머지 §5(시간+양쪽 동의)는 추출기가 만드는 대상이 아님.
+3	6	promise	11시
