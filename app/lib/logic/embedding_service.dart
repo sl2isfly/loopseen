@@ -70,6 +70,9 @@ class EmbeddingService extends ChangeNotifier {
   Future<List<double>> _embed(String text, TaskType t) async =>
       normalize(await _model!.embed(EmbeddingInput.text(text), taskType: t));
 
+  /// 짧은 문구(말해 놓은 일 등) 하나의 질의 벡터
+  Future<List<double>> embedQuery(String text) => _embed(text, TaskType.retrievalQuery);
+
   /// 벡터 없는 행을 채운다. 같은 제목은 한 번만 계산 (쇼츠 다시 보기 등으로 같은 제목이 많음).
   Future<void> index() async {
     if (!ready || _indexing) return;
