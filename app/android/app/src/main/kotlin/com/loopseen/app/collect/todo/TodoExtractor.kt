@@ -20,8 +20,8 @@ private val OTHER_TAKES = Regex("(내가|제가)[^?]*게")
 private val NEG = Regex("(안|못)\\s?했|아직|까먹|깜빡|잊어")
 private val NEG_TOKEN = Regex("^(아직|안|못|안했\\S*|못했\\S*|했(어|다|음|네)\\S*|까먹\\S*|깜빡\\S*|잊\\S*)$")
 private val COMPLETE = Regex("했[다어음네]|보냄|올렸[다어]|냈[다어]|보냈[다어]|끝냈|끝났|없어!!|완료")
-private val MUST_AHEAD = Regex("야(?=(하|한|되|돼|대|함|겠))")
-private val MUST_NEXT = Regex("^(하|한|되|돼|대|함|겠)")
+private val MUST_AHEAD = Regex("야(?=(하|되|돼|대|함|겠|한다))")
+private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|돼|됨|되는\\S*|된다\\S*|되지\\S*|대|함|겠\\S*)$")
 private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|할|낼|갈|볼|올|줄)(게요|게|거임|께)$")
 private val POSTPONE_NOUN = Regex("^(.*?(제출|신청|확인|연락|정리|예약|결제|반납|작성|발송|등록))함$")
 private val POSTPONE_STEM = mapOf(
@@ -82,7 +82,11 @@ private fun build(prev: List<String>, prefix: String, stem: String): Pair<String
         words = words.drop(1)
         s = words.joinToString(" ") + "야 함"
     }
-    if (s.length > TodoExtractor.PHRASE_MAX) s = s.takeLast(TodoExtractor.PHRASE_MAX)
+    if (s.length > TodoExtractor.PHRASE_MAX) {
+        var start = s.length - TodoExtractor.PHRASE_MAX
+        if (s[start].isLowSurrogate()) start++
+        s = s.substring(start)
+    }
     val verb = words.lastOrNull() ?: ""
     val common = verb in COMMON_EXACT || COMMON_END.any { verb.endsWith(it) } || words.any { it.contains("밤새") }
     return s to common
@@ -121,8 +125,9 @@ object TodoExtractor {
             val t = b.text.trim()
             if (t.isEmpty()) continue
             if (REGRET.containsMatchIn(t) || CANCEL.containsMatchIn(t)) continue
-            val tail = t.trimEnd('?', '？').trimEnd { it in ".~…!ㅋㅎㅠㅜ " }
-            if (t.endsWith("?") || t.endsWith("？") || QUESTION_TAIL.containsMatchIn(tail)) continue
+            val body = t.trimEnd { it in ".~…!ㅋㅎㅠㅜ " || it.isSurrogate() || Character.getType(it) == Character.OTHER_SYMBOL.toInt() }
+            val tail = body.trimEnd('?', '？').trimEnd { it in ".~…!ㅋㅎㅠㅜ " }
+            if (body.endsWith("?") || body.endsWith("？") || QUESTION_TAIL.containsMatchIn(tail)) continue
             val tokens = tokenize(t)
             if (tokens.any { ORDER_TOKEN.matches(it) } || ORDER_TAIL.containsMatchIn(tail)) continue
             if (RESOLUTION.containsMatchIn(t)) continue

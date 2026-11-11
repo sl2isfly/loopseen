@@ -116,4 +116,17 @@ class TodoExtractorTest {
     fun emptyOtherNoObject() {
         assertTrue(phrases(b(""), a("해야하는데")).isEmpty())
     }
+
+    @Test
+    fun vocativeNotMust() {
+        assertTrue(phrases(a("민수야 대박")).isEmpty())
+        assertTrue(phrases(a("친구야 되게 피곤하다")).isEmpty())
+        assertEquals(1, phrases(a("내일까지 내야 돼")).size)
+        assertEquals(1, phrases(a("가야하는데")).size)
+    }
+
+    @Test
+    fun questionBeforeLaughDropped() {
+        assertTrue(phrases(a("이거 해야돼? ㅋㅋ")).isEmpty())
+    }
 }
