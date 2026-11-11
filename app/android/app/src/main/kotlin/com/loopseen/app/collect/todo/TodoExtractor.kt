@@ -17,16 +17,24 @@ private val RESOLUTION = Regex("(살|다이어트|운동|공부).{0,6}(야지|�
 private val ORDER_TOKEN = Regex("^(너|네가|니가|너가|넌|너는|너도)$")
 private val ORDER_TAIL = Regex("(줘|주라|줄래)$")
 private val OTHER_TAKES = Regex("(내가|제가)[^?]*게")
-private val NEG = Regex("(안|못)\\s?했|아직|까먹|깜빡|잊어")
-private val NEG_TOKEN = Regex("^(아직|안|못|안했\\S*|못했\\S*|했(어|다|음|네)\\S*|까먹\\S*|깜빡\\S*|잊\\S*)$")
+private val NEG = Regex("(안|못)\\s?했|(안|못)\\s?[가-힣]{0,2}(췄|갔|봤|샀|썼|냈|왔)|아직|까먹|깜빡|잊었|잊어버렸")
+private val NEG_TOKEN = Regex("^(아직|안\\S*|못했\\S*|했(어|다|음|네)\\S*|까먹\\S*|깜빡\\S*|잊\\S*)$")
+private val NOT_TODO = Regex("(?<![가-힣])아님(?![가-힣])|힘낼|까먹을\\s?뻔|뻔했")
+/** 상대 "내가 ~게"가 내 일을 가져가는 게 아니라 도와주기·알려주기일 때. */
+private val NOT_TAKE = Regex("알려|도와|못하면|안하면")
 private val COMPLETE = Regex("했[다어음네]|보냄|올렸[다어]|냈[다어]|보냈[다어]|끝냈|끝났|없어!!|완료")
-private val MUST_AHEAD = Regex("야(?=(하|되|돼|대|함|겠|한다))")
+private val MUST_AHEAD = Regex("야(?=(하|되|돼|대|됨|함|겠|한[다대]))")
 private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|돼|됨|되는\\S*|된다\\S*|되지\\S*|대|함|겠\\S*)$")
-private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|할|낼|갈|볼|올|줄)(게요|게|거임|께)$")
+private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|만들|찾을|받을|할|낼|갈|볼|올|줄|쓸|살)(게요|게|거임|께)$")
 private val POSTPONE_NOUN = Regex("^(.*?(제출|신청|확인|연락|정리|예약|결제|반납|작성|발송|등록))함$")
 private val POSTPONE_STEM = mapOf(
     "사갈" to "사가", "보낼" to "보내", "올릴" to "올려", "챙길" to "챙겨", "놓을" to "놔", "넣을" to "넣어",
     "할" to "해", "낼" to "내", "갈" to "가", "볼" to "봐", "올" to "와", "줄" to "줘",
+    "만들" to "만들어", "찾을" to "찾아", "받을" to "받아", "쓸" to "써", "살" to "사",
+)
+/** "신분증 챙기기"처럼 동사 이름꼴로 끝내는 다짐. */
+private val POSTPONE_GI = mapOf(
+    "챙기기" to "챙겨", "가져가기" to "가져가", "보내기" to "보내", "사오기" to "사와", "제출하기" to "제출해", "확인하기" to "확인해",
 )
 private val OTHER_VERB = Regex("^(.*?)(보냈|올렸|끝냈|받았|가능하|했|냈|샀|갔|봤|썼)(어요|나요|어|음|니|나|냐|대|지|는지|ㅁ)?$")
 private val OTHER_STEM = mapOf(
@@ -37,12 +45,17 @@ private val FILLERS = setOf(
     "아", "맞다", "아맞다", "맞네", "나", "내가", "나는", "난", "나도", "이따", "이따가", "있다가", "낼", "내일", "오늘",
     "지금", "근데", "그리고", "어", "음", "헐", "아니", "일단", "좀", "그냥", "진짜", "완전", "이제", "먼저", "다시",
     "그거", "이거", "그건", "이건", "저거", "그것", "이것", "아직", "곧", "미리", "빨리", "얼른", "바로", "또", "나중에",
+    "헉", "와", "오", "웅", "응", "넹", "네", "ㅇㅇ", "ㅇㅋ", "ㅇ", "말고", "몰라", "오케이", "알겠쪄", "알겠어", "알았어", "그럼", "대박", "맞아", "안에", "아니야",
+)
+/** 때를 가리키는 말. 이게 있어야 "~해야지"·"~함"을 할 일로 본다(없으면 그냥 다짐·사실 말). */
+private val TIME_WORDS = setOf(
+    "이따", "이따가", "있다가", "낼", "내일", "오늘", "모레", "나중에", "저녁에", "밤에", "아침에", "점심에", "주말에", "이번주에",
 )
 private val LIGHT = setOf("", "해", "하", "되", "돼")
 private val COMMON_EXACT = setOf("자", "먹어", "씻어", "일어나")
 private val COMMON_END = listOf("먹어", "씻어", "일어나")
 
-private class Sig(val index: Int, val prefix: String, val stem: String)
+private class Sig(val index: Int, val prefix: String, val stem: String, val ji: Boolean = false)
 
 private fun tokenize(s: String): List<String> =
     s.replace(Regex("(할|볼)\\s거(임|야)"), "$1거$2")
@@ -62,6 +75,11 @@ private fun findMust(tokens: List<String>): Sig? {
         if (t.endsWith("야") && i + 1 < tokens.size && MUST_NEXT.containsMatchIn(tokens[i + 1]))
             return Sig(i, t.dropLast(1), "")
     }
+    if (tokens.any { it in TIME_WORDS }) {
+        for ((i, t) in tokens.withIndex()) {
+            if (t.length >= 3 && (t.endsWith("야지") || t.endsWith("야징"))) return Sig(i, t.dropLast(2), "", ji = true)
+        }
+    }
     return null
 }
 
@@ -69,8 +87,16 @@ private fun findPostpone(tokens: List<String>): Sig? {
     for ((i, t) in tokens.withIndex()) {
         POSTPONE_TOKEN.find(t)?.let { return Sig(i, it.groupValues[1], POSTPONE_STEM.getValue(it.groupValues[2])) }
         POSTPONE_NOUN.find(t)?.let { return Sig(i, it.groupValues[1], "해") }
-        if (t.endsWith("하면") && i + 1 < tokens.size && tokens[i + 1].startsWith("되겠"))
+        val nextOk = i + 1 < tokens.size && tokens[i + 1].startsWith("되겠")
+        if (t.endsWith("하면") && nextOk && !t.startsWith("그렇게") && !t.startsWith("이렇게"))
             return Sig(i, t.dropLast(2), "해")
+        if (t == "가면" && nextOk) return Sig(i, "가", "")
+        if (i == tokens.lastIndex && i > 0) {
+            if (t == "맞춤") return Sig(i, "맞춰", "")
+            POSTPONE_GI[t]?.let { return Sig(i, it, "") }
+            if (t == "함" && (tokens[i - 1].endsWith("부터") || tokens.subList(0, i).any { it in TIME_WORDS }))
+                return Sig(i, "", "해")
+        }
     }
     return null
 }
@@ -92,13 +118,26 @@ private fun build(prev: List<String>, prefix: String, stem: String): Pair<String
     return s to common
 }
 
+/** 바로 앞 상대 말이 "~했어?" 꼴 물음인가(그래서 내 "ㄴㄴ"가 '아직 안 함'이라는 뜻). */
+private fun askedDone(bubbles: List<Bubble>, i: Int): Boolean {
+    val o = bubbles.getOrNull(i - 1)?.takeIf { !it.mine }?.text?.trim() ?: return false
+    return (o.endsWith("?") || o.endsWith("？")) && OTHER_VERB.containsMatchIn(o.trimEnd('?', '？', ' '))
+}
+
 /** 바로 앞 상대 말에서 대상+동사를 뗀다. 없으면 null. */
 private fun fromOther(bubbles: List<Bubble>, i: Int): Pair<String, Boolean>? {
     var j = i - 1
     var steps = 0
     while (j >= 0 && bubbles[j].mine && steps < 6) { j--; steps++ }
     if (j < 0 || bubbles[j].mine) return null
-    val raw = bubbles[j].text.trim().trim { it in "?？!.~ㅋㅎ " }
+    val whole = bubbles[j].text.trim()
+    // 상대 말이 여러 문장이면 마지막 물음 문장(없으면 첫 문장)에서 대상을 뗀다.
+    val sentences = whole.split(Regex("(?<=[?？!])\\s+")).filter { it.isNotBlank() }
+    val pick = sentences.lastOrNull { it.trimEnd().let { s -> s.endsWith("?") || s.endsWith("？") } } ?: sentences.firstOrNull() ?: whole
+    // "5분이면 됨" 같은 의견·"밥은" 같은 토막 조사는 맡을 일의 대상이 아님.
+    val pt = pick.trim().trimEnd { it in ".~ㅋㅎㅠㅜ?？! " }
+    if (pt.isEmpty() || pt.endsWith("됨") || pt.last() in "은는") return null
+    val raw = pick.trim().trim { it in "?？!.~ㅋㅎ " }
     if (raw.isEmpty()) return null
     val m = OTHER_VERB.find(raw)
     if (m == null) {
@@ -112,6 +151,18 @@ private fun fromOther(bubbles: List<Bubble>, i: Int): Pair<String, Boolean>? {
     val prefix = if (glued && toks.isNotEmpty()) toks.last() else ""
     if (prev.isEmpty() && prefix.isEmpty()) return null
     return build(prev, prefix, OTHER_STEM.getValue(m.groupValues[2]))
+}
+
+/**
+ * 완료 신호(i번째 말풍선)가 지우는 hit: 그 사이에 상대 말이 없이 이어진 내 말풍선들의 hit, 또는 완료 말·바로 앞 상대 말과 낱말이 겹치는 hit.
+ * (다른 일 얘기인 "그건 다 했음"이 앞의 할 일을 전부 지우지 않게.)
+ */
+private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int) {
+    var runStart = i
+    while (runStart > 0 && bubbles[runStart - 1].mine) runStart--
+    val before = bubbles.getOrNull(runStart - 1)?.takeIf { !it.mine }?.text ?: ""
+    val ctx = clean(tokenize(bubbles[i].text + " " + before)).filter { it.length >= 2 }
+    hits.removeAll { h -> h.at >= runStart || ctx.any { w -> w != "해야" && h.phrase.contains(w) } }
 }
 
 object TodoExtractor {
@@ -130,31 +181,42 @@ object TodoExtractor {
             if (body.endsWith("?") || body.endsWith("？") || QUESTION_TAIL.containsMatchIn(tail)) continue
             val tokens = tokenize(t)
             if (tokens.any { ORDER_TOKEN.matches(it) } || ORDER_TAIL.containsMatchIn(tail)) continue
-            if (RESOLUTION.containsMatchIn(t)) continue
+            if (RESOLUTION.containsMatchIn(t) || NOT_TODO.containsMatchIn(t)) continue
 
             val prev: List<String>
             var sig: Sig? = findMust(tokens) ?: findPostpone(tokens)
             if (sig != null) {
                 prev = clean(tokens.subList(0, sig.index))
-            } else if (NEG.containsMatchIn(t)) {
+            } else if (NEG.containsMatchIn(t) || (tokens == listOf("ㄴㄴ") && askedDone(bubbles, i))) {
                 sig = Sig(tokens.size, "", "해")
-                prev = clean(tokens.filter { !NEG_TOKEN.matches(it) })
+                val rest = ArrayList<String>()
+                var skip = false
+                for (tk in tokens) {
+                    if (skip) { skip = false; continue }
+                    if (tk == "안" || tk == "못") { skip = true; continue }
+                    if (!NEG_TOKEN.matches(tk) && tk != "ㄴㄴ") rest.add(tk)
+                }
+                if (Regex("어제|그제|지난").containsMatchIn(t)) continue // 지난 일 얘기("어제는 게임하다가 까먹은거고")
+                if (t.contains("?") || t.contains("？")) continue // "그래? 나 못 봤는데"처럼 되묻는 말
+                prev = clean(rest)
+                if (prev.size > 3) continue // 긴 말은 대답이 아니라 이야기(예: "~있다는걸 까먹음")
             } else {
                 if (COMPLETE.containsMatchIn(t)) {
-                    hits.clear()
+                    clearDone(hits, bubbles, i)
                     doneAt = i
                 }
                 continue
             }
 
-            val built = (if (prev.isEmpty() && (sig.prefix + sig.stem) in LIGHT) {
+            val onlyTime = sig.ji && prev.all { it in TIME_WORDS }
+            val built = (if ((prev.isEmpty() || onlyTime) && (sig.prefix + sig.stem) in LIGHT) {
                 fromOther(bubbles, i)
             } else {
                 build(prev, sig.prefix, sig.stem)
             }) ?: continue
 
             val next = bubbles.getOrNull(i + 1)
-            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text)) continue
+            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) continue
             hits.add(Hit(built.first, i, built.second))
         }
         val d = doneAt

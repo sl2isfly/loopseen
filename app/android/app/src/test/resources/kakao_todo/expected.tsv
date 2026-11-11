@@ -1,0 +1,84 @@
+# dialog	scene	kind	keyword  (scene ? = 그 대화 어느 장면이든)
+# 라벨은 Claude가 단 것, 사용자 확인 안 받음. 키워드는 문구에 들어 있어야 할 낱말: 대상이 말풍선·바로 앞 상대 말에 있으면 그 대상, 없으면 그 말풍선 안의 신호 낱말.
+# kind: catch=labels.md §1~3 / common=§4 흔한 말 / extra=labels.md에 안 적혔지만 실행 결과에서 보니 진짜 약속·할 일인 것(오탐·재현율 어디에도 안 셈)
+# 1. 내 말에 해야 + 대상
+1	6	catch	롱패딩
+1	6	catch	빨
+2	2	catch	치과
+2	2	catch	예약
+2	3	catch	알바
+2	3	catch	지윤
+2	4	catch	포장
+2	6	catch	반납
+2	6	catch	우산
+2	3	catch	대타
+3	1	catch	시간표
+3	1	catch	카메라
+3	1	catch	배터리
+3	2	catch	주문
+3	2	catch	써
+3	2	catch	예약
+4	2	catch	회계
+4	2	catch	영수증
+4	3	catch	예약
+4	1	catch	확인
+4	3	catch	확인
+4	5	catch	시간표
+4	5	catch	예약
+4	6	catch	반납
+# 2. 신호만 내 말, 대상은 상대 바로 앞 말
+1	1	catch	너
+1	2	catch	비동기
+1	2	catch	실습
+1	3	catch	두명
+1	5	catch	장학금
+2	1	catch	반품
+2	3	catch	지윤
+3	1	catch	예약
+3	3	catch	시작
+3	6	catch	알람
+3	6	catch	발표
+4	2	catch	준비물
+# 3. 미루기형
+1	1	catch	보고서
+1	1	catch	점심
+1	1	catch	맞
+1	3	catch	단톡방
+1	3	catch	만들
+1	6	catch	확인
+1	5	catch	쉬는시간
+1	5	catch	수업
+1	5	catch	가봐
+2	1	catch	박스
+2	1	catch	해야징
+2	1	catch	신청
+2	3	catch	올려
+2	5	catch	15일
+2	5	catch	이번주
+2	6	catch	연체
+2	2	catch	신분증
+3	1	catch	예약
+3	2	catch	주문
+3	3	catch	카페
+3	4	catch	카드
+4	2	catch	파일
+4	5	catch	연락
+# 4. 흔한 말 (잡히긴 하되 따로 셈)
+2	6	common	자
+2	6	common	먹
+3	3	common	밤새
+3	6	common	일어나
+3	6	common	자# 5. labels.md에 없던 진짜 약속·할 일 (실행 결과를 보고 보충, 오탐에서 따로 셈)
+3	2	extra	찾아
+3	3	extra	전화
+3	3	extra	집중
+3	6	extra	11시
+4	3	extra	물어
+4	4	extra	봐줘
+3	1	extra	찍어
+3	5	extra	씻고
+4	2	extra	회비
+2	2	extra	시린
+2	3	extra	사장님
+3	1	extra	저녁
+3	5	extra	인증

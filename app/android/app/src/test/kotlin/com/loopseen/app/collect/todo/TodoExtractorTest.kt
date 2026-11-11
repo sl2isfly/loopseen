@@ -129,4 +129,45 @@ class TodoExtractorTest {
     fun questionBeforeLaughDropped() {
         assertTrue(phrases(a("이거 해야돼? ㅋㅋ")).isEmpty())
     }
+
+    @Test
+    fun doneOnlyClearsRelatedHits() {
+        // 다른 일 얘기인 "그건 다 했음"이 앞의 장학금 할 일을 지우지 않는다
+        val p = phrases(b("장학금 서류 냈어?"), a("아 맞다"), a("까먹었다"), b("근데 수강신청은 했음?"), a("그건 다 했음"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("장학금"))
+    }
+
+    @Test
+    fun timeWordWithBareHam() {
+        val p = phrases(b("너가 만들어서 초대해"), a("넹 이따 함"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("만들어서"))
+        assertTrue(phrases(a("그건 함")).isEmpty())
+    }
+
+    @Test
+    fun gamyeonDoegetda() {
+        assertEquals(1, phrases(a("그럼 수업끝나고 가면 되겠다")).size)
+        assertTrue(phrases(a("아 그렇게하면 되겠다")).isEmpty())
+    }
+
+    @Test
+    fun yajiNeedsTimeWord() {
+        assertEquals(1, phrases(a("아 이따 올려야지")).size)
+        assertTrue(phrases(a("내가 맡은 건 다 해야지")).isEmpty())
+    }
+
+    @Test
+    fun negAnswerLimits() {
+        assertTrue(phrases(a("아...다음학기는 아직 아님 ㅋㅋ")).isEmpty())
+        assertTrue(phrases(a("그날 사촌 결혼식 있다는걸 까먹음ㅠㅠ")).isEmpty())
+        assertTrue(phrases(a("까먹을 뻔")).isEmpty())
+        assertTrue(phrases(b("밥은"), a("아직")).isEmpty())
+    }
+
+    @Test
+    fun helpingIsNotTakingOver() {
+        assertEquals(1, phrases(a("알겠어 이번주 안에 낼게"), b("이번주 안에 못하면 내가 알려줄게")).size)
+    }
 }
