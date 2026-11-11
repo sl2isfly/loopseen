@@ -23,6 +23,9 @@ data class Node(
     val depth: Int,
     // 화면에 실제로 보이는지 (인스타 릴스처럼 다음 화면을 미리 만들어 두는 앱 때문에 필요)
     val visible: Boolean = true,
+    // 화면 좌우 좌표 (카톡 말풍선 내 것/상대 것 판정용). 모르면 -1
+    val left: Int = -1,
+    val right: Int = -1,
 ) {
     /** 패키지 접두어를 뺀 뷰 ID (예: "com.android.chrome:id/url_bar" → "url_bar") */
     val shortId: String? get() = id?.substringAfter(":id/")

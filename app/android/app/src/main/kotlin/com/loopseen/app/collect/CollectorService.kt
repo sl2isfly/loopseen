@@ -197,6 +197,8 @@ class CollectorService : AccessibilityService() {
 
     private fun collect(node: AccessibilityNodeInfo?, depth: Int, out: MutableList<Node>) {
         if (node == null || depth > 16 || out.size > 700) return
+        val bounds = android.graphics.Rect()
+        node.getBoundsInScreen(bounds)
         out += Node(
             node.text?.toString()?.takeIf { it.isNotBlank() },
             node.contentDescription?.toString()?.takeIf { it.isNotBlank() },
@@ -204,6 +206,8 @@ class CollectorService : AccessibilityService() {
             node.className?.toString(),
             depth,
             node.isVisibleToUser,
+            bounds.left,
+            bounds.right,
         )
         for (i in 0 until node.childCount) collect(node.getChild(i), depth + 1, out)
     }
