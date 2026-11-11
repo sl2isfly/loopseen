@@ -45,3 +45,31 @@ test('GET 405, 큰 본문 413, 거절은 name null, 위쪽 오류 502', async ()
   assert.deepEqual(await ref.json(), { name: null });
   assert.equal((await worker.fetch(req({ titles: ['a', 'b'] }), env, {}, fake({}, 529))).status, 502);
 });
+
+test('phrase는 다듬기 프롬프트로 부르고 {text}를 20자로 자름', async () => {
+  const r = await worker.fetch(req({ phrase: '내일 민수한테 과제 알려줘야 해' }), env, {},
+    fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: '민수에게 과제 알려주기 ' + '가'.repeat(30) }] }));
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.text.length, 20);
+  assert.ok(j.text.startsWith('민수에게 과제 알려주기'));
+  assert.equal(seen.body.messages[0].content, '내일 민수한테 과제 알려줘야 해');
+  assert.ok(!JSON.stringify(seen.body).includes('titles'));
+  assert.ok(seen.body.system.includes('~하기'));
+  assert.equal(seen.init.headers['x-api-key'], 'k');
+});
+
+test('phrase 거절은 text null', async () => {
+  const r = await worker.fetch(req({ phrase: '가나' }), env, {}, fake({ stop_reason: 'refusal', content: [] }));
+  assert.deepEqual(await r.json(), { text: null });
+});
+
+test('titles와 phrase 같이·둘 다 없음·41자·빈 문구·문자열 아님은 400, 모델 안 부름', async () => {
+  seen = null;
+  for (const b of [{ titles: ['a', 'b'], phrase: 'x' }, {}, { phrase: 'x'.repeat(41) }, { phrase: '  ' }, { phrase: 5 }]) {
+    assert.equal((await worker.fetch(req(b), env, {}, fake({}))).status, 400, JSON.stringify(b));
+  }
+  assert.equal(seen, null);
+  const ok = await worker.fetch(req({ phrase: 'x'.repeat(40) }), env, {}, fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'ok' }] }));
+  assert.equal(ok.status, 200);
+});
