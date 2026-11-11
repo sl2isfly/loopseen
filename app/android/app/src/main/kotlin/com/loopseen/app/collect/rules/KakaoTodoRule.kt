@@ -4,7 +4,9 @@ import com.loopseen.app.collect.Node
 import com.loopseen.app.collect.todo.Bubble
 
 // 카톡 대화 화면에서 말풍선 글자와 좌우(내 것/상대 것)만 읽는다. 저장·로그 안 함.
-// 말풍선 뷰 ID는 아직 실기기로 확인 전이라 id에 message/bubble이 든 글자 노드로 판정(Task 10에서 확인).
+// S25 실측(11-11): chat_log_recycler_list > bubble > message(TextView). 사진은 글자 없는 ImageView라 빠짐.
+// 내 것/상대 것은 글자 노드 왼쪽 끝으로: 내 말 left≈360, 상대 말 left≈170(프로필 사진 옆).
+// 가운데 기준은 긴 상대 말에서 512 vs 540으로 여유가 얇아서 안 씀.
 object KakaoTodoRule {
     private const val LIST_ID = "chat_log_recycler_list"
     private const val BROWSER_BAR_ID = "webview_navi_address_bar"
@@ -23,7 +25,7 @@ object KakaoTodoRule {
             if (!sid.contains("message") && !sid.contains("bubble")) continue
             val text = n.text?.takeIf { it.isNotBlank() } ?: continue
             if (n.left < 0 || n.right < 0) continue
-            out += Bubble(mine = (n.left + n.right) / 2 > screenW / 2, text = text)
+            out += Bubble(mine = n.left > screenW / 4, text = text)
         }
         return out
     }

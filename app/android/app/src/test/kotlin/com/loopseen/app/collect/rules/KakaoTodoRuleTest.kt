@@ -18,6 +18,12 @@ class KakaoTodoRuleTest {
         assertEquals(listOf("내말", "상대말"), bs!!.map { it.text })
     }
 
+    // S25 프로브 좌표: 긴 내 말 360-840, 긴 상대 말 170-855(가운데 512라 가운데 기준이면 아슬아슬)
+    @Test fun probeCoordinates() {
+        val bs = KakaoTodoRule.bubbles(listOf(list(), msg("긴 내 말", 360, 840), msg("긴 상대 말", 170, 855)), 1080)
+        assertEquals(listOf(true, false), bs!!.map { it.mine })
+    }
+
     @Test fun notChatScreen() {
         assertNull(KakaoTodoRule.bubbles(listOf(msg("x", 40, 400)), 1080))
         val bar = Node("a.com", null, "$k:id/webview_navi_address_bar", "android.widget.EditText", 5)

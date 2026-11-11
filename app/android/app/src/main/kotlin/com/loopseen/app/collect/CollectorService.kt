@@ -105,6 +105,12 @@ class CollectorService : AccessibilityService() {
             }
         }
 
+        // 개발용(디버그 빌드 + files/kakao_probe): 카톡 화면 구조만 로그. 글자는 길이만, 저장 안 함
+        if (evPkg == Apps.KAKAO && isDebuggable() && File(filesDir, "kakao_probe").exists()) {
+            val now = System.currentTimeMillis()
+            if (now - kakaoProbeAt >= THROTTLE_MS) { kakaoProbeAt = now; kakaoProbe() }
+        }
+
         // 민감 앱: 화면은 안 읽고 앱 전환 때 한 번만 앱+시간 기록 (세션이 끊기지 않게)
         if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) {
             // 말해 놓은 일: 토글이 켜져 있을 때만 대화 화면을 읽음 (꺼져 있으면 노드를 펼치지도 않음)
@@ -191,6 +197,31 @@ class CollectorService : AccessibilityService() {
             Log.d(DUMP_TAG, "${"  ".repeat(n.depth)}${if (n.visible) "" else "~"}[${n.cls?.substringAfterLast('.')}] id=${n.id?.substringAfter(":id/")} text=${n.text?.take(400)} desc=${n.desc?.take(400)}")
         }
         Log.d(DUMP_TAG, "=== END")
+    }
+
+    private var kakaoProbeAt = 0L
+    private fun isDebuggable() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    // 말풍선이 내 것/상대 것인지 구분할 단서(ID, 좌우 위치)만 본다. 글자 내용은 찍지 않음
+    private fun kakaoProbe() {
+        val root = rootInActiveWindow ?: return
+        if (root.packageName != Apps.KAKAO) return
+        Log.d(DUMP_TAG, "=== KAKAO PROBE")
+        val r = android.graphics.Rect()
+        var count = 0
+        fun walk(n: AccessibilityNodeInfo?, d: Int) {
+            if (n == null || d > 25 || count > 400) return
+            count++
+            n.getBoundsInScreen(r)
+            val t = n.text?.length ?: 0
+            val c = n.contentDescription?.length ?: 0
+            val id = n.viewIdResourceName?.substringAfter(":id/")
+            if (id != null || t > 0 || c > 0)
+                Log.d(DUMP_TAG, "${"  ".repeat(minOf(d, 14))}[${n.className?.toString()?.substringAfterLast('.')}] id=$id t=$t d=$c x=${r.left}-${r.right} y=${r.top}")
+            for (i in 0 until n.childCount) walk(n.getChild(i), d + 1)
+        }
+        walk(root, 0)
+        Log.d(DUMP_TAG, "=== END nodes=$count")
     }
 
     private fun db(): CaptureDb? {
