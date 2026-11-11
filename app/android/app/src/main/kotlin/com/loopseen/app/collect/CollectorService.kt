@@ -107,14 +107,14 @@ class CollectorService : AccessibilityService() {
 
         // 민감 앱: 화면은 안 읽고 앱 전환 때 한 번만 앱+시간 기록 (세션이 끊기지 않게)
         if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) {
+            // 말해 놓은 일: 토글이 켜져 있을 때만 대화 화면을 읽음 (꺼져 있으면 노드를 펼치지도 않음)
+            if (TodoPipeline.shouldReadChat(evPkg, isBrowserScreen(evPkg), todoOn)) readChat(type)
             if (sensitiveTimes && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evPkg != lastSensitivePkg) {
                 lastSensitivePkg = evPkg
                 save(Capture(evPkg, null, null, null, null, System.currentTimeMillis()))
             }
             return
         }
-            // 말해 놓은 일: 토글이 켜져 있을 때만 대화 화면을 읽음 (꺼져 있으면 노드를 펼치지도 않음)
-            if (TodoPipeline.shouldReadChat(evPkg, isBrowserScreen(evPkg), todoOn)) readChat(type)
         lastSensitivePkg = null
         if (evPkg !in enabled) return
 
@@ -136,12 +136,6 @@ class CollectorService : AccessibilityService() {
     // 카톡 토글이 켜져 있고 지금 인앱 브라우저 화면일 때만 true
     private fun isBrowserScreen(pkg: String) = pkg == Apps.KAKAO && kakaoBrowser && pkg in enabled
 
-    private fun read(evPkg: String) {
-        if (evPkg !in enabled) return
-        // 쓰로틀 뒤 다시 읽는 사이에 채팅으로 돌아갔을 수 있음
-        if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) return
-        val now = System.currentTimeMillis()
-        lastDumpAt = now
     // 대화 화면 읽기. 글자는 저장·로그 안 함, 로그는 개수만
     private fun readChat(type: Int) {
         val now = System.currentTimeMillis()
@@ -159,6 +153,12 @@ class CollectorService : AccessibilityService() {
         if (n > 0) Log.d(TAG, "todo n=$n bubbles=${nodes.count { it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }}")
     }
 
+    private fun read(evPkg: String) {
+        if (evPkg !in enabled) return
+        // 쓰로틀 뒤 다시 읽는 사이에 채팅으로 돌아갔을 수 있음
+        if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) return
+        val now = System.currentTimeMillis()
+        lastDumpAt = now
         val root = rootInActiveWindow ?: return
         // 이벤트 패키지가 아니라 실제로 읽은 루트의 패키지로 판정 (앱 전환 순간 어긋남 방지)
         val pkg = root.packageName?.toString() ?: return
