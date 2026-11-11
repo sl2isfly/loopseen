@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import net.zetetic.database.DatabaseErrorHandler
 import android.util.Log
+import com.loopseen.app.collect.todo.TodoDbLogic
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
@@ -35,6 +36,36 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
             generateSequence { if (cur.moveToNext()) cur.getString(1) else null }.any { it == "url" }
         }
         if (!has) db.execSQL("ALTER TABLE captures ADD COLUMN url TEXT")
+        // 카톡 "말해 놓은 일" 표 (Flutter open과 같은 문장)
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS todos(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, ts INTEGER NOT NULL,
+                state TEXT NOT NULL DEFAULT 'new', polished TEXT)"""
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS todos_ts ON todos(ts)")
+    }
+
+    // 같은 문구가 24시간 안에 이미 있으면 false
+    fun insertTodo(phrase: String, ts: Long): Boolean {
+        val db = writableDatabase
+        val latest = db.rawQuery("SELECT MAX(ts) FROM todos WHERE phrase = ?", arrayOf(phrase)).use { cur ->
+            if (cur.moveToFirst() && !cur.isNull(0)) cur.getLong(0) else null
+        }
+        if (TodoDbLogic.isDuplicate(latest, ts)) return false
+        db.insert("todos", null, ContentValues().apply { put("phrase", phrase); put("ts", ts) })
+        return true
+    }
+
+    // since 이후 new|seen 중 가장 최근 1개를 done으로. 바꾼 행 수(0 또는 1)
+    fun markRecentDone(since: Long): Int {
+        val db = writableDatabase
+        val rows = db.rawQuery(
+            "SELECT id, ts, state FROM todos WHERE ts >= ? AND state IN ('new','seen')", arrayOf(since.toString()),
+        ).use { cur ->
+            buildList { while (cur.moveToNext()) add(TodoDbLogic.Row(cur.getLong(0), cur.getLong(1), cur.getString(2))) }
+        }
+        val id = TodoDbLogic.pickRecentOpen(rows, since) ?: return 0
+        return db.update("todos", ContentValues().apply { put("state", "done") }, "id = ?", arrayOf(id.toString()))
     }
 
     private fun values(c: Capture) = ContentValues().apply {

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import 'capture.dart';
@@ -40,7 +41,19 @@ class CaptureRepository {
     // 서버가 지어준 작업 이름 캐시. key = 보낸 제목들(정렬) → 같은 제목 묶음은 다시 안 부름
     await _db!.execute('CREATE TABLE IF NOT EXISTS task_names(key TEXT PRIMARY KEY, name TEXT NOT NULL, at INTEGER NOT NULL)');
     await _db!.execute('CREATE TABLE IF NOT EXISTS app_prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    // 카톡에서 "말해 놓은 일" (Kotlin 수집기가 씀, state: new|seen|done|dismissed). Kotlin onOpen과 같은 문장
+    await _db!.execute(todosCreateSql);
+    await _db!.execute(todosIndexSql);
   }
+
+  /// 테스트용: 열린 DB를 직접 넣는다
+  @visibleForTesting
+  void attach(Database db) => _db = db;
+
+  static const todosCreateSql = '''CREATE TABLE IF NOT EXISTS todos(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, ts INTEGER NOT NULL,
+        state TEXT NOT NULL DEFAULT 'new', polished TEXT)''';
+  static const todosIndexSql = 'CREATE INDEX IF NOT EXISTS todos_ts ON todos(ts)';
 
   Future<String?> pref(String key) async =>
       (await _db!.query('app_prefs', where: 'key = ?', whereArgs: [key])).firstOrNull?['value'] as String?;
@@ -184,7 +197,10 @@ class CaptureRepository {
   /// [since] 이후 기록과 그 벡터·이어보기 상태를 지움. 지운 행 수
   Future<int> deleteSince(DateTime since) async {
     final n = await _db!.delete('captures', where: 'ts >= ?', whereArgs: [since.millisecondsSinceEpoch]);
-    await _db!.execute('DELETE FROM vectors WHERE capture_id NOT IN (SELECT id FROM captures)');
+    // todo 벡터(capture_id = todos.id)는 captures와 id 공간이 달라서 따로 정리
+    await _db!.execute("DELETE FROM vectors WHERE task <> 'todo' AND capture_id NOT IN (SELECT id FROM captures)");
+    await _db!.delete('todos', where: 'ts >= ?', whereArgs: [since.millisecondsSinceEpoch]);
+    await _db!.execute("DELETE FROM vectors WHERE task = 'todo' AND capture_id NOT IN (SELECT id FROM todos)");
     await _db!.execute('DELETE FROM task_state WHERE capture_id NOT IN (SELECT id FROM captures)');
     await _db!.delete('task_names'); // 이름은 제목에서 나온 거라 같이 지움 (다시 만들면 됨)
     return n;
@@ -192,7 +208,8 @@ class CaptureRepository {
 
   Future<void> deleteAll() async {
     await _db!.delete('captures');
-    await _db!.delete('vectors');
+    await _db!.delete('vectors'); // todo 벡터(task='todo')도 여기서 같이 지워짐
+    await _db!.delete('todos');
     await _db!.delete('task_state');
     await _db!.delete('task_names');
   }
