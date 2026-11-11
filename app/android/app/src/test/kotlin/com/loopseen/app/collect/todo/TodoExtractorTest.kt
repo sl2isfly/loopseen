@@ -1,0 +1,119 @@
+package com.loopseen.app.collect.todo
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TodoExtractorTest {
+    private fun a(t: String) = Bubble(true, t)
+    private fun b(t: String) = Bubble(false, t)
+    private fun phrases(vararg bs: Bubble) = TodoExtractor.scan(bs.toList()).hits.map { it.phrase }
+
+    @Test
+    fun objectInMine() {
+        assertEquals(listOf("도서관 책 반납해야 함"), phrases(a("아 맞다 나 도서관 책 반납해야 되는데")))
+    }
+
+    @Test
+    fun objectFromOther() {
+        val p = phrases(b("장학금 서류 냈어?"), a("아 맞다"), a("까먹었다"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("장학금 서류"))
+        assertTrue(p[0].endsWith("함"))
+    }
+
+    @Test
+    fun shortReplyTakesOther() {
+        val p = phrases(b("카페 예약은 했어?"), a("아직.."))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("카페 예약"))
+    }
+
+    @Test
+    fun postpone() {
+        val p = phrases(a("파일은 내가 이따 보낼게"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("파일"))
+    }
+
+    @Test
+    fun questionDropped() {
+        assertTrue(phrases(a("이거 언제까지 내야되지"), a("반품신청 먼저 앱에서 해야되는거지?")).isEmpty())
+    }
+
+    @Test
+    fun cancelDropped() {
+        assertTrue(phrases(a("그거 안 해도 된대 작년에 이미 냈다고")).isEmpty())
+    }
+
+    @Test
+    fun regretDropped() {
+        assertTrue(phrases(a("지난주에 했어야 했는데"), a("미리 확인할 걸")).isEmpty())
+    }
+
+    @Test
+    fun orderToOtherDropped() {
+        assertTrue(phrases(a("너 그거 오늘 해야 돼"), a("일요일까지 너 파트 올려줘")).isEmpty())
+    }
+
+    @Test
+    fun otherTakesIt() {
+        assertTrue(phrases(a("아 맞다 케이크도 있어야되는데"), b("그건 내가 사갈게")).isEmpty())
+    }
+
+    @Test
+    fun resolutionDropped() {
+        assertTrue(phrases(a("살빼야지 ㅋㅋ"), a("오늘부터 운동 시작할 거야")).isEmpty())
+    }
+
+    @Test
+    fun otherSignalIgnored() {
+        assertTrue(phrases(b("낼까지 하나 더 해야됨")).isEmpty())
+    }
+
+    @Test
+    fun retractSameScreen() {
+        assertTrue(phrases(a("시간표 확인해야대"), a("지금 볼게"), a("없어!! 토요일 비었다")).isEmpty())
+    }
+
+    @Test
+    fun flipLastWins() {
+        val p = phrases(b("영화 예매했어?"), a("그거 했어!!"), a("어.. 아직 안 했어"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("영화 예매"))
+    }
+
+    @Test
+    fun doneAtReported() {
+        val s = TodoExtractor.scan(listOf(a("지금 카톡 보냄")))
+        assertTrue(s.hits.isEmpty())
+        assertEquals(0, s.doneAt)
+    }
+
+    @Test
+    fun doneAtNullWhenNewHitFollows() {
+        val s = TodoExtractor.scan(listOf(a("그거 했어!!"), a("과제 해야 되는데")))
+        assertEquals(1, s.hits.size)
+        assertNull(s.doneAt)
+    }
+
+    @Test
+    fun commonCaught() {
+        val s = TodoExtractor.scan(listOf(a("이따 자야겠다")))
+        assertEquals(1, s.hits.size)
+        assertTrue(s.hits[0].common)
+    }
+
+    @Test
+    fun cutTo20() {
+        val p = phrases(a("아 맞다 내일까지 제출해야 하는 보고서 양식이랑 참고문헌 목록 그리고 발표자료 정리해야 되는데"))
+        assertEquals(1, p.size)
+        assertTrue(p[0].length <= TodoExtractor.PHRASE_MAX)
+    }
+
+    @Test
+    fun emptyOtherNoObject() {
+        assertTrue(phrases(b(""), a("해야하는데")).isEmpty())
+    }
+}
