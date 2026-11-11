@@ -79,6 +79,11 @@ class MainActivity : FlutterActivity() {
                 }
                 "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
                 "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
+                "getKakaoTodo" -> result.success(Prefs.kakaoTodo(this))
+                "setKakaoTodo" -> {
+                    Prefs.setKakaoTodo(this, call.argument<Boolean>("on") ?: false)
+                    result.success(null)
+                }
                 "getRemindDaily" -> result.success(Prefs.remindDaily(this))
                 "setRemindDaily" -> {
                     Prefs.setRemindDaily(this, call.argument<Boolean>("on") ?: true)

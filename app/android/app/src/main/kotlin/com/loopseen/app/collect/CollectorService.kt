@@ -9,6 +9,8 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.loopseen.app.collect.rules.KakaoBrowserRule
 import com.loopseen.app.collect.rules.Rules
+import com.loopseen.app.collect.todo.TodoPipeline
+import com.loopseen.app.collect.todo.TodoSink
 import java.io.File
 
 // legacy/a11y-probe의 ProbeAccessibilityService(v4) 흐름 기반. 덤프 로그 대신 추출 → 필터 → 저장.
@@ -32,6 +34,12 @@ class CollectorService : AccessibilityService() {
     private val stale = StaleWatch()
     private var enabled: Set<String> = emptySet()
     private var sensitiveTimes = true
+    private var todoOn = false
+    private var todoReadAt = 0L
+    private val todo = TodoPipeline(object : TodoSink {
+        override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
+        override fun markRecentDone(since: Long) = db()?.markRecentDone(since) ?: 0
+    })
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -42,6 +50,9 @@ class CollectorService : AccessibilityService() {
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
+        val on = Prefs.kakaoTodo(this)
+        if (!on) todo.onLeftChat()
+        todoOn = on
     }
 
     override fun onServiceConnected() {
@@ -53,6 +64,7 @@ class CollectorService : AccessibilityService() {
         dbRetryAt = 0L
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
+        todoOn = Prefs.kakaoTodo(this)
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
         // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
         val seeded = try {
@@ -76,6 +88,8 @@ class CollectorService : AccessibilityService() {
             type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return
         val evPkg = event.packageName?.toString() ?: return
         if (evPkg in Apps.ignored) return
+        // 카톡을 떠나면 대화에서 본 기록을 비움 (돌아오면 첫 화면으로 쳐서 옛 말풍선을 새것으로 착각하지 않게)
+        if (evPkg != Apps.KAKAO) todo.onLeftChat()
 
         // 카톡 인앱 브라우저인지는 주소창 뷰 ID가 있는지로만 판단 (ID로 찾기만 하고 채팅 화면 글자는 읽지 않음).
         // 화면 전환 이벤트의 className은 액티비티 이름일 때도, FrameLayout일 때도 있어서 못 믿음 (S25 실측).
@@ -99,6 +113,8 @@ class CollectorService : AccessibilityService() {
             }
             return
         }
+            // 말해 놓은 일: 토글이 켜져 있을 때만 대화 화면을 읽음 (꺼져 있으면 노드를 펼치지도 않음)
+            if (TodoPipeline.shouldReadChat(evPkg, isBrowserScreen(evPkg), todoOn)) readChat(type)
         lastSensitivePkg = null
         if (evPkg !in enabled) return
 
@@ -126,6 +142,23 @@ class CollectorService : AccessibilityService() {
         if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) return
         val now = System.currentTimeMillis()
         lastDumpAt = now
+    // 대화 화면 읽기. 글자는 저장·로그 안 함, 로그는 개수만
+    private fun readChat(type: Int) {
+        val now = System.currentTimeMillis()
+        // 채팅방이 바뀔 수 있는 화면 전환이면 본 기록을 비우고 새로 시작
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) todo.onLeftChat()
+        if (now - todoReadAt < THROTTLE_MS) return
+        todoReadAt = now
+        val root = rootInActiveWindow ?: return
+        if (root.packageName != Apps.KAKAO) return
+        val nodes = mutableListOf<Node>()
+        collect(root, 0, nodes)
+        val n = try {
+            todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now)
+        } catch (e: Exception) { Log.w(TAG, "todo failed", e); return }
+        if (n > 0) Log.d(TAG, "todo n=$n bubbles=${nodes.count { it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }}")
+    }
+
         val root = rootInActiveWindow ?: return
         // 이벤트 패키지가 아니라 실제로 읽은 루트의 패키지로 판정 (앱 전환 순간 어긋남 방지)
         val pkg = root.packageName?.toString() ?: return

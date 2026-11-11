@@ -17,6 +17,8 @@ class NativeBridge {
   static Future<void> setSensitiveTimes(bool on) => _control.invokeMethod('setSensitiveTimes', {'on': on});
 
   /// 하루 한 번(저녁 8시) 하다 만 일 알림 (기본 켬)
+  static Future<bool> kakaoTodo() async => (await _control.invokeMethod<bool>('getKakaoTodo')) ?? false;
+  static Future<void> setKakaoTodo(bool on) => _control.invokeMethod('setKakaoTodo', {'on': on});
   static Future<bool> remindDaily() async => (await _control.invokeMethod<bool>('getRemindDaily')) ?? true;
 
   static Future<void> setRemindDaily(bool on) => _control.invokeMethod('setRemindDaily', {'on': on});

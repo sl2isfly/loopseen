@@ -23,6 +23,14 @@ object Prefs {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(SENSITIVE_TIMES, on).apply()
     }
 
+    // 카톡 대화에서 "해야 할 일"만 뽑기 (기본 꺼짐). 꺼져 있으면 대화 화면 글자를 읽지 않음
+    fun kakaoTodo(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("kakao_todo", false)
+
+    fun setKakaoTodo(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("kakao_todo", on).apply()
+    }
+
     // 하루 한 번 하다 만 일 알림 (기본 켬)
     fun remindDaily(ctx: Context): Boolean =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("remind_daily", true)
