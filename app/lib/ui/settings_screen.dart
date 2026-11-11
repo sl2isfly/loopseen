@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
+import '../data/todo_repository.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_namer.dart';
+import '../logic/todo_polisher.dart';
 import '../logic/task_service.dart';
 import 'format.dart';
 import 'onboarding_screen.dart';
@@ -29,6 +31,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _sensitiveTimes = true;
   bool _remind = true;
   bool _naming = false;
+  bool _todoOn = false;
+  bool _polishOn = false;
   Set<String> _enabled = {};
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
@@ -64,6 +68,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final all = await widget.repo.countSince(DateTime.fromMillisecondsSinceEpoch(0));
     final timeOnly = await widget.repo.timeOnlyCount(now.subtract(_window));
     final naming = await widget.tasks.namer.enabled();
+    final todoOn = await NativeBridge.kakaoTodo();
+    final polishOn = await _polisher().enabled();
     if (mounted) {
       setState(() {
         _serviceOn = on;
@@ -76,9 +82,13 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _all = all;
         _timeOnly = timeOnly;
         _naming = naming;
+        _todoOn = todoOn;
+        _polishOn = polishOn;
       });
     }
   }
+
+  TodoPolisher _polisher() => TodoPolisher(TodoRepository(widget.repo.database), RelayPolishSource(), widget.repo);
 
   Future<void> _toggle(String pkg, bool on) async {
     final next = {..._enabled};
@@ -243,6 +253,59 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   }),
                 ]),
               ),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '말해 놓은 일',
+            children: [
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('카톡에서 말해 놓은 일 모으기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                        '카톡 대화 화면을 기기 안에서 읽고, 내가 \'해야 되는데\'·\'이따 할게\'처럼 말한 일만 짧은 문구(20자)와 시각으로 남겨요. '
+                        '대화 원문, 상대 말, 방·사람 이름은 남기지 않아요.',
+                        style: T.meta,
+                      ),
+                    ]),
+                  ),
+                  _switch(_todoOn, (v) async {
+                    await NativeBridge.setKakaoTodo(v);
+                    setState(() => _todoOn = v);
+                  }),
+                ]),
+              ),
+              if (_todoOn) ...[
+                const SizedBox(height: 8),
+                RowCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('AI로 문구 다듬기', style: T.body),
+                        const SizedBox(height: 3),
+                        Text(
+                          '남긴 문구 하나씩(최대 40자)을 서버(Claude)에 보내 더 읽기 좋게 고쳐요. 시각·상대·방 이름은 안 보내요. 끄면 아무것도 안 보내요.',
+                          style: T.meta,
+                        ),
+                        if (!namerConfigured) ...[
+                          const SizedBox(height: 6),
+                          Text('이 빌드엔 서버 연결이 없어서 쓸 수 없어요', style: T.meta.copyWith(color: T.text)),
+                        ],
+                      ]),
+                    ),
+                    _switch(_polishOn, (v) async {
+                      if (!namerConfigured) return;
+                      await _polisher().setEnabled(v);
+                      setState(() => _polishOn = v);
+                    }),
+                  ]),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: T.gap),

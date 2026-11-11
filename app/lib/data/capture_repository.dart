@@ -10,6 +10,9 @@ import 'capture.dart';
 class CaptureRepository {
   Database? _db;
 
+  /// 열린 DB (말해 놓은 일 등 다른 저장소가 같은 연결을 씀)
+  Database get database => _db!;
+
   /// [password]: Kotlin DbKey가 만든 키 (같은 파일을 수집기와 같이 엶)
   Future<void> open(String path, {required String password}) async {
     _db = await openDatabase(

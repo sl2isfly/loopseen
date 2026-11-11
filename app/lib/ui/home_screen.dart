@@ -6,6 +6,7 @@ import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_service.dart';
+import '../logic/todo_service.dart';
 import 'capture_list_screen.dart';
 import 'format.dart';
 import 'parts.dart';
@@ -13,6 +14,7 @@ import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'task_detail_screen.dart';
 import 'task_screen.dart';
+import 'todo_section.dart';
 import 'tokens.dart';
 
 /// 이어보기 홈. 질문: "지금 이어서 할 만한 하다 만 일은 뭐야?" → 가장 큰 것은 이어보기 첫 카드.
@@ -33,6 +35,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _serviceOn = true;
   bool _showAll = false;
   StreamSubscription<int>? _sub;
+  late final TodoService _todoSvc = TodoService(widget.repo, widget.embed);
+  TodoView _todo = TodoView.empty;
 
   @override
   void initState() {
@@ -69,9 +73,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // 보이는 작업만 이름 받기 (설정에서 켰을 때만, 실패하면 대표 제목 그대로)
       final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
       if (named > 0 && mounted) setState(() {});
+      await _loadTodos();
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
+  }
+
+  // 말해 놓은 일: 토글이 켜져 있을 때만. 보여 준 뒤 새로 잡힘 표시는 '봄'으로 바꿈
+  Future<void> _loadTodos() async {
+    try {
+      final groups = await widget.tasks.load();
+      final fg = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+      final v = await _todoSvc.load(groups, foreground: fg);
+      if (!mounted) return;
+      setState(() => _todo = v);
+      final fresh = [for (final t in v.items) if (t.state == 'new') t.id];
+      if (fresh.isNotEmpty) await _todoSvc.repo.markSeen(fresh);
+    } catch (_) {
+      // 이 칸만 못 그림. 홈은 그대로
+    }
+  }
+
+  Future<void> _todoState(int id, String state) async {
+    await _todoSvc.repo.setState(id, state);
+    if (!mounted) return;
+    setState(() => _todo = TodoView([for (final t in _todo.items) if (t.id != id) t], _todo.links));
+  }
+
+  Future<void> _openTodoTask(int id) async {
+    final g = _todo.links[id];
+    if (g == null) return;
+    final u = await widget.tasks.detailOf(g);
+    if (mounted) _push(TaskDetailScreen(task: u, tasks: widget.tasks));
   }
 
   Future<HomeData> _show({required bool force}) async {
@@ -180,6 +213,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               _counts(d),
               SizedBox(height: 20),
               _resume(d),
+              if (_todo.items.isNotEmpty) ...[
+                SizedBox(height: T.gap),
+                TodoSection(
+                  items: _todo.items,
+                  links: {for (final e in _todo.links.entries) e.key: e.value.label},
+                  onDone: (id) => _todoState(id, 'done'),
+                  onDismiss: (id) => _todoState(id, 'dismissed'),
+                  onOpenTask: _openTodoTask,
+                ),
+              ],
               if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],
             ],
           ],

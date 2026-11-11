@@ -3,6 +3,7 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 
 import '../data/capture_repository.dart';
+import 'default_means.dart';
 import 'search_eval.dart';
 import 'search_rank.dart';
 import 'title_clean.dart';
@@ -72,6 +73,13 @@ class EmbeddingService extends ChangeNotifier {
 
   /// 짧은 문구(말해 놓은 일 등) 하나의 질의 벡터
   Future<List<double>> embedQuery(String text) => _embed(text, TaskType.retrievalQuery);
+
+  /// 묶기·검색과 같은 방식의 평균(기록이 없으면 기본 평균)
+  Future<Float32List> meanVec() async {
+    final docs = await _docs();
+    if (docs.isEmpty) return Float32List.fromList(defaultMeanAll);
+    return Float32List.fromList(docMean(docs).toList());
+  }
 
   /// 벡터 없는 행을 채운다. 같은 제목은 한 번만 계산 (쇼츠 다시 보기 등으로 같은 제목이 많음).
   Future<void> index() async {
