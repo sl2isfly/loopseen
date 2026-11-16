@@ -55,18 +55,34 @@ class TodoModelHookTest {
 
     @Test
     fun modelTodoBareTakesOther() {
-        TodoExtractor.classifier = Fake { todo }
-        val s = scan(b("과제 냈어?"), a("ㅇㅇ 해야겟숨"))
+        val f = Fake { todo }
+        TodoExtractor.classifier = f
+        val s = scan(b("과제 냈어?"), a("해야뎀"))
         assertEquals(1, s.hits.size)
         assertTrue(s.hits[0].phrase.contains("과제"))
+        assertTrue(s.why.endsWith("M"))
+        assertTrue(f.calls > 0)
     }
 
     @Test
     fun modelTodoNoObjectNoHit() {
-        TodoExtractor.classifier = Fake { todo }
-        val s = scan(a("해야겟숨"))
+        val f = Fake { todo }
+        TodoExtractor.classifier = f
+        val s = scan(a("해야뎀"))
         assertTrue(s.hits.isEmpty())
-        assertTrue(s.why.contains("E"))
+        assertEquals("0E", s.why)
+        assertTrue(f.calls > 0)
+    }
+
+    @Test
+    fun modelTodoEmptyWordsTakesOther() {
+        val f = Fake { todo }
+        TodoExtractor.classifier = f
+        val s = scan(b("과제 냈어?"), a("알겠어"))
+        assertEquals(1, s.hits.size)
+        assertTrue(s.hits[0].phrase.contains("과제"))
+        assertTrue(s.why.endsWith("M"))
+        assertTrue(f.calls > 0)
     }
 
     @Test
