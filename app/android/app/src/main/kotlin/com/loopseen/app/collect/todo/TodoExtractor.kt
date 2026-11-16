@@ -8,8 +8,30 @@ data class Bubble(val mine: Boolean, val text: String)
 /** at = 신호가 든 내 말풍선 인덱스. common = 자/먹/씻 같은 흔한 말(빼지 않고 잡되 표시만). */
 data class Hit(val phrase: String, val at: Int, val common: Boolean)
 
-/** doneAt = 마지막 완료 신호가 든 내 말풍선 인덱스(그 뒤에 새 hit이 없을 때만, 아니면 null). */
-data class Scan(val hits: List<Hit>, val doneAt: Int?, val why: String = "")
+/**
+ * 완료 신호 하나(at = 내 말풍선 인덱스). 낱말은 메모리에서만 쓰고 저장·로그 안 함(toString에도 안 나옴).
+ * bare = 완료 말에 제 낱말이 없음("샀어"·"다 했으").
+ */
+class DoneSig internal constructor(val at: Int, private val ctx: List<String>, private val own: List<String>) {
+    val bare: Boolean get() = own.isEmpty()
+    /** 완료 말·바로 앞 상대 말과 낱말이 겹치나(clearDone과 같은 판정, 한 글자 낱말은 문구의 낱말과 통째로 같을 때만). */
+    fun mentions(phrase: String): Boolean = mentionsIn(phrase, ctx) || own.any { it.length == 1 && it in phrase.split(" ") }
+    /** 화면 밖으로 넘어간 저장 문구를 닫아도 되나: 낱말이 겹치거나 맨 "샀어"류. */
+    fun closes(phrase: String): Boolean = bare || mentions(phrase)
+    override fun toString() = "DoneSig(at=$at, bare=$bare)"
+}
+
+/**
+ * doneAt = 마지막 완료 신호가 든 내 말풍선 인덱스(그 뒤에 새 hit이 없을 때만, 아니면 null).
+ * cleared/clearedAt = 완료 말이 지운 hit 문구와 그 완료 말 인덱스(hits와 같은 문구 → 저장된 todos.phrase와 같음).
+ * taken/takenAt = 상대가 가져가서 빠진 내 할 일 문구와 그 상대 말 인덱스. dones = 완료 신호 전부.
+ */
+data class Scan(
+    val hits: List<Hit>, val doneAt: Int?, val why: String = "",
+    val cleared: List<String> = emptyList(), val clearedAt: List<Int> = emptyList(),
+    val taken: List<String> = emptyList(), val takenAt: List<Int> = emptyList(),
+    val dones: List<DoneSig> = emptyList(),
+)
 
 // ---- 튜닝용 목록 (신호·빼기 단어) ----
 private val REGRET = Regex("했어야|할\\s?걸|할\\s?껄")
@@ -68,15 +90,19 @@ private fun tokenize(s: String): List<String> =
         .map { it.trim { c -> c in ".!?~,…ㅋㅎㅠㅜ" } }
         .filter { it.isNotEmpty() }
 
-private fun isDone(t: String): Boolean {
-    if (DONE_WORD.containsMatchIn(t)) return true
-    for (tk in tokenize(t.replace(Regex("(사|갔다)\\s+왔"), "$1왔"))) {
-        val m = DONE_STEM.find(tk) ?: continue
-        val end = m.groupValues[2].takeWhile { it in '가'..'힣' }
-        if (end.length <= 4 && !DONE_BAD_END.containsMatchIn(end)) return true
-    }
-    return false
+private fun doneTokens(t: String): List<String> = tokenize(t.replace(Regex("(사|갔다)\\s+왔"), "$1왔"))
+
+private fun isDoneToken(tk: String): Boolean {
+    if (DONE_WORD.containsMatchIn(tk)) return true
+    val m = DONE_STEM.find(tk) ?: return false
+    val end = m.groupValues[2].takeWhile { it in '가'..'힣' }
+    return end.length <= 4 && !DONE_BAD_END.containsMatchIn(end)
 }
+
+private fun isDone(t: String): Boolean = DONE_WORD.containsMatchIn(t) || doneTokens(t).any { isDoneToken(it) }
+
+/** 완료 말에 붙어도 "무슨 일"을 말하지 않는 낱말("다 했어"·"방금 샀어"). */
+private val DONE_ADVERB = setOf("다", "방금", "벌써", "드디어", "겨우", "결국", "아까", "무사히", "잘", "이미")
 
 private fun clean(tokens: List<String>): List<String> =
     tokens.filter { it !in FILLERS }
@@ -172,12 +198,26 @@ private fun fromOther(bubbles: List<Bubble>, i: Int): Pair<String, Boolean>? {
  * 완료 신호(i번째 말풍선)가 지우는 hit: 그 사이에 상대 말이 없이 이어진 내 말풍선들의 hit, 또는 완료 말·바로 앞 상대 말과 낱말이 겹치는 hit.
  * (다른 일 얘기인 "그건 다 했음"이 앞의 할 일을 전부 지우지 않게.)
  */
-private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int) {
+private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int): List<String> {
+    val (runStart, ctx) = doneContext(bubbles, i)
+    val gone = hits.filter { h -> h.at >= runStart || mentionsIn(h.phrase, ctx) }
+    hits.removeAll(gone)
+    return gone.map { it.phrase }
+}
+
+/** 완료 말(i)이 이어진 내 말풍선들의 시작과, 완료 말·그 앞 상대 말의 낱말(두 글자 이상). */
+private fun doneContext(bubbles: List<Bubble>, i: Int): Pair<Int, List<String>> {
     var runStart = i
     while (runStart > 0 && bubbles[runStart - 1].mine) runStart--
     val before = bubbles.getOrNull(runStart - 1)?.takeIf { !it.mine }?.text ?: ""
-    val ctx = clean(tokenize(bubbles[i].text + " " + before)).filter { it.length >= 2 }
-    hits.removeAll { h -> h.at >= runStart || ctx.any { w -> w != "해야" && h.phrase.contains(w) } }
+    return runStart to clean(tokenize(bubbles[i].text + " " + before)).filter { it.length >= 2 }
+}
+
+private fun mentionsIn(phrase: String, ctx: List<String>): Boolean = ctx.any { w -> w != "해야" && phrase.contains(w) }
+
+private fun doneSig(bubbles: List<Bubble>, i: Int): DoneSig {
+    val own = clean(doneTokens(bubbles[i].text)).filter { !isDoneToken(it) && it !in DONE_ADVERB }
+    return DoneSig(i, doneContext(bubbles, i).second, own)
 }
 
 object TodoExtractor {
@@ -197,6 +237,9 @@ object TodoExtractor {
         val bubbles = input.map { it.copy(text = norm(it.text)) }
         val hits = ArrayList<Hit>()
         var doneAt: Int? = null
+        val cleared = ArrayList<String>(); val clearedAt = ArrayList<Int>()
+        val taken = ArrayList<String>(); val takenAt = ArrayList<Int>()
+        val dones = ArrayList<DoneSig>()
         val why = StringBuilder()
         for ((i, b) in bubbles.withIndex()) {
             if (!b.mine) continue
@@ -229,7 +272,8 @@ object TodoExtractor {
                 if (prev.size > 3) { why.append("${i}L "); continue } // 긴 말은 대답이 아니라 이야기(예: "~있다는걸 까먹음")
             } else {
                 if (isDone(t)) {
-                    clearDone(hits, bubbles, i)
+                    for (p in clearDone(hits, bubbles, i)) { cleared += p; clearedAt += i }
+                    dones += doneSig(bubbles, i)
                     doneAt = i
                     why.append("${i}D ")
                 } else why.append("${i}- ")
@@ -244,11 +288,17 @@ object TodoExtractor {
             }) ?: run { why.append("${i}E "); null } ?: continue
 
             val next = bubbles.getOrNull(i + 1)
-            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) { why.append("${i}T "); continue }
+            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) {
+                taken += built.first; takenAt += i + 1
+                why.append("${i}T "); continue
+            }
             hits.add(Hit(built.first, i, built.second))
             why.append("${i}H ")
         }
         val d = doneAt
-        return Scan(hits, if (d != null && hits.none { it.at > d }) d else null, why.toString().trim())
+        return Scan(
+            hits, if (d != null && hits.none { it.at > d }) d else null, why.toString().trim(),
+            cleared, clearedAt, taken, takenAt, dones,
+        )
     }
 }

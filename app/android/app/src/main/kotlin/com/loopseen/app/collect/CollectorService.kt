@@ -39,7 +39,8 @@ class CollectorService : AccessibilityService() {
     private var todoTrailing = false
     private val todo = TodoPipeline(object : TodoSink {
         override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
-        override fun markRecentDone(since: Long) = db()?.markRecentDone(since) ?: 0
+        override fun closeByPhrases(phrases: List<String>, state: String, since: Long) =
+            db()?.closeTodos(phrases, state, since) ?: 0
     })
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null

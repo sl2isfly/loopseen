@@ -13,6 +13,10 @@ import 'onboarding_screen.dart';
 import 'parts.dart';
 import 'tokens.dart';
 
+/// 기록 지우기 줄의 개수 글자. 말해 놓은 일이 0개면 뒷부분은 뺌.
+String deleteCountText(int captures, int todos) =>
+    todos == 0 ? '기록 $captures개' : '기록 $captures개 · 말해 놓은 일 $todos개';
+
 /// 수집 설정. 토글마다 그 설정이 만든 것(최근 14일 기록 수·마지막 시각)을 옆에 보여줌 (taste-skill §8.2).
 /// 지우기는 맨 끝 따로, 몇 개를 지우는지 말하고 확인받음.
 class SettingsScreen extends StatefulWidget {
@@ -36,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Set<String> _enabled = {};
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
+  int _hourTodo = 0, _todayTodo = 0, _allTodo = 0;
 
   @override
   void initState() {
@@ -66,6 +71,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final hour = await widget.repo.countSince(now.subtract(const Duration(hours: 1)));
     final today = await widget.repo.countSince(dayOf(now));
     final all = await widget.repo.countSince(DateTime.fromMillisecondsSinceEpoch(0));
+    final hourTodo = await widget.repo.todoCountSince(now.subtract(const Duration(hours: 1)));
+    final todayTodo = await widget.repo.todoCountSince(dayOf(now));
+    final allTodo = await widget.repo.todoCountSince(DateTime.fromMillisecondsSinceEpoch(0));
     final timeOnly = await widget.repo.timeOnlyCount(now.subtract(_window));
     final naming = await widget.tasks.namer.enabled();
     final todoOn = await NativeBridge.kakaoTodo();
@@ -80,6 +88,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _hour = hour;
         _today = today;
         _all = all;
+        _hourTodo = hourTodo;
+        _todayTodo = todayTodo;
+        _allTodo = allTodo;
         _timeOnly = timeOnly;
         _naming = naming;
         _todoOn = todoOn;
@@ -97,19 +108,22 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     setState(() => _enabled = next);
   }
 
-  Future<void> _delete(String what, int count, Future<void> Function() run) async {
-    if (count == 0) return;
+  Future<void> _delete(String what, int count, int todos, Future<void> Function() run) async {
+    if (count + todos == 0) return;
+    final total = count + todos;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('$what 지울까요?'),
-        content: Text('수집 기록 $count개와 그 검색용 정보를 이 폰에서 지워요. 되돌릴 수 없어요.'),
+        content: Text(todos == 0
+            ? '수집 기록 $count개와 그 검색용 정보를 이 폰에서 지워요. 되돌릴 수 없어요.'
+            : '수집 기록 $count개, 말해 놓은 일 $todos개와 그 검색용 정보를 이 폰에서 지워요. 되돌릴 수 없어요.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: T.negative),
-            child: Text('$count개 지우기'),
+            child: Text('$total개 지우기'),
           ),
         ],
       ),
@@ -118,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await run();
     widget.tasks.invalidate();
     await _load();
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$count개 지웠어요')));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$total개 지웠어요')));
   }
 
   String _statLine(String pkg, bool on, DateTime now) {
@@ -358,9 +372,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           const SizedBox(height: 4),
           Text('지운 기록은 되돌릴 수 없어요. 수집 설정은 그대로예요.', style: T.meta),
           const SizedBox(height: 8),
-          _deleteRow('최근 1시간', _hour, () => widget.repo.deleteSince(now.subtract(const Duration(hours: 1)))),
-          _deleteRow('오늘 기록', _today, () => widget.repo.deleteSince(dayOf(now))),
-          _deleteRow('전체 기록', _all, widget.repo.deleteAll),
+          _deleteRow('최근 1시간', _hour, _hourTodo, () => widget.repo.deleteSince(now.subtract(const Duration(hours: 1)))),
+          _deleteRow('오늘 기록', _today, _todayTodo, () => widget.repo.deleteSince(dayOf(now))),
+          _deleteRow('전체 기록', _all, _allTodo, widget.repo.deleteAll),
         ],
       ),
     );
@@ -371,14 +385,20 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         Expanded(child: Text(v, style: T.meta)),
       ]);
 
-  Widget _deleteRow(String what, int count, Future<void> Function() run) => SizedBox(
+  Widget _deleteRow(String what, int count, int todos, Future<void> Function() run) => SizedBox(
         height: 48,
         child: Row(children: [
           Expanded(child: Text(what, style: T.body)),
-          Text('$count개', style: T.meta.copyWith(fontFeatures: T.tabular)),
+          Flexible(
+            flex: 2,
+            child: Text(deleteCountText(count, todos),
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: T.meta.copyWith(fontFeatures: T.tabular)),
+          ),
           const SizedBox(width: 8),
           TextButton(
-            onPressed: count == 0 ? null : () => _delete(what, count, () async => run()),
+            onPressed: count + todos == 0 ? null : () => _delete(what, count, todos, () async => run()),
             style: TextButton.styleFrom(foregroundColor: T.negative, minimumSize: const Size(56, 44)),
             child: const Text('지우기'),
           ),

@@ -6,15 +6,20 @@ import com.loopseen.app.collect.rules.KakaoTodoRule
 
 interface TodoSink {
     fun insert(phrase: String, ts: Long): Boolean
-    fun markRecentDone(since: Long): Int
+    /** 그 문구들 중 since 이후 열린(new|seen) 행을 state(done|dismissed)로. 바꾼 행 수 */
+    fun closeByPhrases(phrases: List<String>, state: String, since: Long): Int
 }
 
 // 카톡 대화 화면 → 말풍선 → 새 말풍선의 "해야 할 일"만 저장. 대화 글자는 저장·로그 안 함(phrase만 저장).
 class TodoPipeline(private val sink: TodoSink) {
     private val seen = TodoSeen()
+    /** 이 방에서 저장(또는 다시 말)한 문구, 오래된 것부터. 방이 바뀌면 비움. 메모리만. */
+    private val roomSaved = ArrayList<String>()
 
     companion object {
-        private const val DONE_WINDOW_MS = 10 * 60_000L
+        // 닫기 창: 저장 중복 창(24시간)과 같게. 다시 말하면 행 시각이 갱신됨
+        private const val CLOSE_WINDOW_MS = TodoDbLogic.DEDUP_WINDOW_MS
+        private const val ROOM_SAVED_MAX = 5
 
         // 토글이 꺼져 있으면 대화 화면 글자를 아예 읽지 않는다
         fun shouldReadChat(pkg: String, browser: Boolean, todoOn: Boolean): Boolean =
@@ -29,8 +34,10 @@ class TodoPipeline(private val sink: TodoSink) {
     /** 저장한 개수. 대화 화면이 아니면 0 (그리고 본 기록을 비움) */
     fun onChatScreen(nodes: List<Node>, screenW: Int, now: Long): Int {
         val bubbles = KakaoTodoRule.bubbles(nodes, screenW)
-        if (bubbles == null) { seen.reset(); return 0 }
+        if (bubbles == null) { onLeftChat(); return 0 }
         val fresh = seen.fresh(bubbles)
+        // 앞 화면과 겹치는 말풍선이 하나도 없으면 다른 방으로 바로 넘어간 것일 수 있음 → 이 방 기억 비움
+        if (seen.disjoint) roomSaved.clear()
         lastFresh = fresh.size; lastHits = 0
         val mine = bubbles.joinToString("") { if (it.mine) "M" else "o" }
         lastDebug = "mine=$mine fresh=${fresh.sorted()}"
@@ -41,10 +48,42 @@ class TodoPipeline(private val sink: TodoSink) {
         lastDebug += " at=${scan.hits.map { it.at }} done=${scan.doneAt} why=[${scan.why}]" +
             (lastMine?.let { " last{${TodoExtractor.shape(it)}}" } ?: "")
         var saved = 0
-        for (h in scan.hits) if (h.at in fresh && sink.insert(h.phrase, now)) saved++
-        if (scan.doneAt != null && scan.doneAt in fresh) sink.markRecentDone(now - DONE_WINDOW_MS)
+        for (h in scan.hits) if (h.at in fresh) {
+            if (sink.insert(h.phrase, now)) saved++
+            remember(h.phrase)
+        }
+
+        // 완료: 새 완료 말이 지운 hit 문구만
+        val done = LinkedHashSet<String>()
+        scan.cleared.forEachIndexed { k, p -> if (scan.clearedAt[k] in fresh) done += p }
+        // 할 일이 화면 밖(스크롤)일 때: 이 방에서 저장한 문구 중 완료 말과 낱말이 겹치는 것, 맨 "샀어"면 가장 최근 1개
+        val onScreen = scan.hits.map { it.phrase }.toSet() + scan.cleared + scan.taken
+        var fallback = 0
+        for (d in scan.dones) {
+            if (d.at !in fresh || d.at in scan.clearedAt) continue
+            val cand = roomSaved.filter { it !in onScreen && it !in done }
+            val pick = if (d.bare) listOfNotNull(cand.lastOrNull()) else cand.filter { d.mentions(it) }
+            done += pick; fallback += pick.size
+        }
+        // 상대가 가져감: 새 상대 말이 가져간 문구만
+        val taken = LinkedHashSet<String>()
+        scan.taken.forEachIndexed { k, p -> if (scan.takenAt[k] in fresh) taken += p }
+
+        val since = now - CLOSE_WINDOW_MS
+        if (done.isNotEmpty()) { sink.closeByPhrases(done.toList(), "done", since); roomSaved.removeAll(done) }
+        if (taken.isNotEmpty()) { sink.closeByPhrases(taken.toList(), "dismissed", since); roomSaved.removeAll(taken) }
+        lastDebug += " close=${done.size}/${taken.size} fb=$fallback"
         return saved
     }
 
-    fun onLeftChat() = seen.reset()
+    private fun remember(phrase: String) {
+        roomSaved.remove(phrase)
+        roomSaved += phrase
+        while (roomSaved.size > ROOM_SAVED_MAX) roomSaved.removeAt(0)
+    }
+
+    fun onLeftChat() {
+        seen.reset()
+        roomSaved.clear()
+    }
 }

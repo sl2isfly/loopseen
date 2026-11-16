@@ -7,23 +7,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TodoPipelineTest {
+    private data class Close(val phrases: List<String>, val state: String, val since: Long)
     private class FakeSink : TodoSink {
         val inserted = ArrayList<String>()
-        var done = 0
+        val closes = ArrayList<Close>()
         override fun insert(phrase: String, ts: Long): Boolean { inserted += phrase; return true }
-        override fun markRecentDone(since: Long): Int { done++; return 1 }
+        override fun closeByPhrases(phrases: List<String>, state: String, since: Long): Int {
+            closes += Close(phrases, state, since); return phrases.size
+        }
     }
 
     private val W = 1000
+    private val DAY = 24L * 60 * 60 * 1000
     private fun list() = Node(null, null, "com.kakao.talk:id/chat_log_recycler_list", "RecyclerView", 3)
     // mine=false → 왼쪽(상대), true → 오른쪽(나)
     private fun msg(mine: Boolean, t: String) =
         Node(t, null, "com.kakao.talk:id/message", "TextView", 5, true, if (mine) 600 else 50, if (mine) 950 else 400)
     private fun screen(vararg m: Pair<Boolean, String>) = listOf(list()) + m.map { msg(it.first, it.second) }
+    private fun phrase(t: String) = TodoExtractor.scan(listOf(Bubble(true, t))).hits.single().phrase
+    private val notChat = listOf(Node("친구", null, null, null, 1))
 
     private val a = false to "오늘 뭐해?"
     private val ask = true to "도서관 책 반납해야 되는데"
     private val done = true to "반납했다"
+    private val uyu = true to "우유 사야 돼"
 
     @Test fun firstScreenSavesNothing() {
         val s = FakeSink()
@@ -43,7 +50,73 @@ class TodoPipelineTest {
         p.onChatScreen(screen(a), W, 1000)
         p.onChatScreen(screen(a, ask), W, 2000)
         p.onChatScreen(screen(a, ask, done), W, 3000)
-        assertEquals(1, s.done)
+        assertEquals(listOf(Close(listOf(phrase(ask.second)), "done", 3000 - DAY)), s.closes)
+    }
+
+    // 1. 방 A "우유 사야 돼" 저장 → 방 바꿈 → 방 B "응 먹었어" → 아무것도 안 닫음
+    @Test fun unrelatedDoneOtherRoomClosesNothing() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.onChatScreen(screen(a), W, 1000)
+        assertEquals(1, p.onChatScreen(screen(a, uyu), W, 2000))
+        p.onChatScreen(notChat, W, 3000)
+        val b = false to "밥 먹었어?"
+        p.onChatScreen(screen(b), W, 4000)
+        p.onChatScreen(screen(b, true to "응 먹었어"), W, 5000)
+        assertTrue(s.closes.isEmpty())
+    }
+
+    // 1-1. 목록 화면 없이 다른 방으로 바로 넘어가도(알림 눌러 들어감) 앞 방 할 일을 안 닫음
+    @Test fun unrelatedDoneAfterDirectRoomJumpClosesNothing() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, uyu), W, 2000)
+        val b = false to "밥 먹었어?"
+        p.onChatScreen(screen(b), W, 4000)
+        p.onChatScreen(screen(b, true to "응 먹었어"), W, 5000)
+        assertTrue(s.closes.isEmpty())
+    }
+
+    // 2. 같은 읽기 안 hit+완료: 그 문구만 닫고 다른 행은 안 건드림
+    @Test fun hitAndDoneSameReadClosesOnlyThat() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val hw = true to "과제 내야 돼"
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, hw), W, 2000)
+        p.onChatScreen(screen(a, hw, false to "ㅇㅋ", uyu, true to "우유 샀어"), W, 3000)
+        assertEquals(listOf(phrase(hw.second)), s.inserted)
+        assertEquals(listOf(Close(listOf(phrase(uyu.second)), "done", 3000 - DAY)), s.closes)
+    }
+
+    // 3. 두 번 읽기: 내 말만 → 저장, 다음 읽기에 상대 "내가 사갈게" → dismissed
+    @Test fun takenInLaterReadDismisses() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val tissue = true to "휴지 사가야 돼"
+        p.onChatScreen(screen(a), W, 1000)
+        assertEquals(1, p.onChatScreen(screen(a, tissue), W, 2000))
+        p.onChatScreen(screen(a, tissue, false to "내가 사갈게"), W, 60_000)
+        assertEquals(listOf(Close(listOf(phrase(tissue.second)), "dismissed", 60_000 - DAY)), s.closes)
+    }
+
+    // 4. 스크롤로 할 일이 화면 밖: 같은 방 "샀으"만 보여도 그 문구를 닫음
+    @Test fun doneAfterScrollClosesSavedPhrase() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val o1 = false to "ㅇㅋ"; val o2 = false to "근데"
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, uyu), W, 2000)
+        p.onChatScreen(screen(a, uyu, o1, o2), W, 3000)
+        p.onChatScreen(screen(o1, o2, true to "샀으"), W, 4000)
+        assertEquals(listOf(Close(listOf(phrase(uyu.second)), "done", 4000 - DAY)), s.closes)
+    }
+
+    // 4-1. 같은 방이어도 다른 일 얘기인 완료 말("빵 먹었어")은 화면 밖 할 일을 안 닫음
+    @Test fun unrelatedWordedDoneAfterScrollClosesNothing() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val o1 = false to "ㅇㅋ"; val o2 = false to "근데"
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, uyu), W, 2000)
+        p.onChatScreen(screen(a, uyu, o1, o2), W, 3000)
+        p.onChatScreen(screen(o1, o2, true to "빵 먹었어"), W, 4000)
+        assertTrue(s.closes.isEmpty())
     }
 
     @Test fun leftChatResets() {
@@ -58,7 +131,7 @@ class TodoPipelineTest {
     @Test fun nonChatScreenReturnsZeroAndResets() {
         val s = FakeSink(); val p = TodoPipeline(s)
         p.onChatScreen(screen(a), W, 1000)
-        assertEquals(0, p.onChatScreen(listOf(Node("친구", null, null, null, 1)), W, 1500))
+        assertEquals(0, p.onChatScreen(notChat, W, 1500))
         assertEquals(0, p.onChatScreen(screen(a, ask), W, 2000))
     }
 

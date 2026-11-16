@@ -16,17 +16,22 @@ class TodoDbTest {
         assertFalse(TodoDbLogic.isDuplicate(t0, t0 + 25 * h))
     }
 
-    @Test fun markRecentDoneOnlyLatest() {
+    // 문구로 닫기: 그 문구들 중 since 이후 열린(new|seen) 행만
+    @Test fun closeByPhrasesWhere() {
+        val (where, args) = TodoDbLogic.closeWhere(listOf("우유 사야 함", "휴지 사가야 함"), 500)
+        assertEquals("phrase IN (?,?) AND ts >= ? AND state IN ('new','seen')", where)
+        assertEquals(listOf("우유 사야 함", "휴지 사가야 함", "500"), args.toList())
         val rows = listOf(
-            TodoDbLogic.Row(1, 100, "new"),
-            TodoDbLogic.Row(2, 200, "seen"),
-            TodoDbLogic.Row(3, 300, "done"),
-            TodoDbLogic.Row(4, 50, "new"),
-            TodoDbLogic.Row(5, 400, "dismissed"),
+            TodoDbLogic.Row(1, 600, "new", "우유 사야 함"),
+            TodoDbLogic.Row(2, 600, "seen", "휴지 사가야 함"),
+            TodoDbLogic.Row(3, 600, "new", "과제 내야 함"),
+            TodoDbLogic.Row(4, 400, "new", "우유 사야 함"),
+            TodoDbLogic.Row(5, 600, "done", "우유 사야 함"),
         )
-        assertEquals(2L, TodoDbLogic.pickRecentOpen(rows, 60))
-        assertEquals(2L, TodoDbLogic.pickRecentOpen(rows, 200))
-        assertNull(TodoDbLogic.pickRecentOpen(rows, 250))
+        assertEquals(listOf(1L, 2L), rows.filter { TodoDbLogic.closes(it, listOf("우유 사야 함", "휴지 사가야 함"), 500) }.map { it.id })
+        assertTrue(TodoDbLogic.validCloseState("done"))
+        assertTrue(TodoDbLogic.validCloseState("dismissed"))
+        assertFalse(TodoDbLogic.validCloseState("new"))
     }
 
     @Test fun refreshOnlyOpen() {

@@ -232,4 +232,38 @@ class TodoExtractorTest {
         for (t in listOf("우유 사야됨", "우유 사야댐", "우유 사야됌", "우유 사야겟다", "우유 사야 돼여", "우유 사야 해용", "우유 사야 댐"))
             assertEquals(t, 1, TodoExtractor.scan(listOf(a("ㅋㅋ"), a(t))).hits.size)
     }
+
+    // 최종 리뷰 I1: 완료 말이 지운 hit의 문구를 hits와 같은 문구로 알려줌
+    @Test
+    fun clearedPhrases() {
+        val uyu = phrases(a("우유 사야 돼")).single()
+        val s = TodoExtractor.scan(listOf(a("과제 내야 돼"), b("ㅇㅋ"), a("우유 사야 돼"), a("우유 샀어")))
+        assertEquals(listOf(uyu), s.cleared)
+        assertEquals(listOf(3), s.clearedAt)
+        assertEquals(listOf("과제 내야 함"), s.hits.map { it.phrase })
+    }
+
+    // 최종 리뷰 I2: 상대가 가져간 내 할 일 문구를 알려줌(내 말이 오래된 것이어도)
+    @Test
+    fun takenPhrases() {
+        val tissue = phrases(a("휴지 사가야 돼")).single()
+        val s = TodoExtractor.scan(listOf(a("휴지 사가야 돼"), b("내가 사갈게")))
+        assertTrue(s.hits.isEmpty())
+        assertEquals(listOf(tissue), s.taken)
+        assertEquals(listOf(1), s.takenAt)
+        // 도와주기는 가져감 아님
+        assertTrue(TodoExtractor.scan(listOf(a("휴지 사가야 돼"), b("내가 알려줄게"))).taken.isEmpty())
+    }
+
+    // 화면 밖으로 넘어간 할 일: 완료 말 낱말이 겹치거나, 낱말 없는 맨 "샀어"류일 때만
+    @Test
+    fun doneSigCloses() {
+        val uyu = phrases(a("우유 사야 돼")).single()
+        fun sig(vararg bs: Bubble) = TodoExtractor.scan(bs.toList()).dones.single()
+        assertTrue(sig(a("샀으")).closes(uyu))
+        assertTrue(sig(a("우유 샀어")).closes(uyu))
+        assertTrue(sig(b("우유 샀어?"), a("응 샀어")).closes(uyu))
+        assertTrue(!sig(a("과제 냈어")).closes(uyu))
+        assertTrue(!sig(a("빵 먹었어")).closes(uyu))
+    }
 }

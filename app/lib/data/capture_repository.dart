@@ -197,6 +197,11 @@ class CaptureRepository {
           await _db!.rawQuery('SELECT COUNT(*) FROM captures WHERE ts >= ?', [since.millisecondsSinceEpoch])) ??
       0;
 
+  /// [since] 이후 "말해 놓은 일" 수 (todos.ts도 captures처럼 ms)
+  Future<int> todoCountSince(DateTime since) async => Sqflite.firstIntValue(
+          await _db!.rawQuery('SELECT COUNT(*) FROM todos WHERE ts >= ?', [since.millisecondsSinceEpoch])) ??
+      0;
+
   /// [since] 이후 기록과 그 벡터·이어보기 상태를 지움. 지운 행 수
   Future<int> deleteSince(DateTime since) async {
     final n = await _db!.delete('captures', where: 'ts >= ?', whereArgs: [since.millisecondsSinceEpoch]);

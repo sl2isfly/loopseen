@@ -63,16 +63,11 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
         return true
     }
 
-    // since 이후 new|seen 중 가장 최근 1개를 done으로. 바꾼 행 수(0 또는 1)
-    fun markRecentDone(since: Long): Int {
-        val db = writableDatabase
-        val rows = db.rawQuery(
-            "SELECT id, ts, state FROM todos WHERE ts >= ? AND state IN ('new','seen')", arrayOf(since.toString()),
-        ).use { cur ->
-            buildList { while (cur.moveToNext()) add(TodoDbLogic.Row(cur.getLong(0), cur.getLong(1), cur.getString(2))) }
-        }
-        val id = TodoDbLogic.pickRecentOpen(rows, since) ?: return 0
-        return db.update("todos", ContentValues().apply { put("state", "done") }, "id = ?", arrayOf(id.toString()))
+    // 그 문구들 중 since 이후 열린(new|seen) 행을 state(done|dismissed)로. 바꾼 행 수
+    fun closeTodos(phrases: List<String>, state: String, since: Long): Int {
+        if (phrases.isEmpty() || !TodoDbLogic.validCloseState(state)) return 0
+        val (where, args) = TodoDbLogic.closeWhere(phrases, since)
+        return writableDatabase.update("todos", ContentValues().apply { put("state", state) }, where, args)
     }
 
     private fun values(c: Capture) = ContentValues().apply {
