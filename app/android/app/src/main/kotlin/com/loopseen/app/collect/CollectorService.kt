@@ -9,6 +9,8 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.loopseen.app.collect.rules.KakaoBrowserRule
 import com.loopseen.app.collect.rules.Rules
+import com.loopseen.app.collect.todo.TodoClassifier
+import com.loopseen.app.collect.todo.TodoExtractor
 import com.loopseen.app.collect.todo.TodoPipeline
 import com.loopseen.app.collect.todo.TodoSink
 import java.io.File
@@ -23,6 +25,29 @@ class CollectorService : AccessibilityService() {
         private const val DUMP_TAG = "LoopseenDump"
         private const val THROTTLE_MS = 3000L
         private const val CHROME = "com.android.chrome"
+        private const val MODEL_ON = true
+        private const val MODEL_ASSET = "todo_clf.bin"
+    }
+
+    // 분류 모델은 수집기 시작당 한 번만 시도(처음 대화를 읽을 때)
+    private var modelTried = false
+
+    private fun loadModel() {
+        modelTried = true
+        if (!MODEL_ON) { TodoExtractor.classifier = null; return }
+        var bytes: ByteArray? = null
+        try {
+            bytes = try { assets.open(MODEL_ASSET).use { it.readBytes() } } catch (e: Exception) { null }
+            val c = TodoClassifier.load((bytes ?: throw java.io.FileNotFoundException()).inputStream())
+            TodoExtractor.classifier = c
+            Log.d(TAG, "todo model ok buckets=${c.buckets} v=${c.version}")
+        } catch (e: Exception) {
+            TodoExtractor.classifier = null
+            Log.w(TAG, "todo model failed ${e.javaClass.simpleName} size=${bytes?.size ?: -1}")
+        } catch (e: OutOfMemoryError) {
+            TodoExtractor.classifier = null
+            Log.w(TAG, "todo model failed ${e.javaClass.simpleName} size=${bytes?.size ?: -1}")
+        }
     }
 
     // 키를 못 받으면(키스토어 일시 오류 등) 서비스를 죽이지 않고 비워 두고 1분 뒤 다시 엶.
@@ -67,6 +92,7 @@ class CollectorService : AccessibilityService() {
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
         todoOn = Prefs.kakaoTodo(this)
+        modelTried = false
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
         // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
         val seeded = try {
@@ -163,6 +189,7 @@ class CollectorService : AccessibilityService() {
         if (root.packageName != Apps.KAKAO) return
         val nodes = mutableListOf<Node>()
         collect(root, 0, nodes)
+        if (MODEL_ON && !modelTried) loadModel()
         val n = try {
             todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now)
         } catch (e: Exception) { Log.w(TAG, "todo failed", e); return }

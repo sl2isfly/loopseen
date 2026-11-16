@@ -79,6 +79,12 @@ class TodoClassifierTest {
         assertTrue("avg $ms ms", ms < 2.0)
     }
 
+    @Test fun loadFromStreamOfAssetBytes() {
+        val c = TodoClassifier.load(java.io.ByteArrayInputStream(binFile.readBytes()))
+        assertEquals(1, c.version)
+        assertTrue(c.buckets > 0)
+    }
+
     @Test fun fileSize() {
         assertTrue(binFile.length() <= 5L * 1024 * 1024)
     }
