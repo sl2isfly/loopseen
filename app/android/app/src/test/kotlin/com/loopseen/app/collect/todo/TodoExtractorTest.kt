@@ -3,9 +3,12 @@ package com.loopseen.app.collect.todo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class TodoExtractorTest {
+    @Before fun resetModel() { TodoExtractor.classifier = null }
+
     private fun a(t: String) = Bubble(true, t)
     private fun b(t: String) = Bubble(false, t)
     private fun phrases(vararg bs: Bubble) = TodoExtractor.scan(bs.toList()).hits.map { it.phrase }

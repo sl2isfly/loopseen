@@ -37,7 +37,7 @@ class CollectorService : AccessibilityService() {
         if (!MODEL_ON) { TodoExtractor.classifier = null; return }
         var bytes: ByteArray? = null
         try {
-            bytes = try { assets.open(MODEL_ASSET).use { it.readBytes() } } catch (e: Exception) { null }
+            bytes = assets.open(MODEL_ASSET).use { it.readBytes() }
             val c = TodoClassifier.load((bytes ?: throw java.io.FileNotFoundException()).inputStream())
             TodoExtractor.classifier = c
             Log.d(TAG, "todo model ok buckets=${c.buckets} v=${c.version}")

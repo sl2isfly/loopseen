@@ -4,9 +4,12 @@ import com.loopseen.app.collect.Node
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class TodoPipelineTest {
+    @Before fun resetModel() { TodoExtractor.classifier = null }
+
     private data class Close(val phrases: List<String>, val state: String, val since: Long)
     private class FakeSink : TodoSink {
         val inserted = ArrayList<String>()

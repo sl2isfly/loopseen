@@ -1,7 +1,22 @@
+import os
 import unicodedata
 import unittest
 
 from featurize import FORMAT_VERSION, features, fnv1a32, jamo, prep
+
+
+class VectorsFileTest(unittest.TestCase):
+    def test_vectors_tsv_current(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "app",
+                            "src", "test", "resources", "todo_clf", "vectors.tsv")
+        with open(path, encoding="utf-8") as f:
+            lines = [ln for ln in f.read().split("\n") if ln]
+        self.assertGreaterEqual(len(lines), 20)
+        for n, line in enumerate(lines, 1):
+            hx, feats, _ = line.split("\t", 2)
+            text = bytes.fromhex(hx).decode("utf-8")
+            want = [int(x) for x in feats.split(" ")] if feats else []
+            self.assertEqual(want, list(features(text)), "line %d (rerun make_vectors.py)" % n)
 
 
 class FeaturizeTest(unittest.TestCase):

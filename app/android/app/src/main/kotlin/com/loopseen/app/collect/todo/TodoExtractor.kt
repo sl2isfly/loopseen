@@ -327,11 +327,13 @@ object TodoExtractor {
                     } else {
                         val last = words.last()
                         val pv = words.dropLast(1)
-                        if (last.contains("야")) {
-                            val stem = last.substringBeforeLast("야")
-                            if (pv.isEmpty() && stem in LIGHT) {
-                                fromOther(bubbles, i)?.also { common = it.second }?.first
-                            } else build(pv, stem, "").also { common = it.second }.first
+                        // 모델은 이 말을 봤으니 문구도 이 말에서만. 상대 말(fromOther)은 야가 진짜 서술 자리일 때만.
+                        // 야가 서술 자리(끝)일 때만 "~야 + 가벼운 동사"로 봄("야근"·"야식"은 아님)
+                        val ya = last.lastIndexOf("야")
+                        if (last.endsWith("야") || MUST_AHEAD.containsMatchIn(last) || (ya >= 1 && last.length - ya <= 3)) {
+                            val stem = last.substring(0, ya)
+                            if (pv.isEmpty() && stem in LIGHT) fromOther(bubbles, i)?.also { common = it.second }?.first
+                            else build(pv, stem, "").also { common = it.second }.first
                         } else fit(words)
                     }
                     if (phrase == null) { why.append("${i}E "); continue }

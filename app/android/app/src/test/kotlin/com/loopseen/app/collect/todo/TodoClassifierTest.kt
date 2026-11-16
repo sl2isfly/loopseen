@@ -107,4 +107,13 @@ class TodoClassifierTest {
     @Test fun fileSize() {
         assertTrue(binFile.length() <= 5L * 1024 * 1024)
     }
+
+    // 모델 "완료" 경로는 지금 사실상 inert: 완료 오타("사써"·"보냇음")는 ADD_DONE 아래라 규칙에 의존한다.
+    // 재학습으로 이 값이 ADD_DONE을 넘으면 맨 "다 함"이 화면 밖 할 일을 닫으니 이 테스트와 "집 옴" 류 오탐을 다시 볼 것.
+    @Test fun doneTypoStaysBelowAddDone() {
+        for (t in listOf("사써", "보냇음")) {
+            val p = model.classify(t)
+            assertTrue("$t p_done=${p[1]}", p[1] < TodoExtractor.ADD_DONE)
+        }
+    }
 }

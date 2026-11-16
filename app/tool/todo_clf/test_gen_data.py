@@ -60,7 +60,8 @@ class GenDataTest(unittest.TestCase):
 
     def test_no_persona_access(self):
         for name in ("gen_data.py", "train.py"):
-            src = open(os.path.join(HERE, name), encoding="utf-8").read()
+            with open(os.path.join(HERE, name), encoding="utf-8") as f:
+                src = f.read()
             for bad in ("kakao" + "_todo", "dialog" + "_", "expected" + ".tsv"):
                 self.assertNotIn(bad, src, name)
 

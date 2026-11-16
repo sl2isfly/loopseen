@@ -18,7 +18,8 @@ class TrainTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "m.bin")
             t.write_bin(p, W, b)
-            data = open(p, "rb").read()
+            with open(p, "rb") as f:
+                data = f.read()
         self.assertEqual(len(data), 786468)
         self.assertEqual(data[:4], b"TDC1")
         self.assertEqual(struct.unpack("<4I", data[4:20]), (2, 65536, 3, 64))

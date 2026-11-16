@@ -48,6 +48,16 @@ class TodoModelHookTest {
     }
 
     @Test
+    fun nonPredicateYaNeverUsesOtherBubble() {
+        TodoExtractor.classifier = Fake { todo }
+        // "야근"의 야는 서술이 아님: 상대 말("회의 자료 봤어?")에서 문구를 만들면 안 됨
+        val s = scan(b("회의 자료 봤어?"), a("오늘 야근"))
+        assertTrue(s.hits.none { it.phrase.contains("회의") })
+        val s2 = scan(b("회의 자료 봤어?"), a("내일 야식"))
+        assertTrue(s2.hits.none { it.phrase.contains("회의") })
+    }
+
+    @Test
     fun modelAddsTodoDeterministic() {
         TodoExtractor.classifier = Fake { todo }
         assertEquals(scan(a("우유 사야뎀")).hits.map { it.phrase }, scan(a("우유 사야뎀")).hits.map { it.phrase })
