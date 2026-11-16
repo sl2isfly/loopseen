@@ -2,6 +2,8 @@ package com.loopseen.app.collect.todo
 
 import java.text.Normalizer
 
+interface TodoModel { fun classify(text: String): FloatArray }
+
 /** 화면에 보이는 말풍선 하나. mine = 내가 보낸 것(오른쪽). */
 data class Bubble(val mine: Boolean, val text: String)
 

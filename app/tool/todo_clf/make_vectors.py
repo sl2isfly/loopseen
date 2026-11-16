@@ -24,6 +24,7 @@ SENTENCES = [
     "\U000e0001tag\U000e0041",
     "Éa ÀB",
     "ㅋ",
+    "a" * 6 + " " + "나" * 63,  # cut lands right before a space: must be kept, not re-trimmed
 ]
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android",

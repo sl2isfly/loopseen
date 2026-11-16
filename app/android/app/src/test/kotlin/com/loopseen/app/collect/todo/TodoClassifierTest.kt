@@ -1,0 +1,85 @@
+package com.loopseen.app.collect.todo
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+
+class TodoClassifierTest {
+    private val binFile = File("src/main/assets/todo_clf.bin")
+    private val model by lazy { TodoClassifier.load(binFile) }
+
+    private fun hexToString(h: String): String {
+        val b = ByteArray(h.length / 2) { h.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+        return String(b, Charsets.UTF_8)
+    }
+
+    private fun argmax(p: FloatArray) = p.indices.maxByOrNull { p[it] }!!
+
+    @Test fun vectorsMatchPython() {
+        val lines = javaClass.getResourceAsStream("/todo_clf/vectors.tsv")!!
+            .readBytes().toString(Charsets.UTF_8).split("\n").filter { it.isNotEmpty() }
+        assertTrue(lines.size >= 20)
+        for ((n, line) in lines.withIndex()) {
+            val parts = line.split('\t', limit = 3)
+            val text = hexToString(parts[0])
+            val want = if (parts[1].isEmpty()) emptyList() else parts[1].split(" ").map { it.toInt() }
+            assertEquals("line ${n + 1}", want, TodoClassifier.features(text).toList())
+        }
+    }
+
+    @Test fun longBubbleUsesLast64() {
+        val long = "가".repeat(500) + "우유 사야 돼"
+        val tail = long.codePoints().toArray().let { String(it, it.size - 64, 64) }
+        assertEquals(TodoClassifier.features(tail).toList(), TodoClassifier.features(long).toList())
+    }
+
+    @Test fun probsSumToOne() {
+        for (t in listOf("우유 사야 돼", "샀어", "ㅋㅋㅋ", "", "오늘 날씨 좋다")) {
+            val p = model.classify(t)
+            assertEquals(3, p.size)
+            assertEquals(1f, p.sum(), 1e-4f)
+            assertTrue(p.all { it in 0f..1f })
+        }
+    }
+
+    @Test fun sanity() {
+        assertEquals(0, argmax(model.classify("우유 사야 돼")))
+        assertEquals(1, argmax(model.classify("샀어")))
+        assertEquals(2, argmax(model.classify("ㅋㅋㅋ 웃기다")))
+    }
+
+    @Test fun truncatedThrows() {
+        try { TodoClassifier.load(binFile.readBytes().copyOf(1000).inputStream()); fail() }
+        catch (e: IllegalArgumentException) { }
+        try { TodoClassifier.load(ByteArray(10).inputStream()); fail() }
+        catch (e: IllegalArgumentException) { }
+    }
+
+    @Test fun badMagicThrows() {
+        val b = binFile.readBytes(); b[0] = (b[0] + 1).toByte()
+        try { TodoClassifier.load(b.inputStream()); fail() } catch (e: IllegalArgumentException) { }
+    }
+
+    @Test fun crcMismatchThrows() {
+        val b = binFile.readBytes(); b[b.size / 2] = (b[b.size / 2] + 1).toByte()
+        try { TodoClassifier.load(b.inputStream()); fail() } catch (e: IllegalArgumentException) { }
+    }
+
+    @Test fun speed() {
+        val rnd = java.util.Random(1)
+        val syn = List(500) { i -> (0 until 4 + i % 20).map { "가나다라마바사아자차카타파하샀사야돼".let { s -> s[rnd.nextInt(s.length)] } }.joinToString("") }
+        repeat(2000) { model.classify(syn[it % 500]) }
+        val t0 = System.nanoTime()
+        repeat(1000) { model.classify(syn[it % 500]) }
+        val ms = (System.nanoTime() - t0) / 1e6 / 1000
+        println("classify avg ms = $ms")
+        assertTrue("avg $ms ms", ms < 2.0)
+    }
+
+    @Test fun fileSize() {
+        assertTrue(binFile.length() <= 5L * 1024 * 1024)
+    }
+}
