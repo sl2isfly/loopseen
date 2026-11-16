@@ -177,4 +177,59 @@ class TodoExtractorTest {
         assertTrue(phrases(a("웅 씻고 나갈게")).isEmpty())
         assertEquals(1, phrases(a("파일은 내가 이따 보낼게")).size)
     }
+
+    // S25 실측(11-11): 반납해야 → 상대 ㅇㅋ → "책 반납했어" 가 완료로 안 잡혔음
+    @Test
+    fun doneAfterOtherReply() {
+        val s = TodoExtractor.scan(listOf(a("도서관 책 반납해야 되는데"), b("ㅇㅋ"), a("책 반납했어")))
+        assertEquals(2, s.doneAt)
+    }
+
+    @Test
+    fun doneAlone() {
+        assertEquals(0, TodoExtractor.scan(listOf(a("책 반납했어"))).doneAt)
+    }
+
+    // S25 폰 확인(11-11): "사야 해/돼요"꼴과 "샀어"를 못 잡았음
+    @Test
+    fun mustHaeForms() {
+        for (t in listOf("우유 사야 돼", "우유 사야 해", "우유 사야해", "우유 사야 돼요", "우유 사야 해요", "우유 사야 되니까"))
+            assertEquals(t, 1, TodoExtractor.scan(listOf(a("ㅋㅋ"), a(t))).hits.size)
+    }
+
+    @Test
+    fun hitAtNewest() {
+        val s = TodoExtractor.scan(listOf(a("ㅋㅋ"), a("응"), a("우유 사야 돼")))
+        assertEquals(listOf(2), s.hits.map { it.at })
+    }
+
+    @Test
+    fun boughtIsDone() {
+        assertEquals(1, TodoExtractor.scan(listOf(a("우유 사야 돼"), a("우유 샀어"))).doneAt)
+        assertEquals(1, TodoExtractor.scan(listOf(a("은행 가야 돼"), a("은행 다녀왔어"))).doneAt)
+        assertEquals(null, TodoExtractor.scan(listOf(a("우유 사야 돼"), a("우유 아직 안 샀어"))).doneAt)
+    }
+
+    // S25 폰 확인(11-11): "나 샀슨"을 완료로 못 잡았음 → 표준어 아닌 끝말도 받기
+    @Test
+    fun colloquialDone() {
+        for (t in listOf("나 샀슨", "샀삼", "다 했당", "보냈슨", "다 했숨", "했음돠", "우유 샀어용", "사 왔엉", "샀어😊", "쫀득말캉저지방우유로 샀으", "다 했으"))
+            assertEquals(t, 1, TodoExtractor.scan(listOf(a("우유 사야 돼"), a(t))).doneAt)
+        for (t in listOf("했으면 좋겠다", "걔가 했대", "샀는데 별로", "했다고 하더라", "먹었던 거", "샀으니까 됐지", "했으나 망함"))
+            assertNull(t, TodoExtractor.scan(listOf(a("우유 사야 돼"), a(t))).doneAt)
+    }
+
+    // 폰 글자가 NFD(자모 분리)거나 보이지 않는 글자가 끼어 있어도 같게
+    @Test
+    fun normalizedDone() {
+        val nfd = java.text.Normalizer.normalize("나 샀슨", java.text.Normalizer.Form.NFD)
+        for (t in listOf(nfd, "나 샀​슨", "⁨나 샀슨⁩"))
+            assertEquals(1, TodoExtractor.scan(listOf(a("우유 사야 돼"), a(t))).doneAt)
+    }
+
+    @Test
+    fun colloquialMust() {
+        for (t in listOf("우유 사야됨", "우유 사야댐", "우유 사야됌", "우유 사야겟다", "우유 사야 돼여", "우유 사야 해용", "우유 사야 댐"))
+            assertEquals(t, 1, TodoExtractor.scan(listOf(a("ㅋㅋ"), a(t))).hits.size)
+    }
 }

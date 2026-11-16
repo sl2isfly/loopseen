@@ -28,4 +28,12 @@ class TodoDbTest {
         assertEquals(2L, TodoDbLogic.pickRecentOpen(rows, 200))
         assertNull(TodoDbLogic.pickRecentOpen(rows, 250))
     }
+
+    @Test fun refreshOnlyOpen() {
+        assertTrue(TodoDbLogic.refreshOnDuplicate("new"))
+        assertTrue(TodoDbLogic.refreshOnDuplicate("seen"))
+        assertFalse(TodoDbLogic.refreshOnDuplicate("done"))
+        assertFalse(TodoDbLogic.refreshOnDuplicate("dismissed"))
+        assertFalse(TodoDbLogic.refreshOnDuplicate(null))
+    }
 }

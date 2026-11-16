@@ -36,6 +36,7 @@ class CollectorService : AccessibilityService() {
     private var sensitiveTimes = true
     private var todoOn = false
     private var todoReadAt = 0L
+    private var todoTrailing = false
     private val todo = TodoPipeline(object : TodoSink {
         override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
         override fun markRecentDone(since: Long) = db()?.markRecentDone(since) ?: 0
@@ -145,9 +146,17 @@ class CollectorService : AccessibilityService() {
     // 대화 화면 읽기. 글자는 저장·로그 안 함, 로그는 개수만
     private fun readChat(type: Int) {
         val now = System.currentTimeMillis()
-        // 채팅방이 바뀔 수 있는 화면 전환이면 본 기록을 비우고 새로 시작
-        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) todo.onLeftChat()
-        if (now - todoReadAt < THROTTLE_MS) return
+        // 화면 전환마다 본 기록을 비우면 보낸 직후 첫 읽기가 "처음 화면"이 돼서 아무것도 못 잡음.
+        // 방이 바뀌면 겹치는 말풍선이 없어 TodoSeen이 알아서 새것으로 안 침.
+        val wait = THROTTLE_MS - (now - todoReadAt)
+        if (wait > 0) {
+            // 보낸 직후 이벤트가 쓰로틀에 걸려도 창이 끝날 때 한 번 더 읽음
+            if (!todoTrailing) {
+                todoTrailing = true
+                handler.postDelayed({ todoTrailing = false; if (todoOn) readChat(type) }, wait)
+            }
+            return
+        }
         todoReadAt = now
         val root = rootInActiveWindow ?: return
         if (root.packageName != Apps.KAKAO) return
@@ -156,7 +165,14 @@ class CollectorService : AccessibilityService() {
         val n = try {
             todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now)
         } catch (e: Exception) { Log.w(TAG, "todo failed", e); return }
-        if (n > 0) Log.d(TAG, "todo n=$n bubbles=${nodes.count { it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }}")
+        if (n > 0 || isDebuggable()) Log.d(TAG, "todo n=$n fresh=${todo.lastFresh} hits=${todo.lastHits} bubbles=${nodes.count { it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }} ${todo.lastDebug}")
+        if (isDebuggable()) {
+            // 구조만(ID·클래스·깊이·좌우·글자 길이). 글자 자체는 안 찍음
+            val list = nodes.indexOfFirst { it.shortId == "chat_log_recycler_list" }
+            val shape = nodes.withIndex().filter { (_, it) -> it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }
+                .joinToString(" ") { (i, it) -> "$i:${it.shortId}/${it.cls?.substringAfterLast('.')}/d${it.depth}/${it.left}-${it.right}/t${it.text?.length ?: -1}" }
+            Log.d(TAG, "todoShape w=${resources.displayMetrics.widthPixels} nodes=${nodes.size} list=$list@d${nodes.getOrNull(list)?.depth} $shape")
+        }
     }
 
     private fun read(evPkg: String) {

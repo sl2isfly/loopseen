@@ -8,6 +8,10 @@ object TodoDbLogic {
     fun isDuplicate(latestSameTs: Long?, ts: Long): Boolean =
         latestSameTs != null && latestSameTs >= ts - DEDUP_WINDOW_MS
 
+    // 중복이라 새 행을 안 만들 때: 같은 문구의 가장 최근 행이 아직 열려 있으면(new|seen) 그 시각을 지금으로.
+    // 다시 말한 일이 완료 창(10분) 안에 들어와야 "샀어"가 그 행을 지운다(S25 11-11 실측).
+    fun refreshOnDuplicate(latestState: String?): Boolean = latestState == "new" || latestState == "seen"
+
     data class Row(val id: Long, val ts: Long, val state: String)
 
     // since 이후의 new|seen 중 가장 최근 1개 (ts 같으면 id 큰 것)

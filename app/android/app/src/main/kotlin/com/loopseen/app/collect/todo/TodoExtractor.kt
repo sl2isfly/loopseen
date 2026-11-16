@@ -1,5 +1,7 @@
 package com.loopseen.app.collect.todo
 
+import java.text.Normalizer
+
 /** 화면에 보이는 말풍선 하나. mine = 내가 보낸 것(오른쪽). */
 data class Bubble(val mine: Boolean, val text: String)
 
@@ -7,7 +9,7 @@ data class Bubble(val mine: Boolean, val text: String)
 data class Hit(val phrase: String, val at: Int, val common: Boolean)
 
 /** doneAt = 마지막 완료 신호가 든 내 말풍선 인덱스(그 뒤에 새 hit이 없을 때만, 아니면 null). */
-data class Scan(val hits: List<Hit>, val doneAt: Int?)
+data class Scan(val hits: List<Hit>, val doneAt: Int?, val why: String = "")
 
 // ---- 튜닝용 목록 (신호·빼기 단어) ----
 private val REGRET = Regex("했어야|할\\s?걸|할\\s?껄")
@@ -22,9 +24,12 @@ private val NEG_TOKEN = Regex("^(아직|안\\S*|못했\\S*|했(어|다|음|네)\
 private val NOT_TODO = Regex("(?<![가-힣])아님(?![가-힣])|힘낼|까먹을\\s?뻔|뻔했|(나|들어)(갈|올)게")
 /** 상대 "내가 ~게"가 내 일을 가져가는 게 아니라 도와주기·알려주기일 때. */
 private val NOT_TAKE = Regex("알려|도와|못하면|안하면")
-private val COMPLETE = Regex("했[다어음네]|보냄|올렸[다어]|냈[다어]|보냈[다어]|끝냈|끝났|없어!!|완료")
-private val MUST_AHEAD = Regex("야(?=(하|되|돼|대|됨|함|겠|한[다대]))")
-private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|돼|됨|되는\\S*|된다\\S*|되지\\S*|대|함|겠\\S*)$")
+// 완료: 끝난 말의 줄기 + 짧은 끝말(표준어 아니어도: 샀슨·했당·샀어용·샀으). 이어지는 말(했는데·했으면·했대·했던)은 아님
+private val DONE_STEM = Regex("(했|냈|올렸|샀|사왔|다녀왔|갔다왔|받았|먹었|끝났|끝냈)(.*)$")
+private val DONE_BAD_END = Regex("^(는|으(?=.)|던|을|지|고|더|니|냐|나|기|거|대|데|다는|다고|다며|다면|다가|어서|어도|어야)")
+private val DONE_WORD = Regex("보냄|완료|없어!!")
+private val MUST_AHEAD = Regex("야(?=(하|해|되|돼|대|됨|댐|됌|함|겠|겟|한[다대]))")
+private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|하니까\\S*|해|해요|해서\\S*|돼|돼요|돼서\\S*|됨|되는\\S*|된다\\S*|되지\\S*|되니까\\S*|대|함|겠\\S*|댐|됌|겟\\S*|돼(여|용|염|욤)|해(여|용|염|욤))$")
 private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|만들|찾을|받을|할|낼|갈|볼|올|쓸|살)(게요|게|거임|께)$")
 private val POSTPONE_NOUN = Regex("^(.*?(제출|신청|확인|연락|정리|예약|결제|반납|작성|발송|등록))함$")
 private val POSTPONE_STEM = mapOf(
@@ -62,6 +67,16 @@ private fun tokenize(s: String): List<String> =
         .split(Regex("\\s+"))
         .map { it.trim { c -> c in ".!?~,…ㅋㅎㅠㅜ" } }
         .filter { it.isNotEmpty() }
+
+private fun isDone(t: String): Boolean {
+    if (DONE_WORD.containsMatchIn(t)) return true
+    for (tk in tokenize(t.replace(Regex("(사|갔다)\\s+왔"), "$1왔"))) {
+        val m = DONE_STEM.find(tk) ?: continue
+        val end = m.groupValues[2].takeWhile { it in '가'..'힣' }
+        if (end.length <= 4 && !DONE_BAD_END.containsMatchIn(end)) return true
+    }
+    return false
+}
 
 private fun clean(tokens: List<String>): List<String> =
     tokens.filter { it !in FILLERS }
@@ -168,20 +183,32 @@ private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int) {
 object TodoExtractor {
     const val PHRASE_MAX = 20
 
-    fun scan(bubbles: List<Bubble>): Scan {
+    /** 화면 글자 정리: NFC로 합치고 보이지 않는 서식 글자(폭 없는 공백 등)는 뺀다. */
+    fun norm(s: String): String =
+        Normalizer.normalize(s, Normalizer.Form.NFC).filter { Character.getType(it) != Character.FORMAT.toInt() }
+
+    /** 디버그용(글자 없음): 길이, NFC였는지, 한글·ASCII·공백 밖 글자 수. */
+    fun shape(s: String): String {
+        val odd = s.count { !(it in '가'..'힣' || it in 'ㄱ'..'ㅣ' || it.code < 128 || it.isWhitespace()) }
+        return "len=${s.length} nfc=${if (Normalizer.isNormalized(s, Normalizer.Form.NFC)) 1 else 0} odd=$odd"
+    }
+
+    fun scan(input: List<Bubble>): Scan {
+        val bubbles = input.map { it.copy(text = norm(it.text)) }
         val hits = ArrayList<Hit>()
         var doneAt: Int? = null
+        val why = StringBuilder()
         for ((i, b) in bubbles.withIndex()) {
             if (!b.mine) continue
             val t = b.text.trim()
-            if (t.isEmpty()) continue
-            if (REGRET.containsMatchIn(t) || CANCEL.containsMatchIn(t)) continue
+            if (t.isEmpty()) { why.append("${i}_ "); continue }
+            if (REGRET.containsMatchIn(t) || CANCEL.containsMatchIn(t)) { why.append("${i}R "); continue }
             val body = t.trimEnd { it in ".~…!ㅋㅎㅠㅜ " || it.isSurrogate() || Character.getType(it) == Character.OTHER_SYMBOL.toInt() }
             val tail = body.trimEnd('?', '？').trimEnd { it in ".~…!ㅋㅎㅠㅜ " }
-            if (body.endsWith("?") || body.endsWith("？") || QUESTION_TAIL.containsMatchIn(tail)) continue
+            if (body.endsWith("?") || body.endsWith("？") || QUESTION_TAIL.containsMatchIn(tail)) { why.append("${i}Q "); continue }
             val tokens = tokenize(t)
-            if (tokens.any { ORDER_TOKEN.matches(it) } || ORDER_TAIL.containsMatchIn(tail)) continue
-            if (RESOLUTION.containsMatchIn(t) || NOT_TODO.containsMatchIn(t)) continue
+            if (tokens.any { ORDER_TOKEN.matches(it) } || ORDER_TAIL.containsMatchIn(tail)) { why.append("${i}O "); continue }
+            if (RESOLUTION.containsMatchIn(t) || NOT_TODO.containsMatchIn(t)) { why.append("${i}N "); continue }
 
             val prev: List<String>
             var sig: Sig? = findMust(tokens) ?: findPostpone(tokens)
@@ -196,15 +223,16 @@ object TodoExtractor {
                     if (tk == "안" || tk == "못") { skip = true; continue }
                     if (!NEG_TOKEN.matches(tk) && tk != "ㄴㄴ") rest.add(tk)
                 }
-                if (Regex("어제|그제|지난").containsMatchIn(t)) continue // 지난 일 얘기("어제는 게임하다가 까먹은거고")
-                if (t.contains("?") || t.contains("？")) continue // "그래? 나 못 봤는데"처럼 되묻는 말
+                if (Regex("어제|그제|지난").containsMatchIn(t)) { why.append("${i}P "); continue } // 지난 일 얘기("어제는 게임하다가 까먹은거고")
+                if (t.contains("?") || t.contains("？")) { why.append("${i}Q "); continue } // "그래? 나 못 봤는데"처럼 되묻는 말
                 prev = clean(rest)
-                if (prev.size > 3) continue // 긴 말은 대답이 아니라 이야기(예: "~있다는걸 까먹음")
+                if (prev.size > 3) { why.append("${i}L "); continue } // 긴 말은 대답이 아니라 이야기(예: "~있다는걸 까먹음")
             } else {
-                if (COMPLETE.containsMatchIn(t)) {
+                if (isDone(t)) {
                     clearDone(hits, bubbles, i)
                     doneAt = i
-                }
+                    why.append("${i}D ")
+                } else why.append("${i}- ")
                 continue
             }
 
@@ -213,13 +241,14 @@ object TodoExtractor {
                 fromOther(bubbles, i)
             } else {
                 build(prev, sig.prefix, sig.stem)
-            }) ?: continue
+            }) ?: run { why.append("${i}E "); null } ?: continue
 
             val next = bubbles.getOrNull(i + 1)
-            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) continue
+            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) { why.append("${i}T "); continue }
             hits.add(Hit(built.first, i, built.second))
+            why.append("${i}H ")
         }
         val d = doneAt
-        return Scan(hits, if (d != null && hits.none { it.at > d }) d else null)
+        return Scan(hits, if (d != null && hits.none { it.at > d }) d else null, why.toString().trim())
     }
 }

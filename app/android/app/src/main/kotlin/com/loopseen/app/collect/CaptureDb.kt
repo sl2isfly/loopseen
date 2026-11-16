@@ -45,13 +45,20 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
         db.execSQL("CREATE INDEX IF NOT EXISTS todos_ts ON todos(ts)")
     }
 
-    // 같은 문구가 24시간 안에 이미 있으면 false
+    // 같은 문구가 24시간 안에 이미 있으면 false (열린 행이면 시각만 지금으로)
     fun insertTodo(phrase: String, ts: Long): Boolean {
         val db = writableDatabase
-        val latest = db.rawQuery("SELECT MAX(ts) FROM todos WHERE phrase = ?", arrayOf(phrase)).use { cur ->
-            if (cur.moveToFirst() && !cur.isNull(0)) cur.getLong(0) else null
+        var latestId = 0L; var latestState: String? = null
+        val latest = db.rawQuery(
+            "SELECT id, ts, state FROM todos WHERE phrase = ? ORDER BY ts DESC, id DESC LIMIT 1", arrayOf(phrase),
+        ).use { cur ->
+            if (cur.moveToFirst()) { latestId = cur.getLong(0); latestState = cur.getString(2); cur.getLong(1) } else null
         }
-        if (TodoDbLogic.isDuplicate(latest, ts)) return false
+        if (TodoDbLogic.isDuplicate(latest, ts)) {
+            if (TodoDbLogic.refreshOnDuplicate(latestState))
+                db.update("todos", ContentValues().apply { put("ts", ts) }, "id = ?", arrayOf(latestId.toString()))
+            return false
+        }
         db.insert("todos", null, ContentValues().apply { put("phrase", phrase); put("ts", ts) })
         return true
     }
