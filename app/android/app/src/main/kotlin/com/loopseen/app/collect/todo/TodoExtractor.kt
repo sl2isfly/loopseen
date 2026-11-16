@@ -253,9 +253,9 @@ object TodoExtractor {
     @Volatile var classifier: TodoModel? = null
     const val ADD_ON = true
     const val CANCEL_ON = true
-    const val ADD_TODO: Float = 0.60f
+    const val ADD_TODO: Float = 0.80f
     const val ADD_DONE: Float = 0.60f
-    const val CANCEL_NONE: Float = 0.76f
+    const val CANCEL_NONE: Float = 0.90f
 
     /** 화면 글자 정리: NFC로 합치고 보이지 않는 서식 글자(폭 없는 공백 등)는 뺀다. */
     fun norm(s: String): String =

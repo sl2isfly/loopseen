@@ -1,4 +1,4 @@
-"""Writes the shared test vectors Kotlin checks against featurize.py."""
+"""Writes the shared test vectors (format 2: jamo n-grams) Kotlin checks against featurize.py."""
 import os
 import unicodedata
 
@@ -25,6 +25,17 @@ SENTENCES = [
     "Éa ÀB",
     "ㅋ",
     "a" * 6 + " " + "나" * 63,  # cut lands right before a space: must be kept, not re-trimmed
+    # typo'd / non-standard forms (jamo features)
+    "우유 삿어",
+    "과제 헤야 돼",
+    "이따 보낼꼐",
+    "빨래 햇슴 ㅋㅋ",
+    "택배 찻았으",
+    "우유솨야뎀",
+    "가힣꯿힤",  # first/last syllable and just outside the block
+    "각 똠",  # conjoining jamo input (NFC composes to 각)
+    "Hello 우유 2개 사야됨 👍🏻",
+    "ok 샀슨~~ 😂😂",
 ]
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android",

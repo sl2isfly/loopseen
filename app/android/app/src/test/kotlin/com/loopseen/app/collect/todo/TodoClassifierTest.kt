@@ -81,8 +81,27 @@ class TodoClassifierTest {
 
     @Test fun loadFromStreamOfAssetBytes() {
         val c = TodoClassifier.load(java.io.ByteArrayInputStream(binFile.readBytes()))
-        assertEquals(1, c.version)
+        assertEquals(TodoClassifier.FORMAT_VERSION, c.version)
+        assertEquals(2, c.version)
         assertTrue(c.buckets > 0)
+    }
+
+    /** 옛 음절 특징용 파일(version 1)은 새 자모 특징과 맞지 않으므로 거부. */
+    @Test fun oldVersionRejected() {
+        val b = binFile.readBytes()
+        java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(4, 1)
+        val crc = java.util.zip.CRC32().apply { update(b, 0, b.size - 4) }.value.toInt()
+        java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(b.size - 4, crc)
+        try { TodoClassifier.load(b.inputStream()); fail() }
+        catch (e: IllegalArgumentException) { assertTrue(e.message!!.contains("version")) }
+    }
+
+    /** 자모 한 개 오타는 조각을 절반 넘게 같이 씀. */
+    @Test fun typoSharesFeatures() {
+        for ((a, b) in listOf("우유 샀어" to "우유 삿어", "이따 보낼게" to "이따 보낼꼐")) {
+            val fa = TodoClassifier.features(a).toSet(); val fb = TodoClassifier.features(b).toSet()
+            assertTrue("$a/$b", (fa intersect fb).size.toDouble() / (fa union fb).size > 0.45)
+        }
     }
 
     @Test fun fileSize() {

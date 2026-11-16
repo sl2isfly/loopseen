@@ -21,7 +21,7 @@ class TrainTest(unittest.TestCase):
             data = open(p, "rb").read()
         self.assertEqual(len(data), 786468)
         self.assertEqual(data[:4], b"TDC1")
-        self.assertEqual(struct.unpack("<4I", data[4:20]), (1, 65536, 3, 64))
+        self.assertEqual(struct.unpack("<4I", data[4:20]), (2, 65536, 3, 64))
         self.assertEqual(struct.unpack("<I", data[-4:])[0], zlib.crc32(data[:-4]) & 0xFFFFFFFF)
         self.assertEqual(struct.unpack_from("<f", data, 20)[0], float(W[0, 0]))
         c, j = 2, BUCKETS - 1

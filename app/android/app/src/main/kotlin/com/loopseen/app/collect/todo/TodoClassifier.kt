@@ -8,9 +8,12 @@ import java.text.Normalizer
 import java.util.zip.CRC32
 
 /**
- * 글자 조각 해시 + 로지스틱 회귀. 특징은 app/tool/todo_clf/featurize.py와 똑같이 만든다.
+ * 자모·음절 조각 해시 + 로지스틱 회귀. 특징은 app/tool/todo_clf/featurize.py와 똑같이 만든다.
+ * 한글 음절은 계산으로 초성·중성·(종성) 자모(U+1100.., U+1161.., U+11A8..)로 나눠서
+ * 자모 한 개만 다른 오타(샀어→삿어)도 조각 대부분을 같이 쓴다.
  * 입력은 올바른 UTF-16(짝 없는 서로게이트 없음)이라고 가정한다.
  * 파일 형식: "TDC1" + u32 LE [version, buckets, classes, maxCps] + W(C*B f32 LE) + b(C f32 LE) + CRC32(앞 전부).
+ * version 2 = 자모 특징(1 = 옛 음절 2/3-gram, 특징이 달라 거부).
  */
 class TodoClassifier private constructor(
     val version: Int, val buckets: Int, private val maxCps: Int,
@@ -20,6 +23,15 @@ class TodoClassifier private constructor(
     companion object {
         private const val HEADER = 20
         private const val CLASSES = 3
+
+        const val FORMAT_VERSION = 2
+        private val JAMO_ORDERS = intArrayOf(2, 3)
+        private val SYL_ORDERS = intArrayOf(2)
+        private const val JAMO_TAIL = 8
+        private const val SYL_TAIL = 4
+        private const val TAG_JAMO = 0x00
+        private const val TAG_SYL = 0x40
+        private const val TAG_TAIL = 0x80
 
         private fun fnv1a(prefix: Int, cps: IntArray, from: Int, n: Int): Int {
             var h = 0x811C9DC5.toInt()
@@ -31,7 +43,8 @@ class TodoClassifier private constructor(
 
         private fun isWs(cp: Int) = Character.isWhitespace(cp) || cp == 0xA0
 
-        fun features(text: String, buckets: Int = 65536, maxCps: Int = 64): IntArray {
+        /** featurize.prep 뒤의 글자들(마지막 maxCps개). */
+        private fun prep(text: String, maxCps: Int): IntArray {
             val t = Normalizer.normalize(text, Normalizer.Form.NFC)
             val kept = ArrayList<Int>(t.length)
             var pending = false
@@ -45,18 +58,41 @@ class TodoClassifier private constructor(
                 kept.add(if (cp in 'A'.code..'Z'.code) cp + 32 else cp)
             }
             val from = maxOf(0, kept.size - maxCps)
-            val cps = IntArray(kept.size - from + 2)
-            cps[0] = 2
-            for (k in from until kept.size) cps[k - from + 1] = kept[k]
-            cps[cps.size - 1] = 3
-            val mask = buckets - 1
-            val res = ArrayList<Int>(cps.size * 3)
-            for (n in 2..3) {
-                for (s in 0..cps.size - n) {
-                    res.add(fnv1a(0, cps, s, n) and mask)
-                    if (s >= cps.size - 4) res.add(fnv1a(1, cps, s, n) and mask)
+            return IntArray(kept.size - from) { kept[from + it] }
+        }
+
+        /** 앞뒤 표시(2, 3)를 붙인 자모 열. 음절은 계산으로 나눔(플랫폼 NFD 안 씀). */
+        private fun jamoSeq(cps: IntArray): IntArray {
+            val out = ArrayList<Int>(cps.size * 3 + 2)
+            out.add(2)
+            for (c in cps) {
+                val o = c - 0xAC00
+                if (o in 0 until 11172) {
+                    out.add(0x1100 + o / 588)
+                    out.add(0x1161 + (o % 588) / 28)
+                    if (o % 28 != 0) out.add(0x11A7 + o % 28)
+                } else out.add(c)
+            }
+            out.add(3)
+            return out.toIntArray()
+        }
+
+        private fun grams(seq: IntArray, orders: IntArray, tail: Int, tag: Int, mask: Int, res: ArrayList<Int>) {
+            for (n in orders) {
+                for (s in 0..seq.size - n) {
+                    res.add(fnv1a(tag or n, seq, s, n) and mask)
+                    if (s >= seq.size - tail) res.add(fnv1a(tag or TAG_TAIL or n, seq, s, n) and mask)
                 }
             }
+        }
+
+        fun features(text: String, buckets: Int = 65536, maxCps: Int = 64): IntArray {
+            val cps = prep(text, maxCps)
+            val syl = IntArray(cps.size + 2).also { it[0] = 2; cps.copyInto(it, 1); it[it.size - 1] = 3 }
+            val mask = buckets - 1
+            val res = ArrayList<Int>(cps.size * 12 + 8)
+            grams(jamoSeq(cps), JAMO_ORDERS, JAMO_TAIL, TAG_JAMO, mask, res)
+            grams(syl, SYL_ORDERS, SYL_TAIL, TAG_SYL, mask, res)
             return res.toIntArray()
         }
 
@@ -73,7 +109,7 @@ class TodoClassifier private constructor(
             val buckets = bb.getInt(8)
             val classes = bb.getInt(12)
             val maxCps = bb.getInt(16)
-            require(version == 1) { "bad version" }
+            require(version == FORMAT_VERSION) { "bad version $version" }
             require(classes == CLASSES) { "bad classes" }
             require(buckets > 0 && buckets and (buckets - 1) == 0 && buckets <= (1 shl 24)) { "bad buckets" }
             require(maxCps in 1..4096) { "bad maxCps" }

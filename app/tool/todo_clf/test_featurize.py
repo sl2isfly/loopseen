@@ -1,7 +1,7 @@
 import unicodedata
 import unittest
 
-from featurize import features, fnv1a32, prep
+from featurize import FORMAT_VERSION, features, fnv1a32, jamo, prep
 
 
 class FeaturizeTest(unittest.TestCase):
@@ -10,10 +10,11 @@ class FeaturizeTest(unittest.TestCase):
         self.assertEqual(fnv1a32(b"a"), 0xE40C292C)
 
     def test_empty(self):
-        self.assertEqual(len(features("")), 2)
+        self.assertEqual(len(features("")), 4)  # jamo 2-gram+tail, syllable 2-gram+tail
 
     def test_count_short(self):
-        self.assertEqual(len(features("우유")), 10)
+        # jamo seq len 6 (all inside tail): 2-gram 5*2 + 3-gram 4*2; syllable seq len 4: 3*2
+        self.assertEqual(len(features("우유")), 10 + 8 + 6)
 
     def test_nfd_same(self):
         self.assertEqual(features(unicodedata.normalize("NFD", "우유 사야 돼")),
@@ -30,12 +31,26 @@ class FeaturizeTest(unittest.TestCase):
         self.assertEqual(features(s), features(s[-64:]))
 
     def test_emoji_codepoint(self):
-        # 3 codepoints + 2 markers = 5 -> 2-gram 4 + 3-gram 3 + tails (4 + 3 -> i>=1: 3, i>=1:... )
         p = prep("샀어😀")
         self.assertEqual(len(p), 3)
-        self.assertEqual(len([0x02] + [ord(c) for c in p] + [0x03]), 5)
-        # L=5: 2-gram i=0..3 (4) + 3-gram i=0..2 (3) + tail i>=1: 3 + i>=1: 2
-        self.assertEqual(len(features("샀어😀")), 4 + 3 + 3 + 2)
+        # jamo: 2 + (ㅅㅏㅆ ㅇㅓ 😀) + 3 = 8; syllable: 5
+        self.assertEqual(len(jamo([ord(c) for c in p])), 6)
+        self.assertEqual(len(features("샀어😀")), 7 * 2 + 6 * 2 + 4 + 3)  # syllable tail: i >= 1
+
+    def test_jamo_arith(self):
+        self.assertEqual(jamo([ord("각"), ord("하"), ord("a"), ord("ㅋ")]),
+                         [0x1100, 0x1161, 0x11A8, 0x1112, 0x1161, ord("a"), ord("ㅋ")])
+        self.assertEqual(jamo([0xD7A3]), [0x1112, 0x1175, 0x11C2])
+        self.assertEqual(jamo([0xAC00 - 1, 0xD7A4]), [0xAC00 - 1, 0xD7A4])
+
+    def test_typo_shares_features(self):
+        # one-jamo typo must keep most n-grams (the point of jamo features)
+        for a, b in (("우유 샀어", "우유 삿어"), ("과제 해야 돼", "과제 헤야 돼"), ("이따 보낼게", "이따 보낼꼐")):
+            fa, fb = set(features(a)), set(features(b))
+            self.assertGreater(len(fa & fb) / len(fa | fb), 0.45, (a, b))
+
+    def test_format_version(self):
+        self.assertEqual(FORMAT_VERSION, 2)
 
     def test_ascii_lower_only(self):
         self.assertEqual(prep("ABC Éa"), "abc Éa")

@@ -1,8 +1,26 @@
-"""Hashed char n-gram features. Kotlin must reproduce this byte-for-byte."""
+"""Hashed jamo (+ syllable) n-gram features. Kotlin must reproduce this byte-for-byte.
+
+Steps: prep (NFC, drop Cf, lowercase A-Z, squeeze whitespace, last MAX_CPS code points),
+then split each precomposed Hangul syllable (U+AC00..U+D7A3) into conjoining jamo
+(U+1100.. choseong, U+1161.. jungseong, U+11A8.. jongseong) by arithmetic (not NFD),
+so a typo that changes one jamo (샀어 -> 삿어) still shares most n-grams.
+Each n-gram is hashed with FNV-1a 32 over a tag byte + its UTF-8 bytes; the tag says
+which sequence (jamo/syllable), the order n, and whether it is a tail (end-of-message) copy.
+"""
 import unicodedata
 
 BUCKETS = 1 << 16
 MAX_CPS = 64
+FORMAT_VERSION = 2  # 1 = syllable 2/3-grams (old), 2 = jamo n-grams
+
+JAMO_ORDERS = (2, 3)
+SYL_ORDERS = (2,)
+JAMO_TAIL = 8   # n-grams starting in the last JAMO_TAIL positions (incl. end marker) get a tail copy
+SYL_TAIL = 4
+
+TAG_JAMO = 0x00
+TAG_SYL = 0x40
+TAG_TAIL = 0x80
 
 
 def fnv1a32(data: bytes) -> int:
@@ -41,14 +59,34 @@ def prep(text: str) -> str:
     return "".join(out)[-MAX_CPS:]
 
 
-def features(text: str) -> list[int]:
-    cps = [0x02] + [ord(c) for c in prep(text)] + [0x03]
-    n_cp = len(cps)
+def jamo(cps: list[int]) -> list[int]:
+    out = []
+    for c in cps:
+        o = c - 0xAC00
+        if 0 <= o < 11172:
+            out.append(0x1100 + o // 588)
+            out.append(0x1161 + (o % 588) // 28)
+            if o % 28:
+                out.append(0x11A7 + o % 28)
+        else:
+            out.append(c)
+    return out
+
+
+def _grams(seq, orders, tail, tag, res):
+    L = len(seq)
+    for n in orders:
+        for i in range(L - n + 1):
+            g = "".join(chr(c) for c in seq[i:i + n]).encode("utf-8")
+            res.append(fnv1a32(bytes([tag | n]) + g) & (BUCKETS - 1))
+            if i >= L - tail:
+                res.append(fnv1a32(bytes([tag | TAG_TAIL | n]) + g) & (BUCKETS - 1))
+
+
+def features(text: str, jamo_orders=JAMO_ORDERS, syl_orders=SYL_ORDERS,
+             jamo_tail=JAMO_TAIL, syl_tail=SYL_TAIL) -> list[int]:
+    cps = [ord(c) for c in prep(text)]
     res = []
-    for n in (2, 3):
-        for i in range(n_cp - n + 1):
-            g = "".join(chr(c) for c in cps[i:i + n]).encode("utf-8")
-            res.append(fnv1a32(b"\x00" + g) & 0xFFFF)
-            if i >= n_cp - 4:
-                res.append(fnv1a32(b"\x01" + g) & 0xFFFF)
+    _grams([0x02] + jamo(cps) + [0x03], jamo_orders, jamo_tail, TAG_JAMO, res)
+    _grams([0x02] + cps + [0x03], syl_orders, syl_tail, TAG_SYL, res)
     return res

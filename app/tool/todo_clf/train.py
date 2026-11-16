@@ -1,4 +1,4 @@
-"""Train the hashed char n-gram logistic regression on synthetic data."""
+"""Train the hashed jamo n-gram logistic regression on synthetic data."""
 import os
 import struct
 import time
@@ -6,7 +6,8 @@ import zlib
 
 import numpy as np
 
-from featurize import BUCKETS, MAX_CPS, features
+from featurize import (BUCKETS, FORMAT_VERSION, JAMO_ORDERS, JAMO_TAIL, MAX_CPS, SYL_ORDERS,
+                       SYL_TAIL, features)
 from gen_data import HERE, LABELS, SCORE_RULES, SEED
 
 BIN_OUT = os.path.join(HERE, "..", "..", "android", "app", "src", "main", "assets", "todo_clf.bin")
@@ -75,7 +76,7 @@ def predict(W, b, feats_list):
     return _softmax(_logits(W, b, idx, val, rid, n))
 
 
-def write_bin(path, W, b, version=1):
+def write_bin(path, W, b, version=FORMAT_VERSION):
     C, B = W.shape
     body = (b"TDC1" + struct.pack("<4I", version, B, C, MAX_CPS)
             + np.ascontiguousarray(W, dtype="<f4").tobytes()
@@ -185,7 +186,7 @@ def main():
 - CANCEL_NONE = {th['CANCEL_NONE']}
 
 ## 학습 설정
-- 특징: featurize.py(해시 2·3-gram, 버킷 {BUCKETS}), 개수 세기 후 L2 정규화
+- 특징: featurize.py 형식 {FORMAT_VERSION}(자모 {'/'.join(map(str, JAMO_ORDERS))}-gram + 음절 {'/'.join(map(str, SYL_ORDERS))}-gram, 끝 조각 자모 {JAMO_TAIL}·음절 {SYL_TAIL}칸, 버킷 {BUCKETS}), 개수 세기 후 L2 정규화
 - 미니배치 SGD, 배치 {BATCH}, 에폭 {EPOCHS}, lr {LR}, L2 {L2}, seed {SEED}
 - 학습 시간 {secs:.1f}초
 - 가중치 파일: todo_clf.bin ({os.path.getsize(BIN_OUT)} 바이트)
