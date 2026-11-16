@@ -12,7 +12,7 @@ from gen_data import HERE, LABELS, SCORE_RULES, SEED
 
 BIN_OUT = os.path.join(HERE, "..", "..", "android", "app", "src", "main", "assets", "todo_clf.bin")
 
-BATCH, EPOCHS, LR, L2 = 256, 30, 0.5, 1e-4
+BATCH, EPOCHS, LR, L2 = 256, 100, 1.0, 1e-6
 
 
 def _sparse(feats_list):

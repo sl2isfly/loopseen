@@ -117,6 +117,181 @@ def _none():
     return out
 
 
+# ---------- round 2: hard negatives and realistic positives (written from general chat knowledge) ----------
+# verb key -> (conditional "~면", noun-ish present "~ㅁ" used with a future time)
+VERB_MORE = {
+    "buy": ("사면", "삼"), "send": ("보내면", "보냄"), "submit": ("내면", "냄"),
+    "pick": ("찾으면", "찾음"), "eat": ("먹으면", "먹음"), "pack": ("챙기면", "챙김"),
+    "do": ("하면", "함"), "bring": ("가져오면", "가져옴"), "check": ("확인하면", "확인함"),
+}
+WHO = ["걔", "엄마", "아빠", "동생", "언니", "형", "누나", "오빠", "팀장님", "교수님", "선배", "민수",
+       "지현이", "친구", "룸메", "다들", "애들"]
+WHO_SUBJ = ["걔가", "엄마가", "아빠가", "동생이", "언니가", "형이", "팀장님이", "교수님이", "선배가",
+            "민수가", "지현이가", "친구가", "룸메가", "애들이"]
+FUTURE = ["이따 ", "내일 ", "나중에 ", "집 가서 ", "수업 끝나고 ", "퇴근하고 ", "좀 있다 ", "저녁에 ", "주말에 "]
+REACTIONS = [
+    "ㅇㅋ", "ㅇㅇ", "ㄱㄱ", "ㄴㄴ", "ㅇㅈ", "ㄹㅇ", "ㅋㅋ", "ㅋㅋㅋㅋㅋ", "ㅎㅎㅎ", "ㅠㅠㅠ", "ㅜㅜ",
+    "알겠어", "알겠음", "알겠슴", "알겠당", "알았어", "알았음", "알았당", "알겠어요", "알겠습니당", "넵", "넹",
+    "네네", "웅", "웅웅", "응응", "응", "어어", "오키", "오키오키", "오케이", "콜", "ㅇㅋㅇㅋ", "그치", "그치그치",
+    "그니까", "그러니까", "그쳐", "맞아맞아", "맞지", "당연하지", "인정", "헐", "헐 대박", "대박", "미쳤다",
+    "미쳤네", "레전드", "실화냐", "와", "와 미쳤다", "오", "오오", "엥", "엥 뭐야", "뭐야", "뭐임", "아하",
+    "아 그렇구나", "글쿤", "그렇군", "그렇네", "아 그래?", "아 진짜?", "진짜로?", "ㄹㅇ?", "에바", "에바다",
+    "개웃기네", "웃기다", "개웃겨", "ㅋㅋㅋ 미쳤다", "ㅋㅋ 대박", "ㅋㅋㅋ 아 진짜", "아니 ㅋㅋ", "몰라 ㅋㅋ",
+    "됐어 됐어", "아 됐다", "됐어 그만해", "괜찮아 괜찮아", "고마워!", "땡큐", "ㄱㅅ", "감사감사", "미안미안",
+    "ㅈㅅ", "수고했어", "고생했어", "잘했네", "부럽다", "좋겠다", "좋네", "굿굿", "좋아좋아", "그래그래",
+    "그럼그럼", "아이고", "어휴", "하", "하..", "흠", "음..", "글쎄", "아마도", "그런 듯", "그런가 봐",
+    "ㅋㅋㅋㅋ 개웃김", "와 소름", "킹받네", "어이없어", "어이없네 ㅋㅋ", "말도 안 돼", "말이 됨?",
+]
+EMOJI_ONLY = ["😂", "👍", "🙏", "🙏🙏", "😭", "😭😭", "❤️", "🥲", "🤣🤣", "👌", "😅", "?", "!!", "...",
+              "ㅋ", "ㅎ", "ㅇ", "ㅠ", "ㅇㅇㅇ", "ㅋㅋㅋ😂", "넹😊", "웅👍", "ㅇㅋ👌"]
+FEEL_PAST = ["힘들었어", "재밌었어", "좋았어", "맛있었어", "추웠어", "졸렸어", "피곤했어", "늦었어", "몰랐어",
+             "깜짝 놀랐어", "웃겼어", "슬펐어", "배불렀어", "짜증났어", "신기했어", "별로였어", "어려웠어",
+             "쉬웠어", "괜찮았어", "심심했어", "무서웠어", "멀었어", "길었어", "바빴어"]
+FEEL_SUBJ = ["오늘 수업 ", "어제 ", "영화 ", "시험 ", "아까 ", "진짜 ", "생각보다 ", "그거 ", "오늘 ", "주말에 ",
+             "알바 ", "회의 ", "거기 ", "그 식당 ", "날씨 ", "과제 좀 "]
+FACTS = [
+    "오늘 너무 피곤하다", "나 지금 집 가는 중", "버스 놓쳤어 ㅠ", "비 엄청 온다", "배고파 죽겠다",
+    "오늘 날씨 미쳤네", "수업 휴강이래", "나 방금 일어남", "지금 카페야", "아직 회사야", "편의점 왔어",
+    "나 오늘 알바임", "내일 시험임", "다음 주 축제래", "와 오늘 월급날", "벌써 금요일이네", "졸려 죽겠음",
+    "어제 잠 못 잤어", "오늘 점심 별로였음", "지하철 사람 개많아", "나 감기 걸린 듯", "머리 아파",
+    "요즘 너무 바빠", "그 드라마 재밌더라", "노래 좋더라", "택시 탔어", "지금 출발함", "거의 다 왔어",
+    "집 도착", "방금 수업 끝남", "점심 뭐 먹었어", "오늘 개추움", "날씨 좋다 놀러 가고 싶다",
+]
+SOFT = ["해야 될 것 같기도 하고 모르겠다", "가야지 뭐", "해야지 뭐 어쩌겠어", "해야 되나", "해야 되나 싶다",
+        "가야 되나 고민", "해야 하는 건 아는데", "해야 되는 거 아님?", "할 수도 있고", "갈 수도 있고 안 갈 수도",
+        "해야 되는데 귀찮다 그냥 안 할래", "할 사람?", "누가 하냐", "해야 될까", "하든가 말든가", "그냥 하지 말까",
+        "해야 할 이유가 없음", "안 해도 될 듯", "굳이 해야 되나", "하긴 해야 되는데 모르겠다"]
+PLANS = ["주말에 영화나 볼까", "나중에 여행 가고 싶다", "언젠가 제주도 가고 싶음", "방학 때 뭐 하지",
+         "이번 주말 뭐 할지 모르겠다", "다음에 같이 밥 먹자", "언제 한번 보자", "시간 되면 놀러 와",
+         "운동 시작해 볼까 생각 중", "머리 자를까 말까", "알바 그만둘까", "폰 바꾸고 싶다", "노트북 사고 싶다",
+         "올해는 진짜 운동해야지", "담부턴 일찍 자야지", "다음엔 미리 해야지", "이번엔 진짜 공부해야지",
+         "내일부터 다이어트 시작", "앞으로 일찍 일어나야지", "이제 커피 끊어야지", "저축 좀 해야지",
+         "카톡 좀 덜 해야지", "게임 줄여야지", "다음 학기엔 열심히 해야지"]
+RUNON_PRE = ["오늘 진짜 피곤했는데 ", "아 맞다 그거 말하려고 했는데 ", "아 근데 ", "아 그리고 ", "아 진짜 ",
+             "ㅋㅋㅋ 아 맞다 ", "헐 맞다 ", "아 깜빡할 뻔 ", "아까 생각났는데 ", "수업 듣다가 생각났는데 ",
+             "아 오늘 너무 바빴는데 ", "ㅇㅇ 그리고 ", "아 참 ", "그건 그렇고 ", "근데 나 "]
+LAUGH = ["", " ㅋㅋ", " ㅋㅋㅋ", " ㅎㅎ", " ㅠㅠ", " 😂", " 🙏", "!!", " ㅜ", "~"]
+
+
+def _hard_none():
+    """Hard negatives: questions/orders to the other person, others' obligations, regret,
+    wishes, hedges, reactions, facts. Families -> list of lists."""
+    fam = {k: [] for k in ("ask", "order", "other", "regret", "wish", "soft", "react", "fact", "short",
+                           "doneneg", "plan", "narr")}
+    for n, vk in PAIRS:
+        base, need, past, prom, imp = VERBS[vk]
+        cond, _ = VERB_MORE[vk]
+        cand = prom[:-1]  # 살 / 보낼 / 낼 ...
+        fam["ask"] += [f"너 {n} {past}어?", f"너 {n} {past}냐", f"{n} {past}니", f"{n} {past}나?",
+                       f"{n} 언제 {need} 돼?", f"{n} 언제까지 {need} 돼", f"{n} 꼭 {need} 돼?",
+                       f"{n} {need} 되는 거야?", f"{n} 누가 {need} 돼", f"{n} {need} 돼 말아",
+                       f"{n} {need}됨?", f"{n} {need}함?", f"{n} {past}엉?", f"{n} {past}음?",
+                       f"너 {n} {prom}?", f"{n} 오늘까지 {need} 되지 않아?", f"{n} {past}는지 알아?",
+                       f"너 {n} {need} 되는 거 알지", f"{n} 몇 시까지 {need} 됨"]
+        fam["order"] += [f"너 {n} {need} 돼", f"너가 {n} {need}지", f"니가 {n} {need}함", f"너도 {n} {need} 됨",
+                         f"{n} {imp}줘", f"{n} 좀 {imp}줘", f"{n} {imp}주라", f"{n} {imp}줄래",
+                         f"{n} {imp}주면 안 돼?", f"너 {n} 빨리 {imp}", f"{n} 너가 좀 {imp}",
+                         f"{n} {imp}달라고", f"{n} {base}라고 했잖아", f"너 {n} 안 {past}으면 혼난다",
+                         f"{n} 니가 {prom[:-1]}래?", f"{n} {imp}줘 제발"]
+        for w in rng_pick(WHO, 4, n + vk):
+            fam["other"] += [f"{w} {n} {need} 된대", f"{w} 내일 {n} {need} 한대", f"{w}도 {n} {need} 된다던데"]
+        for w in rng_pick(WHO_SUBJ, 4, n + vk + "s"):
+            fam["other"] += [f"{w} {n} {need} 된다고 함", f"{w} {n} {prom[:-1]} 거래", f"{w} {n} {past}대",
+                             f"{w} {n} {past}다던데"]
+        fam["regret"] += [f"{n} {need} 했었는데", f"{n} 미리 {cand}걸", f"{n} 그때 {cand}걸",
+                          f"아 {n} {cand}걸 그랬다", f"{n} {past}어야 됐는데", f"{n} 진작 {past}어야지",
+                          f"{n} {past}어야 됐어 ㅠ", f"{n} 먼저 {cand}걸 ㅠㅠ"]
+        fam["wish"] += [f"{n} {cond} 좋겠다", f"{n} 누가 {cond} 좋겠다", f"{n} {cand}까", f"{n} {cand}까 말까",
+                        f"{n} {cand}까 고민중", f"{n} {cand}까 하다가 말았어", f"{n} {cond} 어떡하지",
+                        f"{n} 그냥 {cand}까 봐", f"{n} {cond} 안 되나", f"{n} {cond} 되잖아",
+                        f"{n} {past}으면 좋겠다", f"누가 {n} {past}으면 좋겠네", f"{n} 대신 {past}으면"]
+        fam["soft"] += [f"{n} {need} 되나", f"{n} {need} 되나 모르겠네", f"{n} {need} 될 수도",
+                        f"{n} 안 {need} 될 듯", f"{n} {need} 되는 줄 알았는데 아니래", f"{n} {need} 되는 거 아님",
+                        f"{n} {need} 될 줄 알았네", f"{n} {need} 되면 말해", f"{n} {need} 될 때 알려줘",
+                        f"{n} {need} 하는 사람?", f"{n} 굳이 {need} 되나", f"{n} {need} 되는 건 아는데 귀찮",
+                        f"{n} {need} 된다는 게 말이 됨?", f"{n} 꼭 {need} 되는 건 아니래"]
+        fam["doneneg"] += [f"{n} {past}던 거", f"{n} {past}던 데 어디였지", f"전에 {n} {past}던 곳",
+                           f"{n} {past}었나?", f"{n} {past}는지 모르겠다", f"{n} {past}다는데",
+                           f"{n} {past}다며", f"{n} {past}다고 들었어", f"{n} {past}던가", f"{n} {past}을 텐데",
+                           f"{n} {past}을걸?", f"{n} {past}을 수도"]
+        prog = base + "고"
+        fam["narr"] += [f"나 지금 {n} {prog} 있어", f"{n} {prog} 있는 중", f"{n} {base}{'으러' if _dec(base[-1])[2] else '러'} 가는 중",
+                        f"{n} {base}다가 왔어", f"어제 {n} {need} 돼서 늦었어", f"{n} {need} 돼서 바빴어",
+                        f"{n} {need} 돼서 못 갔어", f"{n} {need} 된다길래 했지", f"{n} {need} 되면 어떡하지",
+                        f"{n} {need} 될 때마다 귀찮아", f"원래 {n}은 미리 {need} 돼", f"{n} {need} 했던 거 기억나?",
+                        f"{n} {past}는데 별로였어", f"{n} {prog} 오는 길", f"{n} {need} 되는 거 진짜 싫다",
+                        f"{n} {need} 된다는 거 까먹고 있었네 ㅋㅋ 너는?", f"아까 {n} {base}는 거 봤어"]
+        fam["fact"] += [f"{n} 진짜 좋더라", f"{n} 너무 비싸", f"{n} 생각보다 괜찮네", f"{n} 할인하더라",
+                        f"{n} 그거 별로임", f"나 지금 {n} 보는 중", f"{n} 얘기 들었어?", f"{n} 어디서 팔아"]
+    for w in WHO:
+        fam["other"] += [f"{w} 내일 가야 된대", f"{w} 오늘 야근해야 된대", f"{w} 일찍 자야 된대",
+                         f"{w} 병원 가야 된다던데", f"{w} 이사 가야 된대"]
+    for s in FEEL_PAST:
+        for p in FEEL_SUBJ:
+            fam["fact"].append(p + s)
+    fam["fact"] += FACTS
+    fam["soft"] += SOFT
+    fam["plan"] += PLANS
+    fam["react"] += REACTIONS
+    fam["short"] += EMOJI_ONLY
+    return fam
+
+
+def rng_pick(seq, k, key):
+    r = random.Random(f"{SEED}:{key}")
+    return r.sample(seq, k)
+
+
+def _todo_extra():
+    """Short clipped todos, todos with laughter/emoji around them, long run-on bubbles."""
+    out = []
+    for n, vk in PAIRS:
+        base, need, past, prom, imp = VERBS[vk]
+        _, nom = VERB_MORE[vk]
+        for t in FUTURE:
+            out += [f"{t}{n} {nom}", f"{t}{nom}", f"{t}{n} {need}됨", f"{t}{n} {need}대", f"{t}{n} {prom}~"]
+        out += [f"{n} {need}됨", f"{need}됨", f"{n} {need} 됨 ㅠ", f"{n} {need}해 ㅠㅠ", f"{n} 꼭 {need} 돼"]
+    r = random.Random(SEED + 11)
+    core = _todo()
+    for _ in range(1500):
+        s = r.choice(core)
+        k = r.random()
+        if k < 0.35:
+            out.append(r.choice(["ㅋㅋㅋ ", "ㅋㅋ ", "아 맞다 ", "헐 ", "ㅇㅇ ", "아 ", "ㅠㅠ ", "아맞다 "]) + s
+                       + r.choice(LAUGH))
+        elif k < 0.55:
+            out.append(s + r.choice(LAUGH[1:]))
+        else:
+            out.append(r.choice(RUNON_PRE) + s + r.choice(LAUGH))
+    return out
+
+
+def _none_runon(fam):
+    r = random.Random(SEED + 12)
+    pool = fam["fact"] + fam["ask"] + fam["react"] + fam["other"] + fam["wish"] + fam["narr"]
+    out = []
+    for _ in range(600):
+        a, b = r.choice(FACTS + REACTIONS), r.choice(pool)
+        out.append(f"{a} {b}" if r.random() < 0.7 else f"{r.choice(RUNON_PRE)}{b}")
+    return out
+
+
+def _done_extra():
+    r = random.Random(SEED + 13)
+    core = _done()
+    out = []
+    for _ in range(500):
+        s = r.choice(core)
+        k = r.random()
+        if k < 0.4:
+            out.append(r.choice(["ㅇㅇ ", "아 ", "ㅋㅋ ", "웅 ", "넹 "]) + s + r.choice(LAUGH))
+        elif k < 0.7:
+            out.append(s + r.choice(LAUGH[1:]))
+        else:
+            out.append(r.choice(RUNON_PRE[:6] + ["오늘 진짜 정신없었는데 ", "말한 거 "]) + s)
+    return out
+
+
 def _dedupe_keep(seq):
     seen, out = set(), []
     for s in seq:
@@ -126,17 +301,46 @@ def _dedupe_keep(seq):
     return out
 
 
+ROUND = 2  # 1 = data before the hard-negative round (kept for comparison)
+# none quotas per hard family (round 2); original none pool keeps its own quota.
+NONE_QUOTA = {"ask": 330, "order": 330, "other": 300, "regret": 220, "wish": 300, "soft": 300,
+              "react": 140, "fact": 300, "short": 23, "doneneg": 280, "plan": 24, "runon": 300,
+              "narr": 450}
+TARGET = {0: 1700, 1: 1150, 2: 1100}
+
+
+def _clean_pool(seq):
+    return [s for s in _dedupe_keep(seq) if not any(to in s for _, to in SCORE_RULES)]
+
+
 def base_sentences():
     """(base_id, sentence, label). Deterministic. Same text never has two labels."""
     rng = random.Random(SEED)
     must = {0: FIXED_TODO, 1: FIXED_DONE, 2: FIXED_NONE}
-    target = {0: 1000, 1: 1000, 2: 1100}
-    pools = {0: _todo(), 1: _done(), 2: _none()}
+    if ROUND == 1:
+        target = {0: 1000, 1: 1000, 2: 1100}
+        pools = {0: _todo(), 1: _done(), 2: _none()}
+    else:
+        target = dict(TARGET)
+        core_todo, extra_todo = _clean_pool(_todo()), _clean_pool(_todo_extra())
+        rng.shuffle(core_todo)
+        rng.shuffle(extra_todo)
+        pools = {0: core_todo[:1000] + extra_todo, 1: _done() + _done_extra(), 2: _none()}
     chosen = {}
     for c in (0, 1, 2):
-        pool = [s for s in _dedupe_keep(pools[c]) if s not in must[c]]
-        rng.shuffle(pool)
+        pool = [s for s in _clean_pool(pools[c]) if s not in must[c]]
+        if not (ROUND == 2 and c == 0):
+            rng.shuffle(pool)
         chosen[c] = _dedupe_keep(list(must[c]) + pool[:max(0, target[c] - len(must[c]))])
+    if ROUND != 1:
+        fam = _hard_none()
+        fam["runon"] = _none_runon(fam)
+        hard = []
+        for k in sorted(fam):
+            pool = _clean_pool(fam[k])
+            rng.shuffle(pool)
+            hard += pool[:NONE_QUOTA[k]]
+        chosen[2] = _dedupe_keep(chosen[2] + hard)
     count = {}
     for c in (0, 1, 2):
         for s in chosen[c]:

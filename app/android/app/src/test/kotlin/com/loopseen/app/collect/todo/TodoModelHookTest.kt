@@ -143,8 +143,14 @@ class TodoModelHookTest {
     fun cancelRuleHit() {
         TodoExtractor.classifier = Fake { none }
         val s = scan(a("우유 사야 돼"))
-        assertTrue(s.hits.isEmpty())
-        assertEquals("0X", s.why)
+        if (TodoExtractor.CANCEL_ON) {
+            assertTrue(s.hits.isEmpty())
+            assertEquals("0X", s.why)
+        } else {
+            // 취소를 끈 동안은 규칙 hit이 그대로 남아야 함
+            assertEquals(1, s.hits.size)
+            assertEquals("0H", s.why)
+        }
     }
 
     @Test
