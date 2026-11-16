@@ -222,8 +222,40 @@ private fun doneSig(bubbles: List<Bubble>, i: Int): DoneSig {
     return DoneSig(i, doneContext(bubbles, i).second, own)
 }
 
+/** 모델이 본 말로 만드는 할 일 문구: 낱말을 앞에서부터 덜어 PHRASE_MAX 안으로(build와 같은 방식). */
+private fun fit(words: List<String>): String {
+    var w = words
+    var s = w.joinToString(" ")
+    while (s.length > TodoExtractor.PHRASE_MAX && w.size > 1) {
+        w = w.drop(1)
+        s = w.joinToString(" ")
+    }
+    if (s.length > TodoExtractor.PHRASE_MAX) {
+        var start = s.length - TodoExtractor.PHRASE_MAX
+        if (s[start].isLowSurrogate()) start++
+        s = s.substring(start)
+    }
+    return s
+}
+
+/** 모델이 다 했다고 본 말의 완료 신호: 마지막 낱말을 완료 낱말로 보고 나머지에서 제 낱말을 뗀다. */
+private fun modelDoneSig(bubbles: List<Bubble>, i: Int): DoneSig {
+    val own = clean(doneTokens(bubbles[i].text)).dropLast(1).filter { it !in DONE_ADVERB }
+    return DoneSig(i, doneContext(bubbles, i).second, own)
+}
+
+private fun hangulCount(s: String) = s.count { it in '가'..'힣' }
+
 object TodoExtractor {
     const val PHRASE_MAX = 20
+
+    /** null이면 규칙만. 한 번에 한 말풍선씩만 부름. */
+    @Volatile var classifier: TodoModel? = null
+    const val ADD_ON = true
+    const val CANCEL_ON = true
+    const val ADD_TODO: Float = 0.5f
+    const val ADD_DONE: Float = 0.5f
+    const val CANCEL_NONE: Float = 0.74f
 
     /** 화면 글자 정리: NFC로 합치고 보이지 않는 서식 글자(폭 없는 공백 등)는 뺀다. */
     fun norm(s: String): String =
@@ -256,10 +288,12 @@ object TodoExtractor {
             if (RESOLUTION.containsMatchIn(t) || NOT_TODO.containsMatchIn(t)) { why.append("${i}N "); continue }
 
             val prev: List<String>
+            var negPath = false
             var sig: Sig? = findMust(tokens) ?: findPostpone(tokens)
             if (sig != null) {
                 prev = clean(tokens.subList(0, sig.index))
             } else if (NEG.containsMatchIn(t) || (tokens == listOf("ㄴㄴ") && askedDone(bubbles, i))) {
+                negPath = true
                 sig = Sig(tokens.size, "", "해")
                 val rest = ArrayList<String>()
                 var skip = false
@@ -278,6 +312,40 @@ object TodoExtractor {
                     dones += doneSig(bubbles, i)
                     doneAt = i
                     why.append("${i}D ")
+                    continue
+                }
+                val model = classifier
+                val p = if (model != null && ADD_ON && hangulCount(t) >= 2) model.classify(t) else null
+                if (p == null || p.size < 3) { why.append("${i}- "); continue }
+                val mx = p.max()
+                if (p[0] >= ADD_TODO && p[0] == mx) {
+                    val words = clean(tokenize(t))
+                    var common = false
+                    val phrase: String? = if (words.isEmpty()) {
+                        fromOther(bubbles, i)?.also { common = it.second }?.first
+                    } else {
+                        val last = words.last()
+                        val pv = words.dropLast(1)
+                        if (last.contains("야")) {
+                            val stem = last.substringBeforeLast("야")
+                            if (pv.isEmpty() && stem in LIGHT) {
+                                fromOther(bubbles, i)?.also { common = it.second }?.first
+                            } else build(pv, stem, "").also { common = it.second }.first
+                        } else fit(words)
+                    }
+                    if (phrase == null) { why.append("${i}E "); continue }
+                    val next = bubbles.getOrNull(i + 1)
+                    if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) {
+                        taken += phrase; takenAt += i + 1
+                        why.append("${i}T "); continue
+                    }
+                    hits.add(Hit(phrase, i, common))
+                    why.append("${i}M ")
+                } else if (p[1] >= ADD_DONE && p[1] == mx) {
+                    for (ph in clearDone(hits, bubbles, i)) { cleared += ph; clearedAt += i }
+                    dones += modelDoneSig(bubbles, i)
+                    doneAt = i
+                    why.append("${i}m ")
                 } else why.append("${i}- ")
                 continue
             }
@@ -288,6 +356,12 @@ object TodoExtractor {
             } else {
                 build(prev, sig.prefix, sig.stem)
             }) ?: run { why.append("${i}E "); null } ?: continue
+
+            val cm = classifier
+            if (CANCEL_ON && cm != null && !negPath && !built.second && hangulCount(t) >= 2) {
+                val cp = cm.classify(t)
+                if (cp.size >= 3 && cp[2] >= CANCEL_NONE) { why.append("${i}X "); continue }
+            }
 
             val next = bubbles.getOrNull(i + 1)
             if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) {
