@@ -86,11 +86,12 @@ private val COMMON_END = listOf("먹어", "씻어", "일어나")
 
 private class Sig(val index: Int, val prefix: String, val stem: String, val ji: Boolean = false)
 
-private val HAEYEO = Regex("해여(?=\\s?(하|해|되|돼|됨|댐|함))")
+// "해여해"·"해아댐"·"사여댐": 야 자리에 여·아를 친 오타. 줄기를 해·사로만 좁혀서 "좋아해"·"싫어해"·"참여해"는 안 걸림
+private val HAEYEO = Regex("(해|사)(여|아)(?=\\s?(하|해|되|돼|됨|댐|함))")
 
 private fun tokenize(s: String): List<String> =
     s.replace(Regex("(할|볼)\\s거(임|야)"), "$1거$2")
-        .replace(HAEYEO, "해야") // "해여해" 오타. "참여해"·"여하튼"은 앞이 해가 아니라 안 걸림
+        .replace(HAEYEO, "$1야")
         .split(Regex("\\s+"))
         .map { it.trim { c -> c in ".!?~,…ㅋㅎㅠㅜ" } }
         .filter { it.isNotEmpty() }

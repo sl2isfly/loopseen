@@ -239,9 +239,9 @@ class TodoExtractorTest {
     // 11-18 폰: "해여해"(해야 해 오타)를 못 받았음
     @Test
     fun haeyeoTypo() {
-        for (t in listOf("숙제 진짜 해여해","숙제 해여돼", "숙제 해여됨", "과제해여함"))
+        for (t in listOf("숙제 진짜 해여해", "숙제 해여돼", "숙제 해여됨", "과제해여함", "빨래도 해아댐", "우유 사여댐", "우유 사아 돼"))
             assertEquals(t, 1, phrases(a(t)).size)
-        for (t in listOf("행사 참여해줘", "여하튼 해여", "해여 뭐"))
+        for (t in listOf("행사 참여해줘", "여하튼 해여", "해여 뭐", "나 그거 좋아해", "걔 너 싫어해"))
             assertEquals(t, 0, phrases(a(t)).size)
     }
 
