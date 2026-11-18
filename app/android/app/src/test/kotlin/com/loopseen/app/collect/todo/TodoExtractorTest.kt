@@ -236,6 +236,22 @@ class TodoExtractorTest {
             assertEquals(t, 1, TodoExtractor.scan(listOf(a("ㅋㅋ"), a(t))).hits.size)
     }
 
+    // 11-18 폰: "해여해"(해야 해 오타)를 못 받았음
+    @Test
+    fun haeyeoTypo() {
+        for (t in listOf("숙제 진짜 해여해","숙제 해여돼", "숙제 해여됨", "과제해여함"))
+            assertEquals(t, 1, phrases(a(t)).size)
+        for (t in listOf("행사 참여해줘", "여하튼 해여", "해여 뭐"))
+            assertEquals(t, 0, phrases(a(t)).size)
+    }
+
+    @Test
+    fun haeyeoNoSpaceLong() {
+        val p = phrases(a("vr해야할까말까하다가하는척진짜해여해"))
+        assertEquals(1, p.size)
+        assertTrue(p[0], p[0].length <= TodoExtractor.PHRASE_MAX)
+    }
+
     // 최종 리뷰 I1: 완료 말이 지운 hit의 문구를 hits와 같은 문구로 알려줌
     @Test
     fun clearedPhrases() {
