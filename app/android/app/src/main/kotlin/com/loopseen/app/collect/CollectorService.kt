@@ -117,7 +117,13 @@ class CollectorService : AccessibilityService() {
         val evPkg = event.packageName?.toString() ?: return
         if (evPkg in Apps.ignored) return
         // 카톡을 떠나면 대화에서 본 기록을 비움 (돌아오면 첫 화면으로 쳐서 옛 말풍선을 새것으로 착각하지 않게)
-        if (evPkg != Apps.KAKAO) todo.onLeftChat()
+        if (evPkg != Apps.KAKAO && todo.inChat) {
+            val fg = rootInActiveWindow?.packageName?.toString()
+            if (TodoPipeline.leftChat(evPkg, fg)) {
+                todo.onLeftChat()
+                if (isDebuggable()) Log.d(TAG, "todo reset by $evPkg fg=$fg")
+            }
+        }
 
         // 카톡 인앱 브라우저인지는 주소창 뷰 ID가 있는지로만 판단 (ID로 찾기만 하고 채팅 화면 글자는 읽지 않음).
         // 화면 전환 이벤트의 className은 액티비티 이름일 때도, FrameLayout일 때도 있어서 못 믿음 (S25 실측).

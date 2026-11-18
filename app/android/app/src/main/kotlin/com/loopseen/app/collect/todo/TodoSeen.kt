@@ -4,6 +4,8 @@ package com.loopseen.app.collect.todo
 class TodoSeen {
     private val seen = HashSet<Int>()
     private var started = false
+    /** 기준선을 잡은 뒤(방 안에 있음) */
+    val active: Boolean get() = started
     /** 마지막 fresh 호출에서 앞 화면과 겹치는 말풍선이 하나도 없었나(다른 방으로 바로 넘어갔을 수 있음). */
     var disjoint = false; private set
 

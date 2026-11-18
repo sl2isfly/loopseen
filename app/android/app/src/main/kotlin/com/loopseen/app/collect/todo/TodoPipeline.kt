@@ -24,6 +24,10 @@ class TodoPipeline(private val sink: TodoSink) {
         // 토글이 꺼져 있으면 대화 화면 글자를 아예 읽지 않는다
         fun shouldReadChat(pkg: String, browser: Boolean, todoOn: Boolean): Boolean =
             todoOn && pkg == Apps.KAKAO && !browser
+
+        // 카톡 아닌 앱 이벤트라도 앞 화면(루트)이 아직 카톡이면 방을 떠난 게 아님.
+        // 뒤에서 오는 다른 앱 이벤트로 본 기록을 비우면 보낸 직후 첫 읽기가 기준선이 돼서 못 잡았음(11-18 S25)
+        fun leftChat(evPkg: String, fgPkg: String?): Boolean = evPkg != Apps.KAKAO && fgPkg != Apps.KAKAO
     }
 
     // 디버그 로그용 개수·위치(글자 없음)
@@ -81,6 +85,9 @@ class TodoPipeline(private val sink: TodoSink) {
         roomSaved += phrase
         while (roomSaved.size > ROOM_SAVED_MAX) roomSaved.removeAt(0)
     }
+
+    /** 대화 방 기준선을 잡아 둔 상태(비울 게 있음) */
+    val inChat: Boolean get() = seen.active
 
     fun onLeftChat() {
         seen.reset()

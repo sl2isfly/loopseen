@@ -144,4 +144,12 @@ class TodoPipelineTest {
         assertFalse(TodoPipeline.shouldReadChat("com.kakao.talk", true, true))
         assertFalse(TodoPipeline.shouldReadChat("com.android.chrome", false, true))
     }
+
+    // 카톡 방이 앞에 있는데 뒤에서 다른 앱 이벤트가 와도 본 기록을 비우면 안 됨(보낸 말이 기준선이 됨)
+    @Test fun backgroundEventDoesNotLeaveChat() {
+        assertFalse(TodoPipeline.leftChat("com.google.android.gms", "com.kakao.talk"))
+        assertTrue(TodoPipeline.leftChat("com.android.chrome", "com.android.chrome"))
+        assertTrue(TodoPipeline.leftChat("com.android.chrome", null))
+        assertFalse(TodoPipeline.leftChat("com.kakao.talk", "com.android.chrome"))
+    }
 }
