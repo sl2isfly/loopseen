@@ -165,6 +165,20 @@ private fun build(prev: List<String>, prefix: String, stem: String): Pair<String
     return s to common
 }
 
+/**
+ * "우유" / "사여댐"처럼 대상만 따로 보낸 경우: 바로 앞 말풍선이 내 것이고 짧은 명사(1~2낱말, 8글자 이하,
+ * 채움말·문장 끝 아님)면 그 낱말들. 아니면 null.
+ */
+private fun nounBefore(bubbles: List<Bubble>, i: Int): List<String>? {
+    val p = bubbles.getOrNull(i - 1)?.takeIf { it.mine } ?: return null
+    val toks = tokenize(p.text)
+    if (toks.isEmpty() || toks.size > 2 || clean(toks).size != toks.size) return null
+    if (toks.joinToString("").length > 8) return null
+    if (toks.any { tk -> tk.any { !(it in '가'..'힣' || it.isLetterOrDigit()) } }) return null
+    if (toks.last().last() in "다요어아지네음함됨임야게까데죠자니냐래") return null
+    return toks
+}
+
 /** 바로 앞 상대 말이 "~했어?" 꼴 물음인가(그래서 내 "ㄴㄴ"가 '아직 안 함'이라는 뜻). */
 private fun askedDone(bubbles: List<Bubble>, i: Int): Boolean {
     val o = bubbles.getOrNull(i - 1)?.takeIf { !it.mine }?.text?.trim() ?: return false
@@ -358,7 +372,10 @@ object TodoExtractor {
             }
 
             val onlyTime = sig.ji && prev.all { it in TIME_WORDS }
-            val built = (if ((prev.isEmpty() || onlyTime) && (sig.prefix + sig.stem) in LIGHT) {
+            val noun = if (!negPath && prev.isEmpty() && (sig.prefix + sig.stem).length <= 2) nounBefore(bubbles, i) else null
+            val built = (if (noun != null) {
+                build(noun, sig.prefix, sig.stem)
+            } else if ((prev.isEmpty() || onlyTime) && (sig.prefix + sig.stem) in LIGHT) {
                 fromOther(bubbles, i)
             } else {
                 build(prev, sig.prefix, sig.stem)

@@ -252,6 +252,22 @@ class TodoExtractorTest {
         assertTrue(p[0], p[0].length <= TodoExtractor.PHRASE_MAX)
     }
 
+    // 11-18: "우유" / "사여댐"을 따로 보내면 "사야 함"만 남았음 → 바로 앞 내 짧은 명사를 붙임
+    @Test
+    fun nounBubbleBefore() {
+        assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사여댐")))
+        assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사야됨")))
+        assertEquals(listOf("숙제 해야 함"), phrases(a("숙제"), a("해야 돼")))
+        // 상대 말·채움말·문장·사이에 상대 말이 끼면 안 붙임
+        assertEquals(listOf("사야 함"), phrases(b("우유"), a("사야됨")))
+        assertEquals(listOf("사야 함"), phrases(a("ㅋㅋㅋ"), a("사야됨")))
+        assertEquals(listOf("사야 함"), phrases(a("알겠어"), a("사야됨")))
+        assertEquals(listOf("사야 함"), phrases(a("오늘 비 온대"), a("사야됨")))
+        assertEquals(listOf("사야 함"), phrases(a("우유"), b("ㅇㅇ"), a("사야됨")))
+        // 앞 말풍선에 이미 대상이 있으면 그대로
+        assertEquals(listOf("빵 사야 함"), phrases(a("우유"), a("빵 사야됨")))
+    }
+
     // 최종 리뷰 I1: 완료 말이 지운 hit의 문구를 hits와 같은 문구로 알려줌
     @Test
     fun clearedPhrases() {
