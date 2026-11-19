@@ -22,7 +22,17 @@ object TodoDbLogic {
         "phrase IN (${phrases.joinToString(",") { "?" }}) AND ts >= ? AND state IN ('new','seen')" to
             (phrases + since.toString()).toTypedArray()
 
+    // closeNear: 문구들 중 가장 최근 열린 행(newest) 기준 gap 안만. 열린 행이 없으면 since 그대로
+    fun nearFloor(newest: Long?, since: Long, gap: Long): Long = if (newest == null) since else maxOf(since, newest - gap)
+
     // closeWhere와 같은 판정(테스트용)
     fun closes(row: Row, phrases: List<String>, since: Long): Boolean =
         row.phrase in phrases && row.ts >= since && (row.state == "new" || row.state == "seen")
+
+    // closeNear와 같은 판정(테스트용): 닫힐 행 id
+    fun closesNear(rows: List<Row>, phrases: List<String>, since: Long, gap: Long): List<Long> {
+        val newest = rows.filter { closes(it, phrases, since) }.maxOfOrNull { it.ts }
+        val floor = nearFloor(newest, since, gap)
+        return rows.filter { closes(it, phrases, floor) }.map { it.id }
+    }
 }

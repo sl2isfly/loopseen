@@ -239,9 +239,9 @@ class TodoExtractorTest {
     // 11-18 폰: "해여해"(해야 해 오타)를 못 받았음
     @Test
     fun haeyeoTypo() {
-        for (t in listOf("숙제 진짜 해여해", "숙제 해여돼", "숙제 해여됨", "과제해여함", "빨래도 해아댐", "우유 사여댐", "우유 사아 돼"))
+        for (t in listOf("숙제 진짜 해여해", "숙제 해여돼", "숙제 해여됨", "과제해여함", "빨래도 해아댐", "우유 사여댐", "우유 사아 돼", "우유 사요댐", "우유 사요댬", "우유 사야댬", "숙제 해요 함"))
             assertEquals(t, 1, phrases(a(t)).size)
-        for (t in listOf("행사 참여해줘", "여하튼 해여", "해여 뭐", "나 그거 좋아해", "걔 너 싫어해"))
+        for (t in listOf("행사 참여해줘", "여하튼 해여", "해여 뭐", "나 그거 좋아해", "걔 너 싫어해", "이거 사요", "그거 해요"))
             assertEquals(t, 0, phrases(a(t)).size)
     }
 
@@ -256,6 +256,8 @@ class TodoExtractorTest {
     @Test
     fun nounBubbleBefore() {
         assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사여댐")))
+        assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사요댐")))
+        assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사요댬")))
         assertEquals(listOf("우유 사야 함"), phrases(a("우유"), a("사야됨")))
         assertEquals(listOf("숙제 해야 함"), phrases(a("숙제"), a("해야 돼")))
         // 상대 말·채움말·문장·사이에 상대 말이 끼면 안 붙임

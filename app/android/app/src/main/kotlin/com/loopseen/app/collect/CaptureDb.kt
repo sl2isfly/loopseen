@@ -70,6 +70,16 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
         return writableDatabase.update("todos", ContentValues().apply { put("state", state) }, where, args)
     }
 
+    // closeTodos와 같되 그 중 가장 최근 열린 행에서 gap 안의 행만
+    fun closeTodosNear(phrases: List<String>, state: String, since: Long, gap: Long): Int {
+        if (phrases.isEmpty() || !TodoDbLogic.validCloseState(state)) return 0
+        val (where, args) = TodoDbLogic.closeWhere(phrases, since)
+        val newest = writableDatabase.rawQuery("SELECT MAX(ts) FROM todos WHERE $where", args).use { cur ->
+            if (cur.moveToFirst() && !cur.isNull(0)) cur.getLong(0) else null
+        }
+        return closeTodos(phrases, state, TodoDbLogic.nearFloor(newest, since, gap))
+    }
+
     private fun values(c: Capture) = ContentValues().apply {
         put("pkg", c.pkg); put("title", c.title); put("summary", c.summary)
         put("author", c.author); put("domain", c.domain); put("ts", c.ts); put("url", c.url)

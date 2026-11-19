@@ -14,9 +14,13 @@ class TodoPipelineTest {
     private class FakeSink : TodoSink {
         val inserted = ArrayList<String>()
         val closes = ArrayList<Close>()
+        val near = ArrayList<Close>()
         override fun insert(phrase: String, ts: Long): Boolean { inserted += phrase; return true }
         override fun closeByPhrases(phrases: List<String>, state: String, since: Long): Int {
             closes += Close(phrases, state, since); return phrases.size
+        }
+        override fun closeNear(phrases: List<String>, state: String, since: Long, gapMs: Long): Int {
+            near += Close(phrases, state, since); return phrases.size
         }
     }
 
@@ -53,7 +57,8 @@ class TodoPipelineTest {
         p.onChatScreen(screen(a), W, 1000)
         p.onChatScreen(screen(a, ask), W, 2000)
         p.onChatScreen(screen(a, ask, done), W, 3000)
-        assertEquals(listOf(Close(listOf(phrase(ask.second)), "done", 3000 - DAY)), s.closes)
+        assertEquals(listOf(Close(listOf(phrase(ask.second)), "done", 3000 - DAY)), s.near)
+        assertTrue(s.closes.isEmpty())
     }
 
     // 1. 방 A "우유 사야 돼" 저장 → 방 바꿈 → 방 B "응 먹었어" → 아무것도 안 닫음
@@ -120,6 +125,17 @@ class TodoPipelineTest {
         p.onChatScreen(screen(a, uyu, o1, o2), W, 3000)
         p.onChatScreen(screen(o1, o2, true to "빵 먹었어"), W, 4000)
         assertTrue(s.closes.isEmpty())
+    }
+
+    // 낱말 안 겹치는 "샀으"가 이어진 내 말풍선 할 일을 지움 → 전날 말일 수 있으니 closeNear로(가장 최근 것 근처만)
+    @Test fun bareDoneOverRunClosesNearOnly() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val old = true to "빨래 해야 돼"
+        p.onChatScreen(screen(a, old), W, 1000)
+        p.onChatScreen(screen(a, old, uyu), W, 2000)
+        p.onChatScreen(screen(a, old, uyu, true to "샀으"), W, 3000)
+        assertTrue(s.closes.isEmpty())
+        assertEquals(listOf(Close(listOf(phrase(old.second), phrase(uyu.second)), "done", 3000 - DAY)), s.near)
     }
 
     @Test fun leftChatResets() {

@@ -26,11 +26,13 @@ class DoneSig internal constructor(val at: Int, private val ctx: List<String>, p
 /**
  * doneAt = 마지막 완료 신호가 든 내 말풍선 인덱스(그 뒤에 새 hit이 없을 때만, 아니면 null).
  * cleared/clearedAt = 완료 말이 지운 hit 문구와 그 완료 말 인덱스(hits와 같은 문구 → 저장된 todos.phrase와 같음).
+ * clearedByRun = 낱말 겹침 없이 "이어진 내 말풍선"이라서만 지운 것(true). 날짜가 다른 말풍선이 이어져 보일 수 있어 닫을 때 더 좁게 봄.
  * taken/takenAt = 상대가 가져가서 빠진 내 할 일 문구와 그 상대 말 인덱스. dones = 완료 신호 전부.
  */
 data class Scan(
     val hits: List<Hit>, val doneAt: Int?, val why: String = "",
     val cleared: List<String> = emptyList(), val clearedAt: List<Int> = emptyList(),
+    val clearedByRun: List<Boolean> = emptyList(),
     val taken: List<String> = emptyList(), val takenAt: List<Int> = emptyList(),
     val dones: List<DoneSig> = emptyList(),
 )
@@ -52,8 +54,8 @@ private val NOT_TAKE = Regex("알려|도와|못하면|안하면")
 private val DONE_STEM = Regex("(했|냈|올렸|샀|사왔|다녀왔|갔다왔|받았|먹었|끝났|끝냈)(.*)$")
 private val DONE_BAD_END = Regex("^(는|으(?=.)|던|을|지|고|더|니|냐|나|기|거|대|데|다는|다고|다며|다면|다가|어서|어도|어야)")
 private val DONE_WORD = Regex("보냄|완료|없어!!")
-private val MUST_AHEAD = Regex("야(?=(하|해|되|돼|대|됨|댐|됌|함|겠|겟|한[다대]))")
-private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|하니까\\S*|해|해요|해서\\S*|돼|돼요|돼서\\S*|됨|되는\\S*|된다\\S*|되지\\S*|되니까\\S*|대|함|겠\\S*|댐|됌|겟\\S*|돼(여|용|염|욤)|해(여|용|염|욤))$")
+private val MUST_AHEAD = Regex("야(?=(하|해|되|돼|대|됨|댐|댬|됌|함|겠|겟|한[다대]))")
+private val MUST_NEXT = Regex("^(하는\\S*|한다\\S*|하네\\S*|하니까\\S*|해|해요|해서\\S*|돼|돼요|돼서\\S*|됨|되는\\S*|된다\\S*|되지\\S*|되니까\\S*|대|함|겠\\S*|댐|댬|됌|겟\\S*|돼(여|용|염|욤)|해(여|용|염|욤))$")
 private val POSTPONE_TOKEN = Regex("^(.*?)(사갈|보낼|올릴|챙길|놓을|넣을|만들|찾을|받을|할|낼|갈|볼|올|쓸|살)(게요|게|거임|께)$")
 private val POSTPONE_NOUN = Regex("^(.*?(제출|신청|확인|연락|정리|예약|결제|반납|작성|발송|등록))함$")
 private val POSTPONE_STEM = mapOf(
@@ -86,8 +88,8 @@ private val COMMON_END = listOf("먹어", "씻어", "일어나")
 
 private class Sig(val index: Int, val prefix: String, val stem: String, val ji: Boolean = false)
 
-// "해여해"·"해아댐"·"사여댐": 야 자리에 여·아를 친 오타. 줄기를 해·사로만 좁혀서 "좋아해"·"싫어해"·"참여해"는 안 걸림
-private val HAEYEO = Regex("(해|사)(여|아)(?=\\s?(하|해|되|돼|됨|댐|함))")
+// "해여해"·"해아댐"·"사여댐"·"사요댐"·"사요댬"(댐 자리 댬도): 야 자리에 여·아·요(ㅑ 옆 ㅛ)를 친 오타. 줄기를 해·사로만 좁혀서 "좋아해"·"싫어해"·"참여해"는 안 걸림
+private val HAEYEO = Regex("(해|사)(여|아|요)(?=\\s?(하|해|되|돼|됨|댐|댬|함))")
 
 private fun tokenize(s: String): List<String> =
     s.replace(Regex("(할|볼)\\s거(임|야)"), "$1거$2")
@@ -218,11 +220,11 @@ private fun fromOther(bubbles: List<Bubble>, i: Int): Pair<String, Boolean>? {
  * 완료 신호(i번째 말풍선)가 지우는 hit: 그 사이에 상대 말이 없이 이어진 내 말풍선들의 hit, 또는 완료 말·바로 앞 상대 말과 낱말이 겹치는 hit.
  * (다른 일 얘기인 "그건 다 했음"이 앞의 할 일을 전부 지우지 않게.)
  */
-private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int): List<String> {
+private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int): List<Pair<String, Boolean>> {
     val (runStart, ctx) = doneContext(bubbles, i)
     val gone = hits.filter { h -> h.at >= runStart || mentionsIn(h.phrase, ctx) }
     hits.removeAll(gone)
-    return gone.map { it.phrase }
+    return gone.map { it.phrase to !mentionsIn(it.phrase, ctx) }
 }
 
 /** 완료 말(i)이 이어진 내 말풍선들의 시작과, 완료 말·그 앞 상대 말의 낱말(두 글자 이상). */
@@ -290,7 +292,7 @@ object TodoExtractor {
         val bubbles = input.map { it.copy(text = norm(it.text)) }
         val hits = ArrayList<Hit>()
         var doneAt: Int? = null
-        val cleared = ArrayList<String>(); val clearedAt = ArrayList<Int>()
+        val cleared = ArrayList<String>(); val clearedAt = ArrayList<Int>(); val clearedByRun = ArrayList<Boolean>()
         val taken = ArrayList<String>(); val takenAt = ArrayList<Int>()
         val dones = ArrayList<DoneSig>()
         val why = StringBuilder()
@@ -327,7 +329,7 @@ object TodoExtractor {
                 if (prev.size > 3) { why.append("${i}L "); continue } // 긴 말은 대답이 아니라 이야기(예: "~있다는걸 까먹음")
             } else {
                 if (isDone(t)) {
-                    for (p in clearDone(hits, bubbles, i)) { cleared += p; clearedAt += i }
+                    for ((p, r) in clearDone(hits, bubbles, i)) { cleared += p; clearedAt += i; clearedByRun += r }
                     dones += doneSig(bubbles, i)
                     doneAt = i
                     why.append("${i}D ")
@@ -363,7 +365,7 @@ object TodoExtractor {
                     hits.add(Hit(phrase, i, common))
                     why.append("${i}M ")
                 } else if (p[1] >= ADD_DONE && p[1] == mx) {
-                    for (ph in clearDone(hits, bubbles, i)) { cleared += ph; clearedAt += i }
+                    for ((ph, r) in clearDone(hits, bubbles, i)) { cleared += ph; clearedAt += i; clearedByRun += r }
                     dones += modelDoneSig(bubbles, i)
                     doneAt = i
                     why.append("${i}m ")
@@ -398,7 +400,7 @@ object TodoExtractor {
         val d = doneAt
         return Scan(
             hits, if (d != null && hits.none { it.at > d }) d else null, why.toString().trim(),
-            cleared, clearedAt, taken, takenAt, dones,
+            cleared, clearedAt, clearedByRun, taken, takenAt, dones,
         )
     }
 }

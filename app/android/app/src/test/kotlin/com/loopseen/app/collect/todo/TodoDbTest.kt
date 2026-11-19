@@ -34,6 +34,22 @@ class TodoDbTest {
         assertFalse(TodoDbLogic.validCloseState("new"))
     }
 
+    // 이어진 말풍선이라서만 지운 할 일: 가장 최근 열린 행에서 3시간 안만 닫음(전날 한 말은 남김)
+    @Test fun closeNearKeepsYesterday() {
+        val now = 100 * h
+        val ph = listOf("빨래 해야 함", "우유 사야 함")
+        val rows = listOf(
+            TodoDbLogic.Row(1, now - 20 * h, "new", "빨래 해야 함"),
+            TodoDbLogic.Row(2, now, "new", "우유 사야 함"),
+            TodoDbLogic.Row(3, now - 1 * h, "seen", "빨래 해야 함"),
+            TodoDbLogic.Row(4, now, "new", "과제 내야 함"),
+        )
+        assertEquals(listOf(2L, 3L), TodoDbLogic.closesNear(rows, ph, now - 24 * h, 3 * h))
+        // 전날 것만 남아 있으면 그건 닫음
+        assertEquals(listOf(1L), TodoDbLogic.closesNear(rows.take(1), ph, now - 24 * h, 3 * h))
+        assertEquals(now - 24 * h, TodoDbLogic.nearFloor(null, now - 24 * h, 3 * h))
+    }
+
     @Test fun refreshOnlyOpen() {
         assertTrue(TodoDbLogic.refreshOnDuplicate("new"))
         assertTrue(TodoDbLogic.refreshOnDuplicate("seen"))

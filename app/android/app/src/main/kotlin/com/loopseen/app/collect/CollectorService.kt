@@ -66,6 +66,8 @@ class CollectorService : AccessibilityService() {
         override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
         override fun closeByPhrases(phrases: List<String>, state: String, since: Long) =
             db()?.closeTodos(phrases, state, since) ?: 0
+        override fun closeNear(phrases: List<String>, state: String, since: Long, gapMs: Long) =
+            db()?.closeTodosNear(phrases, state, since, gapMs) ?: 0
     })
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null
