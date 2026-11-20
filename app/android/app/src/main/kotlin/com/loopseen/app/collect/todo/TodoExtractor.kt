@@ -88,12 +88,59 @@ private val COMMON_END = listOf("먹어", "씻어", "일어나")
 
 private class Sig(val index: Int, val prefix: String, val stem: String, val ji: Boolean = false)
 
-// "해여해"·"해아댐"·"사여댐"·"사요댐"·"사요댬"(댐 자리 댬도): 야 자리에 여·아·요(ㅑ 옆 ㅛ)를 친 오타. 줄기를 해·사로만 좁혀서 "좋아해"·"싫어해"·"참여해"는 안 걸림
-private val HAEYEO = Regex("(해|사)(여|아|요)(?=\\s?(하|해|되|돼|됨|댐|댬|함))")
+// ── 자모 근사: 오타마다 규칙을 넣는 대신 "야 + 끝말"을 자모 단위로 느슨하게 봄 ──
+// 한글 음절 → [초성, 중성, 종성]
+private fun syl(c: Char): IntArray? {
+    val x = c.code - 0xAC00
+    if (x !in 0 until 11172) return null
+    return intArrayOf(x / 588, x % 588 / 28, x % 28)
+}
+private const val CHO_O = 11
+private const val JUNG_YA = 2
+private val JUNG_TYPO = setOf(0, 6, 12)                    // ㅏ ㅕ ㅛ: 자판에서 ㅑ 옆
+// 야 앞 음절 = 동사 아/어 꼴의 끝(ㅏ ㅐ ㅓ ㅔ ㅕ ㅘ ㅙ ㅝ, 받침 없음). "기여해"·"주요하다"·"좋아해"·"참여해"는 여기서 걸러짐
+private val JUNG_STEM = setOf(0, 1, 4, 5, 6, 9, 10, 14)
+private val ENDS = "하해되돼대됨댐함겠".map { syl(it)!! }
+private val TYPO_ENDS = setOf('하', '해', '되', '돼', '됨', '댐', '댬', '함')
+private val END_JONG = setOf(0, 16, 20)                    // 받침 없음·ㅁ·ㅆ만 (행·단 같은 낱말 막음)
+
+/** t[k]가 야 자리인지: 0 = 야, 1 = 아·여·요 오타, null = 아님 */
+private fun yaKind(t: String, k: Int): Int? {
+    if (k < 1) return null
+    val s = syl(t[k]) ?: return null
+    if (s[0] != CHO_O || s[2] != 0) return null
+    if (s[1] == JUNG_YA) return 0
+    if (s[1] !in JUNG_TYPO) return null
+    val p = syl(t[k - 1]) ?: return null
+    return if (p[2] == 0 && p[1] in JUNG_STEM) 1 else null
+}
+
+/** 야 뒤 끝말. 야 오타면 끝말은 정확히, 진짜 야면 하·해·됨·댐… 에서 자모 하나 차이(뎀·됌)까지 */
+private fun endOk(c: Char, kind: Int, loose: Boolean): Boolean {
+    if (kind == 1) return c in TYPO_ENDS
+    val s = syl(c) ?: return false
+    if (ENDS.any { it.contentEquals(s) }) return true
+    if (!loose || s[2] !in END_JONG) return false
+    return ENDS.any { it[0] == s[0] && (if (it[1] != s[1]) 1 else 0) + (if (it[2] != s[2]) 1 else 0) == 1 }
+}
+
+private fun findFuzzy(tokens: List<String>): Sig? {
+    for ((i, t) in tokens.withIndex()) for (k in 1 until t.length) {
+        val kind = yaKind(t, k) ?: continue
+        val hit = if (k + 1 < t.length) {
+            t.length - (k + 2) <= 2 && endOk(t[k + 1], kind, loose = true)
+        } else {
+            val n = tokens.getOrNull(i + 1) ?: ""
+            (n.length == 1 || (n.length == 2 && n[1] in "요여용염욤")) &&
+                endOk(n[0], kind, loose = syl(n[0])?.get(2) != 0)
+        }
+        if (hit) return Sig(i, t.substring(0, k), "")
+    }
+    return null
+}
 
 private fun tokenize(s: String): List<String> =
     s.replace(Regex("(할|볼)\\s거(임|야)"), "$1거$2")
-        .replace(HAEYEO, "$1야")
         .split(Regex("\\s+"))
         .map { it.trim { c -> c in ".!?~,…ㅋㅎㅠㅜ" } }
         .filter { it.isNotEmpty() }
@@ -124,6 +171,7 @@ private fun findMust(tokens: List<String>): Sig? {
         if (t.endsWith("야") && i + 1 < tokens.size && MUST_NEXT.containsMatchIn(tokens[i + 1]))
             return Sig(i, t.dropLast(1), "")
     }
+    findFuzzy(tokens)?.let { return it }
     if (tokens.any { it in TIME_WORDS }) {
         for ((i, t) in tokens.withIndex()) {
             if (t.length >= 3 && (t.endsWith("야지") || t.endsWith("야징"))) return Sig(i, t.dropLast(2), "", ji = true)

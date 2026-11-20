@@ -42,7 +42,7 @@ class TodoModelHookTest {
     @Test
     fun modelAddsTodo() {
         TodoExtractor.classifier = Fake { todo }
-        val s = scan(a("우유 사야뎀"))
+        val s = scan(a("우유 사야됭"))
         assertEquals(listOf("우유 사야 함"), s.hits.map { it.phrase })
         assertEquals("0M", s.why)
     }
@@ -60,14 +60,14 @@ class TodoModelHookTest {
     @Test
     fun modelAddsTodoDeterministic() {
         TodoExtractor.classifier = Fake { todo }
-        assertEquals(scan(a("우유 사야뎀")).hits.map { it.phrase }, scan(a("우유 사야뎀")).hits.map { it.phrase })
+        assertEquals(scan(a("우유 사야됭")).hits.map { it.phrase }, scan(a("우유 사야됭")).hits.map { it.phrase })
     }
 
     @Test
     fun modelTodoBareTakesOther() {
         val f = Fake { todo }
         TodoExtractor.classifier = f
-        val s = scan(b("과제 냈어?"), a("해야뎀"))
+        val s = scan(b("과제 냈어?"), a("해야됭"))
         assertEquals(1, s.hits.size)
         assertTrue(s.hits[0].phrase.contains("과제"))
         assertTrue(s.why.endsWith("M"))
@@ -78,7 +78,7 @@ class TodoModelHookTest {
     fun modelTodoNoObjectNoHit() {
         val f = Fake { todo }
         TodoExtractor.classifier = f
-        val s = scan(a("해야뎀"))
+        val s = scan(a("해야됭"))
         assertTrue(s.hits.isEmpty())
         assertEquals("0E", s.why)
         assertTrue(f.calls > 0)
@@ -173,7 +173,7 @@ class TodoModelHookTest {
     @Test
     fun belowThresholdNothing() {
         TodoExtractor.classifier = Fake { floatArrayOf(0.4f, 0.3f, 0.3f) }
-        val s = scan(a("우유 사야뎀"))
+        val s = scan(a("우유 사야됭"))
         assertTrue(s.hits.isEmpty())
         assertEquals("0-", s.why)
     }

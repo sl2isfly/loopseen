@@ -245,6 +245,17 @@ class TodoExtractorTest {
             assertEquals(t, 0, phrases(a(t)).size)
     }
 
+    // 11-20: 오타마다 규칙 넣던 것 → 자모 근사(야 자리 ㅏㅕㅛ, 끝말 자모 하나 차이)
+    @Test
+    fun jamoFuzzy() {
+        for (t in listOf("영화 봐야뎀", "숙제 해야 뎀", "택배 가여댐", "약 먹어여됨", "엄마 도와여 함", "이거 줘요 돼"))
+            assertEquals(t, 1, phrases(a(t)).size)
+        assertEquals(listOf("영화 봐야 함"), phrases(a("영화 봐야뎀")))
+        for (t in listOf("오늘 야구 봄", "그거야 다 했지", "피아노 함", "주세요 하고 나왔어", "야채 샀음",
+            "팀플에 기여해", "그게 주요하다", "이화여대 감", "해외여행 감", "권한 부여됨", "나 그거 필요해"))
+            assertEquals(t, 0, phrases(a(t)).size)
+    }
+
     @Test
     fun haeyeoNoSpaceLong() {
         val p = phrases(a("vr해야할까말까하다가하는척진짜해여해"))

@@ -174,6 +174,21 @@ object DbKey {
         }
     }
 
+    /** 디버그: 할 일 한 행을 hours시간 전에 말한 열린(seen) 할 일로 되돌림(완료 닫기 시간 제한 폰 확인용) */
+    fun backdateTodo(ctx: Context, id: Long, hours: Long) {
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
+            { _, e -> Log.e(TAG, "backdateTodo error (not deleting file)", e) }, null,
+        )
+        try {
+            val ts = System.currentTimeMillis() - hours * 3_600_000L
+            db.execSQL("UPDATE todos SET ts = ?, state = 'seen' WHERE id = ?", arrayOf<Any>(ts, id))
+            Log.d(TAG, "backdateTodo id=$id hours=$hours")
+        } finally {
+            db.close()
+        }
+    }
+
     /** 작업 이름 캐시만 비움 (기록은 그대로, 이름은 다시 받으면 됨) */
     fun clearNames(ctx: Context) {
         val db = SQLiteDatabase.openDatabase(

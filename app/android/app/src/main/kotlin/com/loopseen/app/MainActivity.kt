@@ -59,6 +59,14 @@ class MainActivity : FlutterActivity() {
             val ids = s.split(',').mapNotNull { it.trim().toLongOrNull() }
             Thread { runCatching { DbKey.deleteRows(this, ids) }.onFailure { android.util.Log.e("DbKey", "deleteRows", it) } }.start()
         }
+        // 할 일 한 행을 N시간 전에 말한 열린 할 일로 (전날 할 일이 안 닫히는지 폰 확인용)
+        //   adb shell am start -n com.loopseen.app/.MainActivity --es todo_backdate 14:4
+        intent.getStringExtra("todo_backdate")?.let { s ->
+            val (id, h) = s.split(':').map { it.trim().toLongOrNull() }.let { it.getOrNull(0) to it.getOrNull(1) }
+            if (id != null && h != null) Thread {
+                runCatching { DbKey.backdateTodo(this, id, h) }.onFailure { android.util.Log.e("DbKey", "backdateTodo", it) }
+            }.start()
+        }
         // 작업 이름 캐시만 비움 (이름 서버 확인용). 앱을 다시 열면 이름을 새로 받음
         //   adb shell am start -n com.loopseen.app/.MainActivity --ez clear_names true
         if (intent.getBooleanExtra("clear_names", false)) {
