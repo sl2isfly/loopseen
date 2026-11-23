@@ -50,6 +50,17 @@ private val NEG_TOKEN = Regex("^(아직|안\\S*|못했\\S*|했(어|다|음|네)\
 private val NOT_TODO = Regex("(?<![가-힣])아님(?![가-힣])|힘낼|까먹을\\s?뻔|뻔했|(나|들어)(갈|올)게")
 /** 상대 "내가 ~게"가 내 일을 가져가는 게 아니라 도와주기·알려주기일 때. */
 private val NOT_TAKE = Regex("알려|도와|못하면|안하면")
+/** "사와야 돼"·"가져와야 함": 보통 상대한테 시키는 말. 상대가 바로 "알았어"면 상대 일(11-23 사용자 결정) */
+private val BRING_MUST = Regex("와\\s?야\\s?(하|해|되|돼|대|됨|댐|댬|됌|함)")
+private val SELF_SUBJECT = Regex("^(나|난|내가|제가|저)\\s")
+private val ACK = Regex("^(알았|알겠|ㅇㅋ|ㅇㅇ|오키|오케|ok|웅|응|넹|넵|네|그래|그럴게|콜)", RegexOption.IGNORE_CASE)
+
+/** 다음 말풍선이 상대 말이고 내 일을 가져갔는지 */
+private fun takenBy(t: String, next: Bubble?): Boolean {
+    if (next == null || next.mine) return false
+    if (OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) return true
+    return BRING_MUST.containsMatchIn(t) && !SELF_SUBJECT.containsMatchIn(t) && ACK.containsMatchIn(next.text.trim())
+}
 // 완료: 끝난 말의 줄기 + 짧은 끝말(표준어 아니어도: 샀슨·했당·샀어용·샀으). 이어지는 말(했는데·했으면·했대·했던)은 아님
 private val DONE_STEM = Regex("(했|냈|올렸|샀|사왔|다녀왔|갔다왔|받았|먹었|끝났|끝냈)(.*)$")
 private val DONE_BAD_END = Regex("^(는|으(?=.)|던|을|지|고|더|니|냐|나|기|거|대|데|다는|다고|다며|다면|다가|어서|어도|어야)")
@@ -405,8 +416,7 @@ object TodoExtractor {
                         } else fit(words)
                     }
                     if (phrase == null) { why.append("${i}E "); continue }
-                    val next = bubbles.getOrNull(i + 1)
-                    if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) {
+                    if (takenBy(t, bubbles.getOrNull(i + 1))) {
                         taken += phrase; takenAt += i + 1
                         why.append("${i}T "); continue
                     }
@@ -437,8 +447,7 @@ object TodoExtractor {
                 if (cp.size >= 3 && cp[2] >= CANCEL_NONE) { why.append("${i}X "); continue }
             }
 
-            val next = bubbles.getOrNull(i + 1)
-            if (next != null && !next.mine && OTHER_TAKES.containsMatchIn(next.text) && !NOT_TAKE.containsMatchIn(next.text)) {
+            if (takenBy(t, bubbles.getOrNull(i + 1))) {
                 taken += built.first; takenAt += i + 1
                 why.append("${i}T "); continue
             }

@@ -29,7 +29,7 @@ class TodoService {
 
   /// 토글이 꺼져 있으면 아무것도 안 읽음. [foreground]일 때만 임베딩 계산(뒤에서는 안 돌림)
   Future<TodoView> load(List<TaskGroup> groups, {required bool foreground}) async {
-    if (!await NativeBridge.kakaoTodo()) return TodoView.empty;
+    if (!await NativeBridge.kakaoTodo() && !await NativeBridge.igTodo()) return TodoView.empty;
     await polisher.polishNew();
     final items = await repo.active();
     if (items.isEmpty) return TodoView.empty;

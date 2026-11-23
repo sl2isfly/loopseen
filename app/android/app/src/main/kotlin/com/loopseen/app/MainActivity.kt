@@ -67,6 +67,14 @@ class MainActivity : FlutterActivity() {
                 runCatching { DbKey.backdateTodo(this, id, h) }.onFailure { android.util.Log.e("DbKey", "backdateTodo", it) }
             }.start()
         }
+        // 시연 준비: id N 이상 기록을 M분 앞당김
+        //   adb shell am start -n com.loopseen.app/.MainActivity --es shift_captures 14876:30
+        intent.getStringExtra("shift_captures")?.let { s ->
+            val (id, m) = s.split(':').map { it.trim().toLongOrNull() }.let { it.getOrNull(0) to it.getOrNull(1) }
+            if (id != null && m != null) Thread {
+                runCatching { DbKey.shiftCaptures(this, id, m) }.onFailure { android.util.Log.e("DbKey", "shiftCaptures", it) }
+            }.start()
+        }
         // 작업 이름 캐시만 비움 (이름 서버 확인용). 앱을 다시 열면 이름을 새로 받음
         //   adb shell am start -n com.loopseen.app/.MainActivity --ez clear_names true
         if (intent.getBooleanExtra("clear_names", false)) {
@@ -88,8 +96,19 @@ class MainActivity : FlutterActivity() {
                 "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
                 "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
                 "getKakaoTodo" -> result.success(Prefs.kakaoTodo(this))
+                "getIgTodo" -> result.success(Prefs.igTodo(this))
+                "getTodoLlm" -> result.success(Prefs.todoLlm(this))
+                "setTodoLlm" -> {
+                    Prefs.setTodoLlm(this, call.argument<Boolean>("on") ?: false,
+                        call.argument<String>("url") ?: "", call.argument<String>("token") ?: "")
+                    result.success(null)
+                }
                 "setKakaoTodo" -> {
                     Prefs.setKakaoTodo(this, call.argument<Boolean>("on") ?: false)
+                    result.success(null)
+                }
+                "setIgTodo" -> {
+                    Prefs.setIgTodo(this, call.argument<Boolean>("on") ?: false)
                     result.success(null)
                 }
                 "getRemindDaily" -> result.success(Prefs.remindDaily(this))

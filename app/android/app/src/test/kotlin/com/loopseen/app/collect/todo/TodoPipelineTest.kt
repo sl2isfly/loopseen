@@ -167,5 +167,46 @@ class TodoPipelineTest {
         assertTrue(TodoPipeline.leftChat("com.android.chrome", "com.android.chrome"))
         assertTrue(TodoPipeline.leftChat("com.android.chrome", null))
         assertFalse(TodoPipeline.leftChat("com.kakao.talk", "com.android.chrome"))
+        val ig = "com.instagram.android"
+        assertFalse(TodoPipeline.leftChat("com.google.android.gms", ig, ig))
+        assertTrue(TodoPipeline.leftChat("com.kakao.talk", "com.kakao.talk", ig))
+    }
+
+    // 서버 판정: 실패(null)면 규칙 hit 저장
+    @Test fun judgeFailFallsBackToRule() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        var sent: String? = null
+        p.judge = TodoJudge { j, cb -> sent = j; cb(null) }
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, uyu), W, 2000)
+        assertTrue(sent!!.contains("우유 사야 돼"))
+        assertEquals(listOf(phrase(uyu.second)), s.inserted)
+    }
+
+    // 서버가 할 일 없다고 하면 규칙 hit도 저장 안 함
+    @Test fun judgeEmptySavesNothing() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.judge = TodoJudge { _, cb -> cb(emptyList()) }
+        p.onChatScreen(screen(a), W, 1000)
+        assertEquals(0, p.onChatScreen(screen(a, uyu), W, 2000))
+        assertTrue(s.inserted.isEmpty())
+    }
+
+    // 서버 문구로 저장, 후보 아닌 번호(상대 말)는 무시, 가린 값은 되돌림
+    @Test fun judgePhraseSaved() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.judge = TodoJudge { _, cb -> cb(listOf(0 to "상대 일", 1 to "우유 사기", 2 to "<전화1> 전화하기")) }
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, uyu, true to "010-1234-5678 전화해야 돼"), W, 2000)
+        assertEquals(listOf("우유 사기", "010-1234-5678 전화하기"), s.inserted)
+    }
+
+    // 같은 화면에서 이미 끝냈다고 한 할 일은 서버가 뽑아도 저장 안 함
+    @Test fun judgeSkipsDoneLater() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.judge = TodoJudge { _, cb -> cb(listOf(1 to "책 반납")) }
+        p.onChatScreen(screen(a), W, 1000)
+        p.onChatScreen(screen(a, ask, done), W, 2000)
+        assertTrue(s.inserted.isEmpty())
     }
 }

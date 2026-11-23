@@ -8,6 +8,7 @@ object Prefs {
     private const val KEY = "enabled_apps"
     private const val SENSITIVE_TIMES = "sensitive_times"
     private const val KAKAO_TODO = "kakao_todo"
+    private const val IG_TODO = "ig_todo"
 
     fun enabledApps(ctx: Context): Set<String> =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())!!.toSet()
@@ -30,6 +31,32 @@ object Prefs {
 
     fun setKakaoTodo(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(KAKAO_TODO, on).apply()
+    }
+
+    // 인스타 DM에서 "해야 할 일"만 뽑기 (기본 꺼짐). 꺼져 있으면 DM 화면 트리를 펼치지 않음
+    fun igTodo(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(IG_TODO, false)
+
+    fun setIgTodo(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(IG_TODO, on).apply()
+    }
+
+    // 할 일 후보 말풍선을 중계 서버(Claude)에 한 번 더 물어보기 (기본 꺼짐). 켜면 가명 처리한 말풍선 일부가 서버로 감
+    fun todoLlm(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("kakao_todo_llm", false)
+
+    fun todoRelayUrl(ctx: Context): String =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("todo_relay_url", "") ?: ""
+
+    fun todoRelayToken(ctx: Context): String =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("todo_relay_token", "") ?: ""
+
+    fun setTodoLlm(ctx: Context, on: Boolean, url: String, token: String) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putBoolean("kakao_todo_llm", on)
+            .putString("todo_relay_url", url)
+            .putString("todo_relay_token", token)
+            .apply()
     }
 
     // 하루 한 번 하다 만 일 알림 (기본 켬)

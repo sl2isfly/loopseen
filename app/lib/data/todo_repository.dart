@@ -35,6 +35,14 @@ class TodoRepository {
     return rows.map(Todo.fromRow).toList();
   }
 
+  /// 최근 [days]일 안의 전부(했음·치움 포함), 최신 먼저. 전체 할 일 화면용
+  Future<List<Todo>> recent({int days = 14}) async {
+    final cutoff = DateTime.now().millisecondsSinceEpoch - days * 86400000;
+    final rows = await _db.rawQuery(
+        'SELECT id, phrase, ts, state, polished FROM todos WHERE ts >= ? ORDER BY ts DESC', [cutoff]);
+    return rows.map(Todo.fromRow).toList();
+  }
+
   /// new → seen (이미 보여준 것 표시)
   Future<void> markSeen(Iterable<int> ids) async {
     final list = ids.toList();

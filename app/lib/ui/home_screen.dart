@@ -14,6 +14,8 @@ import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'task_detail_screen.dart';
 import 'task_screen.dart';
+import 'todo_detail_screen.dart';
+import 'todo_list_screen.dart';
 import 'todo_section.dart';
 import 'tokens.dart';
 
@@ -95,9 +97,31 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _todoState(int id, String state) async {
+    final old = _todo.items.where((t) => t.id == id).firstOrNull;
+    if (old == null) return;
     await _todoSvc.repo.setState(id, state);
     if (!mounted) return;
     setState(() => _todo = TodoView([for (final t in _todo.items) if (t.id != id) t], _todo.links));
+    _toast(state == 'done' ? '했음으로 표시했어요' : '치웠어요', undo: () async {
+      await _todoSvc.repo.setState(id, old.state);
+      if (!mounted || _todo.items.any((t) => t.id == id)) return;
+      final back = [..._todo.items, old]..sort((a, b) => b.ts.compareTo(a.ts));
+      setState(() => _todo = TodoView(back, _todo.links));
+    });
+  }
+
+  Future<void> _openTodo(int id) async {
+    final t = _todo.items.where((t) => t.id == id).firstOrNull;
+    if (t == null) return;
+    final g = _todo.links[id];
+    final s = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (_) => TodoDetailScreen(
+        todo: t,
+        taskLabel: g?.label,
+        onOpenTask: g == null ? null : () => _openTodoTask(id),
+      ),
+    ));
+    if (s == 'done' || s == 'dismissed') await _todoState(id, s!);
   }
 
   Future<void> _openTodoTask(int id) async {
@@ -213,7 +237,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               _counts(d),
               SizedBox(height: 20),
               _resume(d),
-              if (_todo.items.isNotEmpty) ...[
+              ...[
+                // 남은 할 일이 0개여도 칸은 둠: '전체 할 일'에서 잘못 치운 걸 되살릴 길
                 SizedBox(height: T.gap),
                 TodoSection(
                   items: _todo.items,
@@ -221,6 +246,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onDone: (id) => _todoState(id, 'done'),
                   onDismiss: (id) => _todoState(id, 'dismissed'),
                   onOpenTask: _openTodoTask,
+                  onOpen: _openTodo,
+                  onAll: () => _push(TodoListScreen(
+                    repo: _todoSvc.repo,
+                    links: {for (final e in _todo.links.entries) e.key: e.value.label},
+                    onOpenTask: _openTodoTask,
+                  )),
                 ),
               ],
               if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],
@@ -304,8 +335,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               border: Border.all(color: T.control),
               borderRadius: BorderRadius.circular(T.radiusRow),
             ),
-            child: Text('20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.',
-                style: T.meta),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('이어볼 작업 없음', style: T.body),
+              SizedBox(height: 4),
+              Text('20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.', style: T.meta),
+            ]),
           )
         else ...[
           _leadCard(shown.first, d.now),

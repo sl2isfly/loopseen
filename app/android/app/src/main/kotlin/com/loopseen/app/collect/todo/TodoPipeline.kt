@@ -13,7 +13,11 @@ interface TodoSink {
 }
 
 // 카톡 대화 화면 → 말풍선 → 새 말풍선의 "해야 할 일"만 저장. 대화 글자는 저장·로그 안 함(phrase만 저장).
-class TodoPipeline(private val sink: TodoSink) {
+// parse: 화면 노드 → 말풍선(대화 화면 아니면 null). 카톡이 기본, 인스타 DM은 InstagramTodoRule
+class TodoPipeline(
+    private val sink: TodoSink,
+    private val parse: (List<Node>, Int) -> List<Bubble>? = KakaoTodoRule::bubbles,
+) {
     private val seen = TodoSeen()
     /** 이 방에서 저장(또는 다시 말)한 문구, 오래된 것부터. 방이 바뀌면 비움. 메모리만. */
     private val roomSaved = ArrayList<String>()
@@ -32,21 +36,28 @@ class TodoPipeline(private val sink: TodoSink) {
 
         // 카톡 아닌 앱 이벤트라도 앞 화면(루트)이 아직 카톡이면 방을 떠난 게 아님.
         // 뒤에서 오는 다른 앱 이벤트로 본 기록을 비우면 보낸 직후 첫 읽기가 기준선이 돼서 못 잡았음(11-18 S25)
-        fun leftChat(evPkg: String, fgPkg: String?): Boolean = evPkg != Apps.KAKAO && fgPkg != Apps.KAKAO
+        fun leftChat(evPkg: String, fgPkg: String?, chatPkg: String = Apps.KAKAO): Boolean =
+            evPkg != chatPkg && fgPkg != chatPkg
     }
 
+    /** 켜면 할 일 후보 말풍선을 중계 서버(Claude)에 한 번 더 물어봄. 실패하면 규칙 결과 그대로. 콜백은 메인 스레드에서 */
+    var judge: TodoJudge? = null
+    /** 방이 바뀔 때마다 올림 → 늦게 온 답은 저장만 하고 이 방 기억(roomSaved)엔 안 넣음 */
+    private var gen = 0
+
     // 디버그 로그용 개수·위치(글자 없음)
+    var lastLlm = ""; private set
     var lastFresh = 0; private set
     var lastHits = 0; private set
     var lastDebug = ""; private set
 
     /** 저장한 개수. 대화 화면이 아니면 0 (그리고 본 기록을 비움) */
     fun onChatScreen(nodes: List<Node>, screenW: Int, now: Long): Int {
-        val bubbles = KakaoTodoRule.bubbles(nodes, screenW)
+        val bubbles = parse(nodes, screenW)
         if (bubbles == null) { onLeftChat(); return 0 }
         val fresh = seen.fresh(bubbles)
         // 앞 화면과 겹치는 말풍선이 하나도 없으면 다른 방으로 바로 넘어간 것일 수 있음 → 이 방 기억 비움
-        if (seen.disjoint) roomSaved.clear()
+        if (seen.disjoint) { roomSaved.clear(); gen++ }
         lastFresh = fresh.size; lastHits = 0
         val mine = bubbles.joinToString("") { if (it.mine) "M" else "o" }
         lastDebug = "mine=$mine fresh=${fresh.sorted()}"
@@ -56,8 +67,12 @@ class TodoPipeline(private val sink: TodoSink) {
         val lastMine = bubbles.lastOrNull { it.mine }?.text
         lastDebug += " at=${scan.hits.map { it.at }} done=${scan.doneAt} why=[${scan.why}]" +
             (lastMine?.let { " last{${TodoExtractor.shape(it)}}" } ?: "")
+        val j = judge
+        val req = if (j != null) TodoLlm.select(bubbles, scan.hits, fresh) else null
         var saved = 0
+        val deferred = ArrayList<Hit>() // 서버 답을 기다리는 규칙 hit(실패하면 이걸 저장)
         for (h in scan.hits) if (h.at in fresh) {
+            if (req != null && h.at in req.cand) { deferred += h; continue }
             if (sink.insert(h.phrase, now)) saved++
             remember(h.phrase)
         }
@@ -90,7 +105,38 @@ class TodoPipeline(private val sink: TodoSink) {
         if (runOnly.isNotEmpty()) { sink.closeNear(runOnly.toList(), "done", since, RUN_GAP_MS); roomSaved.removeAll(runOnly) }
         if (taken.isNotEmpty()) { sink.closeByPhrases(taken.toList(), "dismissed", since); roomSaved.removeAll(taken) }
         lastDebug += " close=${done.size}+${runOnly.size}/${taken.size} fb=$fallback"
+
+        if (j != null && req != null) {
+            // 이 화면에서 이미 지워지거나 상대가 가져간 hit 자리, 완료 말 → 서버가 뽑아도 저장 안 함
+            val gone = scan.cleared.toSet() + scan.taken
+            val blocked = scan.hits.filter { it.phrase in gone }.map { it.at }.toSet()
+            val dones = scan.dones
+            val myGen = gen
+            lastDebug += " llm?${req.cand.size}"
+            j.judge(TodoLlm.requestJson(req.lines)) { res -> onJudged(res, req, deferred, blocked, dones, now, myGen) }
+        }
         return saved
+    }
+
+    private fun onJudged(
+        res: List<Pair<Int, String>>?, req: TodoLlm.Req, deferred: List<Hit>,
+        blocked: Set<Int>, dones: List<DoneSig>, now: Long, myGen: Int,
+    ) {
+        var n = 0
+        if (res == null) {
+            for (h in deferred) { if (sink.insert(h.phrase, now)) n++; if (gen == myGen) remember(h.phrase) }
+            lastLlm = "fail rule=$n"
+            return
+        }
+        val used = HashSet<Int>()
+        for ((i, p0) in res) {
+            if (i !in req.cand || i in blocked || !used.add(i)) continue
+            val p = TodoLlm.unpseudo(p0, req.back)
+            if (dones.any { it.at > i && (it.bare || it.mentions(p)) }) continue
+            if (sink.insert(p, now)) n++
+            if (gen == myGen) remember(p)
+        }
+        lastLlm = "ok cand=${req.cand.size} rule=${deferred.size} llm=${res.size} saved=$n"
     }
 
     private fun remember(phrase: String) {
@@ -103,6 +149,7 @@ class TodoPipeline(private val sink: TodoSink) {
     val inChat: Boolean get() = seen.active
 
     fun onLeftChat() {
+        gen++
         seen.reset()
         roomSaved.clear()
     }

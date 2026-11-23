@@ -21,6 +21,10 @@ bool get _relay => _apiKey.isEmpty && !_url.startsWith('https://api.anthropic.co
 /// 이 빌드에서 이름 만들기를 쓸 수 있는지 (키 또는 중계 서버 주소가 있음)
 bool get namerConfigured => _apiKey.isNotEmpty || _relay;
 
+/// 중계 서버 주소·토큰 (수집기의 할 일 판정이 같은 Worker를 씀). 중계 빌드가 아니면 빈 값
+String get relayUrl => _relay ? _url : '';
+String get relayToken => _relay ? _token : '';
+
 /// 키가 있으면 Anthropic에 바로(개인 폰용), 없으면 중계 서버로
 NameSource defaultNameSource() => _relay ? RelayNameSource() : ClaudeNameSource();
 

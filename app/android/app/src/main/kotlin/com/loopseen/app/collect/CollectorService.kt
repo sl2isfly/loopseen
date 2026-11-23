@@ -9,8 +9,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.loopseen.app.collect.rules.KakaoBrowserRule
 import com.loopseen.app.collect.rules.Rules
+import com.loopseen.app.collect.rules.InstagramTodoRule
 import com.loopseen.app.collect.todo.TodoClassifier
 import com.loopseen.app.collect.todo.TodoExtractor
+import com.loopseen.app.collect.todo.TodoJudge
+import com.loopseen.app.collect.todo.TodoLlm
 import com.loopseen.app.collect.todo.TodoPipeline
 import com.loopseen.app.collect.todo.TodoSink
 import java.io.File
@@ -25,6 +28,7 @@ class CollectorService : AccessibilityService() {
         private const val DUMP_TAG = "LoopseenDump"
         private const val THROTTLE_MS = 3000L
         private const val CHROME = "com.android.chrome"
+        private const val INSTAGRAM = "com.instagram.android"
         private const val MODEL_ON = true
         private const val MODEL_ASSET = "todo_clf.bin"
     }
@@ -59,16 +63,24 @@ class CollectorService : AccessibilityService() {
     private val stale = StaleWatch()
     private var enabled: Set<String> = emptySet()
     private var sensitiveTimes = true
-    private var todoOn = false
-    private var todoReadAt = 0L
-    private var todoTrailing = false
-    private val todo = TodoPipeline(object : TodoSink {
+    private val todoSink = object : TodoSink {
         override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
         override fun closeByPhrases(phrases: List<String>, state: String, since: Long) =
             db()?.closeTodos(phrases, state, since) ?: 0
         override fun closeNear(phrases: List<String>, state: String, since: Long, gapMs: Long) =
             db()?.closeTodosNear(phrases, state, since, gapMs) ?: 0
-    })
+    }
+
+    // 대화 앱 하나당 하나: 토글·쓰로틀·본 기록이 앱마다 따로
+    private inner class ChatTodo(val pkg: String, val pipe: TodoPipeline, val listId: String) {
+        var on = false
+        var readAt = 0L
+        var trailing = false
+    }
+    private val kakaoChat = ChatTodo(Apps.KAKAO, TodoPipeline(todoSink), "chat_log_recycler_list")
+    // 인스타 DM: 화면에 message_list가 있을 때만 트리를 펼침(피드 볼 땐 ID 찾기만)
+    private val igChat = ChatTodo(INSTAGRAM, TodoPipeline(todoSink, InstagramTodoRule::bubbles), "message_list")
+    private val chats = listOf(kakaoChat, igChat)
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -79,9 +91,51 @@ class CollectorService : AccessibilityService() {
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
-        val on = Prefs.kakaoTodo(this)
-        if (!on) todo.onLeftChat()
-        todoOn = on
+        loadTodoToggles()
+        setupJudge()
+    }
+
+    private fun loadTodoToggles() {
+        kakaoChat.on = Prefs.kakaoTodo(this)
+        igChat.on = Prefs.igTodo(this)
+        for (c in chats) if (!c.on) c.pipe.onLeftChat()
+    }
+
+    // 할 일 판정 중계(토글 켰고 주소·토큰 있을 때만). 말풍선 글은 로그에 안 남김(상태 코드·개수만)
+    private var judgeExec: java.util.concurrent.ExecutorService? = null
+
+    private fun setupJudge() {
+        val url = Prefs.todoRelayUrl(this)
+        val token = Prefs.todoRelayToken(this)
+        if (!Prefs.todoLlm(this) || url.isBlank() || token.isBlank()) { for (c in chats) c.pipe.judge = null; return }
+        val exec = judgeExec ?: java.util.concurrent.Executors.newSingleThreadExecutor().also { judgeExec = it }
+        val judge = TodoJudge { json, cb ->
+            exec.execute {
+                var res: List<Pair<Int, String>>? = null
+                var code = -1
+                try {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.requestMethod = "POST"
+                    c.connectTimeout = 8000
+                    c.readTimeout = 15000
+                    c.doOutput = true
+                    c.setRequestProperty("content-type", "application/json; charset=utf-8")
+                    c.setRequestProperty("x-loopseen-token", token)
+                    c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    code = c.responseCode
+                    if (code == 200) res = TodoLlm.parseResponse(c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    c.disconnect()
+                } catch (e: Exception) {
+                    Log.w(TAG, "todo judge failed ${e.javaClass.simpleName}")
+                }
+                Log.d(TAG, "todo judge code=$code n=${res?.size ?: -1}")
+                handler.post {
+                    cb(res)
+                    if (isDebuggable()) Log.d(TAG, "todo llm ${kakaoChat.pipe.lastLlm} ig=${igChat.pipe.lastLlm}")
+                }
+            }
+        }
+        for (c in chats) c.pipe.judge = judge
     }
 
     override fun onServiceConnected() {
@@ -93,7 +147,8 @@ class CollectorService : AccessibilityService() {
         dbRetryAt = 0L
         enabled = Prefs.enabledApps(this)
         sensitiveTimes = Prefs.sensitiveTimes(this)
-        todoOn = Prefs.kakaoTodo(this)
+        loadTodoToggles()
+        setupJudge()
         modelTried = false
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefListener)
         // 프로세스가 다시 떠도 방금 본 걸 또 저장하지 않게 최근 10분을 중복 판정 메모리에 채움
@@ -106,6 +161,9 @@ class CollectorService : AccessibilityService() {
     override fun onDestroy() {
         instance = null
         handler.removeCallbacksAndMessages(null)
+        judgeExec?.shutdownNow()
+        judgeExec = null
+        for (c in chats) c.pipe.judge = null
         getSharedPreferences("loopseen_prefs", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefListener)
         db?.close()
         super.onDestroy()
@@ -119,11 +177,11 @@ class CollectorService : AccessibilityService() {
         val evPkg = event.packageName?.toString() ?: return
         if (evPkg in Apps.ignored) return
         // 카톡을 떠나면 대화에서 본 기록을 비움 (돌아오면 첫 화면으로 쳐서 옛 말풍선을 새것으로 착각하지 않게)
-        if (evPkg != Apps.KAKAO && todo.inChat) {
+        for (c in chats) if (evPkg != c.pkg && c.pipe.inChat) {
             val fg = rootInActiveWindow?.packageName?.toString()
-            if (TodoPipeline.leftChat(evPkg, fg)) {
-                todo.onLeftChat()
-                if (isDebuggable()) Log.d(TAG, "todo reset by $evPkg fg=$fg")
+            if (TodoPipeline.leftChat(evPkg, fg, c.pkg)) {
+                c.pipe.onLeftChat()
+                if (isDebuggable()) Log.d(TAG, "todo reset ${c.pkg} by $evPkg fg=$fg")
             }
         }
 
@@ -144,13 +202,18 @@ class CollectorService : AccessibilityService() {
         // 개발용(디버그 빌드 + files/kakao_probe): 카톡 화면 구조만 로그. 글자는 길이만, 저장 안 함
         if (evPkg == Apps.KAKAO && isDebuggable() && File(filesDir, "kakao_probe").exists()) {
             val now = System.currentTimeMillis()
-            if (now - kakaoProbeAt >= THROTTLE_MS) { kakaoProbeAt = now; kakaoProbe() }
+            if (now - kakaoProbeAt >= THROTTLE_MS) { kakaoProbeAt = now; kakaoProbe(Apps.KAKAO) }
+        }
+        // 개발용(디버그 빌드 + files/ig_probe): 인스타 DM 화면 구조만 로그. 글자는 길이만, 저장 안 함
+        if (evPkg == INSTAGRAM && isDebuggable() && File(filesDir, "ig_probe").exists()) {
+            val now = System.currentTimeMillis()
+            if (now - kakaoProbeAt >= THROTTLE_MS) { kakaoProbeAt = now; kakaoProbe(INSTAGRAM) }
         }
 
         // 민감 앱: 화면은 안 읽고 앱 전환 때 한 번만 앱+시간 기록 (세션이 끊기지 않게)
         if (evPkg in Apps.sensitive && !isBrowserScreen(evPkg)) {
             // 말해 놓은 일: 토글이 켜져 있을 때만 대화 화면을 읽음 (꺼져 있으면 노드를 펼치지도 않음)
-            if (TodoPipeline.shouldReadChat(evPkg, isBrowserScreen(evPkg), todoOn)) readChat(type)
+            if (TodoPipeline.shouldReadChat(evPkg, isBrowserScreen(evPkg), kakaoChat.on)) readChat(kakaoChat)
             if (sensitiveTimes && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && evPkg != lastSensitivePkg) {
                 lastSensitivePkg = evPkg
                 save(Capture(evPkg, null, null, null, null, System.currentTimeMillis()))
@@ -158,6 +221,8 @@ class CollectorService : AccessibilityService() {
             return
         }
         lastSensitivePkg = null
+        // 인스타 DM 말해 놓은 일: 인스타 수집 토글과 따로(DM 글은 일반 수집에서 안 읽음)
+        if (evPkg == INSTAGRAM && igChat.on) readChat(igChat)
         if (evPkg !in enabled) return
 
         val now = System.currentTimeMillis()
@@ -179,32 +244,39 @@ class CollectorService : AccessibilityService() {
     private fun isBrowserScreen(pkg: String) = pkg == Apps.KAKAO && kakaoBrowser && pkg in enabled
 
     // 대화 화면 읽기. 글자는 저장·로그 안 함, 로그는 개수만
-    private fun readChat(type: Int) {
+    private fun readChat(c: ChatTodo) {
         val now = System.currentTimeMillis()
         // 화면 전환마다 본 기록을 비우면 보낸 직후 첫 읽기가 "처음 화면"이 돼서 아무것도 못 잡음.
         // 방이 바뀌면 겹치는 말풍선이 없어 TodoSeen이 알아서 새것으로 안 침.
-        val wait = THROTTLE_MS - (now - todoReadAt)
+        val wait = THROTTLE_MS - (now - c.readAt)
         if (wait > 0) {
             // 보낸 직후 이벤트가 쓰로틀에 걸려도 창이 끝날 때 한 번 더 읽음
-            if (!todoTrailing) {
-                todoTrailing = true
-                handler.postDelayed({ todoTrailing = false; if (todoOn) readChat(type) }, wait)
+            if (!c.trailing) {
+                c.trailing = true
+                handler.postDelayed({ c.trailing = false; if (c.on) readChat(c) }, wait)
             }
             return
         }
-        todoReadAt = now
+        c.readAt = now
         val root = rootInActiveWindow ?: return
-        if (root.packageName != Apps.KAKAO) return
+        if (root.packageName != c.pkg) return
+        // 인스타: DM 대화 화면이 아니면 트리를 펼치지 않음(방을 나간 것으로 처리)
+        if (c === igChat && root.findAccessibilityNodeInfosByViewId("$INSTAGRAM:id/${c.listId}").isEmpty()) {
+            if (c.pipe.inChat) c.pipe.onLeftChat()
+            return
+        }
         val nodes = mutableListOf<Node>()
         collect(root, 0, nodes)
         if (MODEL_ON && !modelTried) loadModel()
+        val todo = c.pipe
         val n = try {
             todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now)
         } catch (e: Exception) { Log.w(TAG, "todo failed", e); return }
-        if (n > 0 || isDebuggable()) Log.d(TAG, "todo n=$n fresh=${todo.lastFresh} hits=${todo.lastHits} bubbles=${nodes.count { it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }} ${todo.lastDebug}")
-        if (isDebuggable()) {
+        catch (e: LinkageError) { Log.w(TAG, "todo failed", e); return } // 클래스 초기화 실패(11-23: 안드로이드 정규식이 (?U) 못 받음)도 수집기는 안 죽게
+        if (n > 0 || isDebuggable()) Log.d(TAG, "todo[${c.pkg.substringAfterLast('.')}] n=$n fresh=${todo.lastFresh} hits=${todo.lastHits} ${todo.lastDebug}")
+        if (isDebuggable() && c === kakaoChat) {
             // 구조만(ID·클래스·깊이·좌우·글자 길이). 글자 자체는 안 찍음
-            val list = nodes.indexOfFirst { it.shortId == "chat_log_recycler_list" }
+            val list = nodes.indexOfFirst { it.shortId == c.listId }
             val shape = nodes.withIndex().filter { (_, it) -> it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }
                 .joinToString(" ") { (i, it) -> "$i:${it.shortId}/${it.cls?.substringAfterLast('.')}/d${it.depth}/${it.left}-${it.right}/t${it.text?.length ?: -1}" }
             Log.d(TAG, "todoShape w=${resources.displayMetrics.widthPixels} nodes=${nodes.size} list=$list@d${nodes.getOrNull(list)?.depth} $shape")
@@ -255,10 +327,10 @@ class CollectorService : AccessibilityService() {
     private fun isDebuggable() = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     // 말풍선이 내 것/상대 것인지 구분할 단서(ID, 좌우 위치)만 본다. 글자 내용은 찍지 않음
-    private fun kakaoProbe() {
+    private fun kakaoProbe(pkg: String) {
         val root = rootInActiveWindow ?: return
-        if (root.packageName != Apps.KAKAO) return
-        Log.d(DUMP_TAG, "=== KAKAO PROBE")
+        if (root.packageName != pkg) return
+        Log.d(DUMP_TAG, "=== PROBE $pkg")
         val r = android.graphics.Rect()
         var count = 0
         fun walk(n: AccessibilityNodeInfo?, d: Int) {

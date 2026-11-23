@@ -36,7 +36,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _remind = true;
   bool _naming = false;
   bool _todoOn = false;
+  bool _igTodoOn = false;
   bool _polishOn = false;
+  bool _judgeOn = false;
   Set<String> _enabled = {};
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
@@ -77,7 +79,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final timeOnly = await widget.repo.timeOnlyCount(now.subtract(_window));
     final naming = await widget.tasks.namer.enabled();
     final todoOn = await NativeBridge.kakaoTodo();
+    final igTodoOn = await NativeBridge.igTodo();
     final polishOn = await _polisher().enabled();
+    final judgeOn = await NativeBridge.todoLlm();
     if (mounted) {
       setState(() {
         _serviceOn = on;
@@ -94,7 +98,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _timeOnly = timeOnly;
         _naming = naming;
         _todoOn = todoOn;
+        _igTodoOn = igTodoOn;
         _polishOn = polishOn;
+        _judgeOn = judgeOn;
       });
     }
   }
@@ -293,7 +299,28 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   }),
                 ]),
               ),
-              if (_todoOn) ...[
+              const SizedBox(height: 8),
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('인스타 DM에서 말해 놓은 일 모으기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                        '인스타 DM 대화 화면을 기기 안에서 읽고, 내가 말한 할 일만 짧은 문구(20자)와 시각으로 남겨요. '
+                        'DM 원문, 상대 말, 상대 이름은 남기지 않아요. 인스타 수집 토글과 따로예요.',
+                        style: T.meta,
+                      ),
+                    ]),
+                  ),
+                  _switch(_igTodoOn, (v) async {
+                    await NativeBridge.setIgTodo(v);
+                    setState(() => _igTodoOn = v);
+                  }),
+                ]),
+              ),
+              if (_todoOn || _igTodoOn) ...[
                 const SizedBox(height: 8),
                 RowCard(
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -316,6 +343,33 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       if (!namerConfigured) return;
                       await _polisher().setEnabled(v);
                       setState(() => _polishOn = v);
+                    }),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                RowCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('AI로 할 일 판정', style: T.body),
+                        const SizedBox(height: 3),
+                        Text(
+                          '규칙이 할 일 같다고 본 내 말풍선과 그 앞뒤 내 말 몇 개(짧은 대답 앞이면 상대 말 하나)를 서버(Claude)에 보내 '
+                          '진짜 할 일인지 한 번 더 봐요. 전화번호·계좌·메일은 가려서 보내고, 방·사람 이름과 시각은 안 보내요. '
+                          '서버는 받은 말을 저장하지 않아요. 실패하면 기기 안 규칙 결과를 써요.',
+                          style: T.meta,
+                        ),
+                        if (relayUrl.isEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text('이 빌드엔 중계 서버 연결이 없어서 쓸 수 없어요', style: T.meta.copyWith(color: T.text)),
+                        ],
+                      ]),
+                    ),
+                    _switch(_judgeOn, (v) async {
+                      if (relayUrl.isEmpty) return;
+                      await NativeBridge.setTodoLlm(v, relayUrl, relayToken);
+                      setState(() => _judgeOn = v);
                     }),
                   ]),
                 ),

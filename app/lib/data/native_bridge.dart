@@ -19,6 +19,12 @@ class NativeBridge {
   /// 카톡 대화에서 해야 할 일 뽑기 (기본 꺼짐)
   static Future<bool> kakaoTodo() async => (await _control.invokeMethod<bool>('getKakaoTodo')) ?? false;
   static Future<void> setKakaoTodo(bool on) => _control.invokeMethod('setKakaoTodo', {'on': on});
+  /// 인스타 DM에서 해야 할 일 뽑기 (기본 꺼짐)
+  static Future<bool> igTodo() async => (await _control.invokeMethod<bool>('getIgTodo')) ?? false;
+  static Future<void> setIgTodo(bool on) => _control.invokeMethod('setIgTodo', {'on': on});
+  static Future<bool> todoLlm() async => (await _control.invokeMethod<bool>('getTodoLlm')) ?? false;
+  static Future<void> setTodoLlm(bool on, String url, String token) =>
+      _control.invokeMethod('setTodoLlm', {'on': on, 'url': url, 'token': token});
   /// 하루 한 번(저녁 8시) 하다 만 일 알림 (기본 켬)
   static Future<bool> remindDaily() async => (await _control.invokeMethod<bool>('getRemindDaily')) ?? true;
 

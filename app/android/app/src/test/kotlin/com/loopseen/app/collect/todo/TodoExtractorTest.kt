@@ -303,6 +303,32 @@ class TodoExtractorTest {
         assertTrue(TodoExtractor.scan(listOf(a("휴지 사가야 돼"), b("내가 알려줄게"))).taken.isEmpty())
     }
 
+    // "배추 구매 필요"·"~부탁"처럼 필요·부탁만 말하고 상대가 "알았어"면 상대 일 → 내 할 일 아님(11-23)
+    @Test
+    fun needAckedByOtherIsNotMine() {
+        assertTrue(phrases(a("배추 구매 필요"), b("알았어")).isEmpty())
+        assertTrue(phrases(a("배추 필요함"), b("알겠어")).isEmpty())
+        assertTrue(phrases(a("배추 구매 부탁"), b("알았어 ㅋㅋ")).isEmpty())
+        assertTrue(phrases(a("배추 좀 사와"), b("ㅇㅋ")).isEmpty())
+    }
+
+    // "~사와야 돼"에 상대가 "알았어"면 상대한테 시킨 일 → 내 할 일 아님, 상대 가져감으로(11-23 사용자 결정)
+    @Test
+    fun bringRequestAckedIsTaken() {
+        val s = TodoExtractor.scan(listOf(a("우유 사와야 돼"), b("알았어")))
+        assertTrue(s.hits.isEmpty())
+        assertEquals(1, s.taken.size)
+        assertTrue(phrases(a("집 올 때 휴지 사와야 됨"), b("ㅇㅋ")).isEmpty())
+        assertTrue(phrases(a("택배 가져와야 해"), b("응 알겠어")).isEmpty())
+        // 대답이 없거나 대답이 아니면 그대로 내 할 일
+        assertEquals(1, phrases(a("우유 사와야 돼")).size)
+        assertEquals(1, phrases(a("우유 사와야 돼"), b("왜?")).size)
+        // 내가 한다고 밝힌 말이면 그대로 내 할 일
+        assertEquals(1, phrases(a("나 우유 사와야 돼"), b("알았어")).size)
+        // "사야 돼"는 내 일 그대로
+        assertEquals(1, phrases(a("우유 사야 돼"), b("알았어")).size)
+    }
+
     // 화면 밖으로 넘어간 할 일: 완료 말 낱말이 겹치거나, 낱말 없는 맨 "샀어"류일 때만
     @Test
     fun doneSigCloses() {

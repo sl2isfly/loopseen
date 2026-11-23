@@ -175,6 +175,20 @@ object DbKey {
     }
 
     /** 디버그: 할 일 한 행을 hours시간 전에 말한 열린(seen) 할 일로 되돌림(완료 닫기 시간 제한 폰 확인용) */
+    // 시연 준비용: id가 fromId 이상인 기록을 minutes분 앞당김 (하다 만 일은 20분 안 활동을 숨겨서)
+    fun shiftCaptures(ctx: Context, fromId: Long, minutes: Long) {
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
+            { _, e -> Log.e(TAG, "shiftCaptures error (not deleting file)", e) }, null,
+        )
+        try {
+            db.execSQL("UPDATE captures SET ts = ts - ? WHERE id >= ?", arrayOf<Any>(minutes * 60_000L, fromId))
+            Log.d(TAG, "shiftCaptures from=$fromId min=$minutes")
+        } finally {
+            db.close()
+        }
+    }
+
     fun backdateTodo(ctx: Context, id: Long, hours: Long) {
         val db = SQLiteDatabase.openDatabase(
             dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
