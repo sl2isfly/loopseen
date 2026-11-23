@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/supported_apps.dart';
 import '../logic/task_service.dart';
+import 'task_detail_screen.dart';
 
-/// 임시 작업 목록: 묶기 결과를 눈으로 확인하는 용도 (4주차에 이어보기 홈으로 교체)
+/// 전체 작업 목록: 묶기 결과 전부, 누르면 작업 상세
 class TaskScreen extends StatefulWidget {
   final TaskService tasks;
   const TaskScreen({super.key, required this.tasks});
@@ -67,18 +68,20 @@ class _TaskScreenState extends State<TaskScreen> {
 
   Widget _tile(TaskGroup t) {
     final apps = t.apps.map(appName).join(', ');
-    return ExpansionTile(
+    return ListTile(
       title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text('${t.items.length}개 · $apps · ${_ago(t.last)}'),
-      children: [
-        for (final i in t.items.reversed)
-          ListTile(
-            dense: true,
-            title: Text(i.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text([appName(i.pkg), if (i.author != null) i.author!, if (i.domain != null) i.domain!, _ago(i.first)].join(' · ')),
-          ),
-      ],
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _open(t),
     );
+  }
+
+  // 누르면 작업 상세(검색 화면과 같은 길). 상세에서 나중에·치우기를 했을 수 있어 돌아오면 다시 묶음
+  Future<void> _open(TaskGroup t) async {
+    final u = await widget.tasks.detailOf(t);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));
+    if (mounted) _load();
   }
 
   String _ago(DateTime t) {

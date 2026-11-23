@@ -11,6 +11,7 @@ import '../logic/task_service.dart';
 import 'search_screen.dart';
 import 'task_screen.dart';
 import 'settings_screen.dart';
+import 'task_detail_screen.dart';
 
 /// 임시 목록 화면: 수집된 행을 최근순으로. (4주차에 이어보기 홈으로 교체)
 class CaptureListScreen extends StatefulWidget {
@@ -52,7 +53,9 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   }
 
   Future<void> _reload() async {
-    final items = await widget.repo.recent();
+    // 치운 행은 기록에서도 뺌(홈에서 치운 것 포함). 되돌리면 다시 보임
+    final states = await widget.repo.taskStates();
+    final items = [for (final c in await widget.repo.recent()) if (states[c.id]?.$2 != true) c];
     final on = await NativeBridge.isServiceEnabled();
     if (mounted) {
       setState(() {
@@ -141,7 +144,67 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
+      onTap: () => _open(c),
+      onLongPress: () => _menu(c),
     );
+  }
+
+  /// 이 행이 든 작업 (최근 14일 밖이거나 제목 없는 행이면 null)
+  Future<TaskGroup?> _taskOf(Capture c) async {
+    for (final t in await widget.tasks.load()) {
+      if (t.ids.contains(c.id)) return t;
+    }
+    return null;
+  }
+
+  // 누르면 그 행이 든 작업 상세, 작업이 없으면 원래 앱 (검색 화면과 같은 길)
+  Future<void> _open(Capture c) async {
+    final t = await _taskOf(c);
+    if (!mounted) return;
+    if (t == null) {
+      if (c.title == null) return; // 민감 앱 시각만 남은 행: 열 것이 없음
+      final ok = await NativeBridge.openSource(pkg: c.pkg, title: c.title!, author: c.author, domain: c.domain, url: c.url);
+      if (!ok && mounted) _toast('원래 앱을 열지 못했어요');
+      return;
+    }
+    final u = await widget.tasks.detailOf(t);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));
+    if (mounted) _reload();
+  }
+
+  // 길게 누르면 치우기: 그 행이 든 작업을 통째로(홈 치우기와 같음), 작업이 없으면 그 행만
+  Future<void> _menu(Capture c) async {
+    final pick = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.close),
+          title: const Text('치우기'),
+          subtitle: const Text('이어보기·기록에서 빼요. 새로 보면 다시 떠요.'),
+          onTap: () => Navigator.of(ctx).pop(true),
+        ),
+      ),
+    );
+    if (pick != true) return;
+    final t = await _taskOf(c);
+    final ids = t?.ids ?? [c.id];
+    await widget.repo.setDismissed(ids, true);
+    await _reload();
+    _toast(t == null ? '치웠어요' : '작업째 치웠어요 (${ids.length}개)', undo: () async {
+      await widget.repo.setDismissed(ids, false);
+      _reload();
+    });
+  }
+
+  void _toast(String msg, {VoidCallback? undo}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(msg),
+        action: undo == null ? null : SnackBarAction(label: '되돌리기', onPressed: undo),
+      ));
   }
 
   String _ago(DateTime t) {
