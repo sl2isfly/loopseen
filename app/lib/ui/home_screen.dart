@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
+import '../data/todo_repository.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_service.dart';
 import '../logic/todo_service.dart';
@@ -37,8 +38,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _serviceOn = true;
   bool _showAll = false;
   StreamSubscription<int>? _sub;
-  late final TodoService _todoSvc = TodoService(widget.repo, widget.embed);
-  TodoView _todo = TodoView.empty;
+  late final TodoService _todoSvc = TodoService(widget.repo);
+  List<Todo> _todo = const [];
 
   @override
   void initState() {
@@ -76,6 +77,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
       if (named > 0 && mounted) setState(() {});
       await _loadTodos();
+      // 피드 묶기까지 끝난 뒤: '나중에'로 미뤄 둔 피드 작업이 있으면 보이게
+      await _show(force: false, all: true);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -84,12 +87,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // 말해 놓은 일: 토글이 켜져 있을 때만. 보여 준 뒤 새로 잡힘 표시는 '봄'으로 바꿈
   Future<void> _loadTodos() async {
     try {
-      final groups = await widget.tasks.load();
-      final fg = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-      final v = await _todoSvc.load(groups, foreground: fg);
+      final v = await _todoSvc.load();
       if (!mounted) return;
       setState(() => _todo = v);
-      final fresh = [for (final t in v.items) if (t.state == 'new') t.id];
+      final fresh = [for (final t in v) if (t.state == 'new') t.id];
       if (fresh.isNotEmpty) await _todoSvc.repo.markSeen(fresh);
     } catch (_) {
       // 이 칸만 못 그림. 홈은 그대로
@@ -97,42 +98,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _todoState(int id, String state) async {
-    final old = _todo.items.where((t) => t.id == id).firstOrNull;
+    final old = _todo.where((t) => t.id == id).firstOrNull;
     if (old == null) return;
     await _todoSvc.repo.setState(id, state);
+    if (state == 'done') widget.repo.logUse(Use.todoDone);
     if (!mounted) return;
-    setState(() => _todo = TodoView([for (final t in _todo.items) if (t.id != id) t], _todo.links));
+    setState(() => _todo = [for (final t in _todo) if (t.id != id) t]);
     _toast(state == 'done' ? '했음으로 표시했어요' : '치웠어요', undo: () async {
       await _todoSvc.repo.setState(id, old.state);
-      if (!mounted || _todo.items.any((t) => t.id == id)) return;
-      final back = [..._todo.items, old]..sort((a, b) => b.ts.compareTo(a.ts));
-      setState(() => _todo = TodoView(back, _todo.links));
+      if (!mounted || _todo.any((t) => t.id == id)) return;
+      setState(() => _todo = [..._todo, old]..sort((a, b) => b.ts.compareTo(a.ts)));
     });
   }
 
   Future<void> _openTodo(int id) async {
-    final t = _todo.items.where((t) => t.id == id).firstOrNull;
+    final t = _todo.where((t) => t.id == id).firstOrNull;
     if (t == null) return;
-    final g = _todo.links[id];
-    final s = await Navigator.of(context).push<String>(MaterialPageRoute(
-      builder: (_) => TodoDetailScreen(
-        todo: t,
-        taskLabel: g?.label,
-        onOpenTask: g == null ? null : () => _openTodoTask(id),
-      ),
-    ));
+    final s = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => TodoDetailScreen(todo: t)));
     if (s == 'done' || s == 'dismissed') await _todoState(id, s!);
   }
 
-  Future<void> _openTodoTask(int id) async {
-    final g = _todo.links[id];
-    if (g == null) return;
-    final u = await widget.tasks.detailOf(g);
-    if (mounted) _push(TaskDetailScreen(task: u, tasks: widget.tasks));
-  }
-
-  Future<HomeData> _show({required bool force}) async {
-    final d = await widget.tasks.home(force: force);
+  Future<HomeData> _show({required bool force, bool all = false}) async {
+    final d = await widget.tasks.home(force: force, all: all);
     final on = await NativeBridge.isServiceEnabled();
     if (mounted) {
       setState(() {
@@ -153,6 +140,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final i = t.latest;
     final ok = await NativeBridge.openSource(
         pkg: i.pkg, title: i.title, author: i.author, domain: i.domain, url: await widget.tasks.urlOf(i));
+    if (ok) widget.repo.logUse(Use.open);
     if (!ok && mounted) _toast('원래 앱을 열지 못했어요');
   }
 
@@ -241,17 +229,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 // 남은 할 일이 0개여도 칸은 둠: '전체 할 일'에서 잘못 치운 걸 되살릴 길
                 SizedBox(height: T.gap),
                 TodoSection(
-                  items: _todo.items,
-                  links: {for (final e in _todo.links.entries) e.key: e.value.label},
+                  items: _todo,
                   onDone: (id) => _todoState(id, 'done'),
                   onDismiss: (id) => _todoState(id, 'dismissed'),
-                  onOpenTask: _openTodoTask,
                   onOpen: _openTodo,
-                  onAll: () => _push(TodoListScreen(
-                    repo: _todoSvc.repo,
-                    links: {for (final e in _todo.links.entries) e.key: e.value.label},
-                    onOpenTask: _openTodoTask,
-                  )),
+                  onAll: () => _push(TodoListScreen(repo: _todoSvc.repo)),
                 ),
               ],
               if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],

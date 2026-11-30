@@ -3,7 +3,6 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 
 import '../data/capture_repository.dart';
-import 'default_means.dart';
 import 'search_eval.dart';
 import 'search_rank.dart';
 import 'title_clean.dart';
@@ -71,16 +70,6 @@ class EmbeddingService extends ChangeNotifier {
   Future<List<double>> _embed(String text, TaskType t) async =>
       normalize(await _model!.embed(EmbeddingInput.text(text), taskType: t));
 
-  /// 짧은 문구(말해 놓은 일 등) 하나의 질의 벡터
-  Future<List<double>> embedQuery(String text) => _embed(text, TaskType.retrievalQuery);
-
-  /// 묶기·검색과 같은 방식의 평균(기록이 없으면 기본 평균)
-  Future<Float32List> meanVec() async {
-    final docs = await _docs();
-    if (docs.isEmpty) return Float32List.fromList(defaultMeanAll);
-    return Float32List.fromList(docMean(docs).toList());
-  }
-
   /// 벡터 없는 행을 채운다. 같은 제목은 한 번만 계산 (쇼츠 다시 보기 등으로 같은 제목이 많음).
   Future<void> index() async {
     if (!ready || _indexing) return;
@@ -132,14 +121,41 @@ class EmbeddingService extends ChangeNotifier {
   Future<List<SearchDoc>> _docs() async => [
         for (final r in await repo.searchRows())
           SearchDoc(r['id'] as int, r['title'] as String, r['author'] as String?, r['domain'] as String?,
-              decodeVec(r['vec'] as Uint8List).toList()),
+              decodeVec(r['vec'] as Uint8List),
+              summary: r['summary'] as String?),
       ];
 
-  Future<List<Hit>> search(String query, {int limit = 20, RankMode mode = RankMode.hybridWeak}) async {
+  // 검색 준비물(문서별 평균 뺀 벡터·글자 조각)은 기록이 그대로면 다시 안 만듦. 검색 화면을 닫을 때 버림
+  PreparedDocs? _prep;
+  String? _prepVersion;
+  final _ranked = <String, List<Scored>>{}; // 검색어 → 순위 (같은 준비물일 때만)
+
+  Future<PreparedDocs?> _prepared() async {
+    final v = await repo.dataVersion();
+    final p = _prep;
+    if (p != null && v == _prepVersion) return p;
+    final docs = await _docs();
+    _ranked.clear();
+    _prepVersion = v;
+    return _prep = docs.isEmpty ? null : prepareDocs(docs);
+  }
+
+  void releaseSearch() {
+    _prep = null;
+    _prepVersion = null;
+    _ranked.clear();
+  }
+
+  /// [terms]: 넓힌 검색어(있으면 각각 찾아 합침)
+  Future<List<Hit>> search(String query, {int limit = 20, List<String> terms = const []}) async {
     if (!ready || query.trim().isEmpty) return [];
-    final q = await _embed(query.trim(), TaskType.retrievalQuery);
-    final ranked = rankDocs(q, query.trim(), await _docs(), mode: mode, limit: limit);
-    return [for (final s in ranked) Hit(s.doc.id, s.doc.title, s.score)];
+    final p = await _prepared();
+    if (p == null) return [];
+    Future<List<Scored>> one(String t) async =>
+        _ranked['$limit\n$t'] ??= rankPrepared(await _embed(t, TaskType.retrievalQuery), t, p, limit: limit);
+    final base = await one(query.trim());
+    final ranked = mergeRanked(base, [for (final t in terms) await one(t)], limit: limit);
+    return [for (final s in ranked) Hit(s.doc.id, s.doc.title, s.score, literal: s.literal)];
   }
 
   /// 개발용: search_eval 질의로 방식별 1등·3등 안 적중 수 (검색창에 "/eval")

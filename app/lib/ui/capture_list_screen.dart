@@ -7,6 +7,7 @@ import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
+import '../logic/record_filter.dart';
 import '../logic/task_service.dart';
 import 'search_screen.dart';
 import 'task_screen.dart';
@@ -25,7 +26,9 @@ class CaptureListScreen extends StatefulWidget {
 }
 
 class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindingObserver {
-  List<Capture> _items = [];
+  List<Capture> _rows = []; // 치운 것 뺀 전부
+  List<Capture> _items = []; // 지금 보기에 맞는 것
+  RecordView _view = RecordView.sought;
   bool _serviceOn = true;
   StreamSubscription<int>? _sub;
 
@@ -55,11 +58,12 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   Future<void> _reload() async {
     // 치운 행은 기록에서도 뺌(홈에서 치운 것 포함). 되돌리면 다시 보임
     final states = await widget.repo.taskStates();
-    final items = [for (final c in await widget.repo.recent()) if (states[c.id]?.$2 != true) c];
+    final items = [for (final c in await widget.repo.recent(limit: 3000)) if (states[c.id]?.$2 != true) c];
     final on = await NativeBridge.isServiceEnabled();
     if (mounted) {
       setState(() {
-        _items = items;
+        _rows = items;
+        _items = filterRecords(_rows, _view);
         _serviceOn = on;
       });
     }
@@ -99,6 +103,7 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
       body: Column(
         children: [
           if (!_serviceOn) _offBanner(),
+          _chips(),
           Expanded(child: _list()),
         ],
       ),
@@ -116,9 +121,30 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
     );
   }
 
+  // 쇼츠·피드까지 다 뜨면 찾던 게 묻힘 → 기본은 찾아본 것만(지우지 않고 가리기만)
+  Widget _chips() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Row(children: [
+        for (final v in RecordView.values) ...[
+          ChoiceChip(
+            label: Text(v.label),
+            selected: _view == v,
+            onSelected: (_) => setState(() {
+              _view = v;
+              _items = filterRecords(_rows, v);
+            }),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ]),
+    );
+  }
+
   Widget _list() {
     if (_items.isEmpty) {
-      return const Center(child: Text('아직 수집된 게 없어요.\n설정에서 서비스와 앱을 켜 주세요.', textAlign: TextAlign.center));
+      final msg = _rows.isEmpty ? '아직 수집된 게 없어요.\n설정에서 서비스와 앱을 켜 주세요.' : '${_view.label} 없음\n다른 보기에는 기록이 있어요.';
+      return Center(child: Text(msg, textAlign: TextAlign.center));
     }
     return RefreshIndicator(
       onRefresh: _reload,
@@ -164,6 +190,7 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
     if (t == null) {
       if (c.title == null) return; // 민감 앱 시각만 남은 행: 열 것이 없음
       final ok = await NativeBridge.openSource(pkg: c.pkg, title: c.title!, author: c.author, domain: c.domain, url: c.url);
+      if (ok) widget.repo.logUse(Use.open);
       if (!ok && mounted) _toast('원래 앱을 열지 못했어요');
       return;
     }
@@ -190,6 +217,7 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
     final t = await _taskOf(c);
     final ids = t?.ids ?? [c.id];
     await widget.repo.setDismissed(ids, true);
+    widget.repo.logUse(Use.dismiss);
     await _reload();
     _toast(t == null ? '치웠어요' : '작업째 치웠어요 (${ids.length}개)', undo: () async {
       await widget.repo.setDismissed(ids, false);

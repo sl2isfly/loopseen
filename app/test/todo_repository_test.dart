@@ -88,7 +88,7 @@ void main() {
   test('setState / setPolished', () async {
     await repo.setState(1, 'done');
     await repo.setPolished(2, '다듬음');
-    expect(db.deletedVectors, [[2, 'todo']]); // 문구가 바뀌면 옛 벡터 삭제
+    expect(db.deletedVectors, isEmpty); // 11-30: 작업 잇기를 빼서 할 일 벡터를 안 만듦
     expect((await repo.active()).map((t) => t.id), [2]);
     expect(db.rows.firstWhere((r) => r['id'] == 2)['polished'], '다듬음');
   });

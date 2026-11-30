@@ -66,4 +66,9 @@ void main() {
     expect(deleteCountText(0, 2), '기록 0개 · 말해 놓은 일 2개');
     expect(deleteCountText(5, 2), '기록 5개 · 말해 놓은 일 2개');
   });
+
+  test('쓴 횟수 한 줄', () {
+    expect(useSummary({}), isNull);
+    expect(useSummary({'search': 3, 'search_open': 2, 'open': 4}), '검색 3번(결과 연 것 2) · 열기 4 · 나중에 0 · 치우기 0 · 할 일 했음 0');
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopseen/logic/task_search.dart';
+import 'package:loopseen/ui/format.dart';
 import 'package:loopseen/logic/vectors.dart';
 
 void main() {
@@ -18,5 +19,20 @@ void main() {
     expect(g.last.hits.single.title, '혼자 있는 제목');
   });
 
+  test('글자 맞은 작업이 점수 낮아도 앞', () {
+    final g = groupHitsByTask<String>([
+      const Hit(1, '맞음', 0.1, literal: 2),
+      const Hit(2, '뜻만', 0.9),
+    ], (t) => t);
+    expect(g.map((e) => e.task), ['맞음', '뜻만']);
+    expect(g.first.literal, 2);
+  });
+
   test('빈 결과', () => expect(groupHitsByTask<String>([], (_) => null), isEmpty));
+
+  test('어디서 본 것인지 한 줄', () {
+    expect(sourceLine('com.instagram.android', 'cosmic._.note', null), '인스타그램 · cosmic._.note');
+    expect(sourceLine('com.android.chrome', null, 'namu.wiki'), 'Chrome · namu.wiki');
+    expect(sourceLine('com.google.android.youtube', '', null), '유튜브');
+  });
 }

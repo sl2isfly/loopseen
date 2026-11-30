@@ -10,20 +10,16 @@ import 'tokens.dart';
 /// 액센트 색은 '멈춘 자리' 전용이라 안 씀.
 class TodoSection extends StatelessWidget {
   final List<Todo> items;
-  final Map<int, String> links; // todo id → 작업 이름(연결된 것만)
   final ValueChanged<int> onDone;
   final ValueChanged<int> onDismiss;
-  final ValueChanged<int> onOpenTask;
   final ValueChanged<int>? onOpen;
   final VoidCallback? onAll;
   final DateTime? now;
   const TodoSection({
     super.key,
     required this.items,
-    this.links = const {},
     required this.onDone,
     required this.onDismiss,
-    required this.onOpenTask,
     this.onOpen,
     this.onAll,
     this.now,
@@ -107,14 +103,7 @@ class TodoSection extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (links.containsKey(t.id))
-                    TextButton(
-                      onPressed: () => onOpenTask(t.id),
-                      style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(48, 44)),
-                      child: const Text('작업 보기', style: TextStyle(fontWeight: FontWeight.w600)),
-                    )
-                  else
-                    const SizedBox(width: 8),
+                  const SizedBox(width: 8),
                 ]),
               ),
             ),

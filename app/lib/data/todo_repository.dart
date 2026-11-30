@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 /// 카톡에서 "말해 놓은 일" 한 건 (Kotlin 수집기가 todos 표에 씀)
@@ -55,19 +53,6 @@ class TodoRepository {
   Future<void> setState(int id, String state) =>
       _db.update('todos', {'state': state}, where: 'id = ?', whereArgs: [id]);
 
-  /// 문구가 바뀌면 옛 벡터는 틀리므로 같이 지움(다음에 다시 계산)
-  Future<void> setPolished(int id, String text) async {
-    await _db.update('todos', {'polished': text}, where: 'id = ?', whereArgs: [id]);
-    await _db.delete('vectors', where: 'capture_id = ? AND task = ?', whereArgs: [id, 'todo']);
-  }
-
-  /// 문구 벡터 (vectors 표, task='todo', capture_id=todo id). captures와 id가 겹치므로 task로만 다룸
-  Future<Map<int, Uint8List>> todoVectors() async {
-    final rows = await _db.query('vectors', columns: ['capture_id', 'vec'], where: 'task = ?', whereArgs: ['todo']);
-    return {for (final r in rows) r['capture_id'] as int: r['vec'] as Uint8List};
-  }
-
-  Future<void> putTodoVector(int id, Uint8List vec) => _db.insert(
-      'vectors', {'capture_id': id, 'task': 'todo', 'vec': vec},
-      conflictAlgorithm: ConflictAlgorithm.replace);
+  Future<void> setPolished(int id, String text) =>
+      _db.update('todos', {'polished': text}, where: 'id = ?', whereArgs: [id]);
 }

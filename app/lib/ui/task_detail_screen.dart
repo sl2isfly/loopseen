@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
 import '../data/supported_apps.dart';
 import '../logic/clustering.dart';
@@ -17,6 +18,7 @@ class TaskDetailScreen extends StatelessWidget {
   Future<void> _open(BuildContext context, ClusterItem i) async {
     final ok = await NativeBridge.openSource(
         pkg: i.pkg, title: i.title, author: i.author, domain: i.domain, url: await tasks.urlOf(i));
+    if (ok) tasks.repo.logUse(Use.open);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('원래 앱을 열지 못했어요')));
     }

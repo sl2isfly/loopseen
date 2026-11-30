@@ -9,9 +9,7 @@ import 'tokens.dart';
 /// 전체 할 일: 최근 14일, 남은 일 / 했음 / 치움. 누르면 상세.
 class TodoListScreen extends StatefulWidget {
   final TodoRepository repo;
-  final Map<int, String> links; // todo id → 작업 이름
-  final Future<void> Function(int id)? onOpenTask;
-  const TodoListScreen({super.key, required this.repo, this.links = const {}, this.onOpenTask});
+  const TodoListScreen({super.key, required this.repo});
 
   @override
   State<TodoListScreen> createState() => _TodoListScreenState();
@@ -32,15 +30,7 @@ class _TodoListScreenState extends State<TodoListScreen> {
   }
 
   Future<void> _open(Todo t) async {
-    final link = widget.links[t.id];
-    final open = widget.onOpenTask;
-    final s = await Navigator.of(context).push<String>(MaterialPageRoute(
-      builder: (_) => TodoDetailScreen(
-        todo: t,
-        taskLabel: link,
-        onOpenTask: link == null || open == null ? null : () => open(t.id),
-      ),
-    ));
+    final s = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => TodoDetailScreen(todo: t)));
     if (s == null || s == t.state) return;
     await widget.repo.setState(t.id, s);
     await _load();
@@ -105,10 +95,7 @@ class _TodoListScreenState extends State<TodoListScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        [
-                                          when(DateTime.fromMillisecondsSinceEpoch(t.ts), now),
-                                          if (widget.links.containsKey(t.id)) widget.links[t.id]!,
-                                        ].join(' · '),
+                                        when(DateTime.fromMillisecondsSinceEpoch(t.ts), now),
                                         style: T.meta,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

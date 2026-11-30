@@ -115,44 +115,66 @@ bool isKorean(String title) {
   return h >= 2 && h >= w * 0.3;
 }
 
+/// 언어별(한글 / 그 외) 평균 벡터. null이면 그 언어는 평균을 안 뺌
+class ClusterMeans {
+  final Float64List? ko, other;
+  const ClusterMeans(this.ko, this.other);
+}
+
+/// 약한 제목을 뺀 평균에 기본 평균을 섞음. 묶기를 나눠 돌릴 때(찾아본 것 먼저, 피드는 나중에) 평균은 전체 기록으로
+/// 한 번만 구해서 같이 씀 → 나눠 돌려도 한 번에 돌린 것과 결과가 같음
+ClusterMeans clusterMeans(List<ClusterItem> items, {ClusterConfig cfg = const ClusterConfig()}) {
+  if (items.isEmpty) return const ClusterMeans(null, null);
+  final dim = items.first.vec.length;
+  Float64List? of(bool lang) {
+    final prior = lang ? cfg.priorKo : cfg.priorOther;
+    final k = (prior != null && prior.length == dim) ? cfg.priorSamples : 0;
+    final mean = Float64List(dim);
+    var n = 0;
+    for (final it in items) {
+      if (isKorean(it.title) != lang || isWeakTitle(it.title, it.domain)) continue;
+      final v = it.vec;
+      for (var d = 0; d < dim; d++) {
+        mean[d] += v[d];
+      }
+      n++;
+    }
+    if (k == 0 && n < cfg.minMeanSamples) return null;
+    for (var d = 0; d < dim; d++) {
+      mean[d] = (mean[d] + (k > 0 ? k * prior![d] : 0)) / (n + k);
+    }
+    return mean;
+  }
+
+  return ClusterMeans(of(true), of(false));
+}
+
 /// 묶음 목록 (각 묶음은 items의 인덱스). 한 개짜리 묶음도 포함.
-List<List<int>> clusterTasks(List<ClusterItem> items, {ClusterConfig cfg = const ClusterConfig()}) {
+/// [means]: 미리 구한 평균(없으면 [items]로 구함). [only]: true면 찾아본 것만, false면 피드만 묶음(나머지는 결과에 없음)
+List<List<int>> clusterTasks(List<ClusterItem> items,
+    {ClusterConfig cfg = const ClusterConfig(), ClusterMeans? means, bool? only}) {
   final n = items.length;
   if (n == 0) return [];
   final dim = items.first.vec.length;
   final weak = [for (final it in items) isWeakTitle(it.title, it.domain)];
-  final ko = [for (final it in items) isKorean(it.title)];
-
-  // 언어별 평균 빼기 (약한 제목은 평균 계산에서 뺌)
-  final centered = List<List<double>>.generate(n, (i) => items[i].vec);
-  for (final lang in [true, false]) {
-    final idx = [for (var i = 0; i < n; i++) if (ko[i] == lang) i];
-    final basis = [for (final i in idx) if (!weak[i]) i];
-    final prior = lang ? cfg.priorKo : cfg.priorOther;
-    final k = (prior != null && prior.length == dim) ? cfg.priorSamples : 0;
-    if (k == 0 && basis.length < cfg.minMeanSamples) continue;
-    final mean = Float64List(dim);
-    for (final i in basis) {
-      final v = items[i].vec;
-      for (var d = 0; d < dim; d++) {
-        mean[d] += v[d];
-      }
-    }
-    for (var d = 0; d < dim; d++) {
-      mean[d] = (mean[d] + (k > 0 ? k * prior![d] : 0)) / (basis.length + k);
-    }
-    for (final i in idx) {
-      final v = items[i].vec;
-      centered[i] = normalize([for (var d = 0; d < dim; d++) v[d] - mean[d]]);
-    }
-  }
-
-  final vecs = [for (final v in centered) _simd(v)];
+  final m = means ?? clusterMeans(items, cfg: cfg);
   // 피드(쇼츠·릴스·인스타)와 찾아본 것(웹 문서·긴 영상)은 따로 묶고 서로 안 섞음 (11-09 실데이터: 쇼츠 1200여 개가
   // 찾아본 것 120여 개를 뜻 비교로 빨아들여 작업이 다 피드 덩어리가 됐음)
   final delib = [for (final it in items) cfg.splitIntent && deliberate(it)];
+
+  // 언어별 평균 빼기 (묶을 쪽만 계산)
+  final none = Float32x4List(0);
+  final vecs = List<Float32x4List>.filled(n, none);
+  for (var i = 0; i < n; i++) {
+    if (only != null && delib[i] != only) continue;
+    final v = items[i].vec;
+    final mean = isKorean(items[i].title) ? m.ko : m.other;
+    vecs[i] = _simd(mean == null || mean.length != dim ? v : normalize([for (var d = 0; d < dim; d++) v[d] - mean[d]]));
+  }
+
   final out = <List<int>>[];
   for (final part in [false, true]) {
+    if (only != null && part != only) continue;
     final idx = [for (var i = 0; i < n; i++) if (delib[i] == part) i];
     if (idx.isEmpty) continue;
     for (final g in _clusterPart(items, idx, vecs, weak, cfg, part)) {

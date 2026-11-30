@@ -5,6 +5,7 @@ import '../data/native_bridge.dart';
 import '../data/todo_repository.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
+import '../logic/query_expander.dart';
 import '../logic/task_namer.dart';
 import '../logic/todo_polisher.dart';
 import '../logic/task_service.dart';
@@ -16,6 +17,19 @@ import 'tokens.dart';
 /// 기록 지우기 줄의 개수 글자. 말해 놓은 일이 0개면 뒷부분은 뺌.
 String deleteCountText(int captures, int todos) =>
     todos == 0 ? '기록 $captures개' : '기록 $captures개 · 말해 놓은 일 $todos개';
+
+/// 쓴 횟수 한 줄 ("검색 3번(결과 연 것 2) · 열기 4 · …"). 하나도 없으면 null
+String? useSummary(Map<String, int> c) {
+  int n(String k) => c[k] ?? 0;
+  if (c.values.every((v) => v == 0)) return null;
+  return [
+    '검색 ${n(Use.search)}번(결과 연 것 ${n(Use.searchOpen)})',
+    '열기 ${n(Use.open)}',
+    '나중에 ${n(Use.snooze)}',
+    '치우기 ${n(Use.dismiss)}',
+    '할 일 했음 ${n(Use.todoDone)}',
+  ].join(' · ');
+}
 
 /// 수집 설정. 토글마다 그 설정이 만든 것(최근 14일 기록 수·마지막 시각)을 옆에 보여줌 (taste-skill §8.2).
 /// 지우기는 맨 끝 따로, 몇 개를 지우는지 말하고 확인받음.
@@ -35,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _sensitiveTimes = true;
   bool _remind = true;
   bool _naming = false;
+  bool _expandOn = false;
   bool _todoOn = false;
   bool _igTodoOn = false;
   bool _polishOn = false;
@@ -43,6 +58,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
   int _hourTodo = 0, _todayTodo = 0, _allTodo = 0;
+  Map<String, int> _use7 = {}, _useAll = {};
+  DateTime? _useStart;
 
   @override
   void initState() {
@@ -82,8 +99,15 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final igTodoOn = await NativeBridge.igTodo();
     final polishOn = await _polisher().enabled();
     final judgeOn = await NativeBridge.todoLlm();
+    final expandOn = await QueryExpander(widget.repo).enabled();
+    final use7 = await widget.repo.useCounts(now.subtract(const Duration(days: 7)));
+    final useAll = await widget.repo.useCounts(DateTime.fromMillisecondsSinceEpoch(0));
+    final useStart = await widget.repo.useStart();
     if (mounted) {
       setState(() {
+        _use7 = use7;
+        _useAll = useAll;
+        _useStart = useStart;
         _serviceOn = on;
         _enabled = apps.toSet();
         _sensitiveTimes = st;
@@ -97,6 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _allTodo = allTodo;
         _timeOnly = timeOnly;
         _naming = naming;
+        _expandOn = expandOn;
         _todoOn = todoOn;
         _igTodoOn = igTodoOn;
         _polishOn = polishOn;
@@ -224,7 +249,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '카톡 대화, 은행·토스·카카오뱅크, 인증 앱은 화면 글자를 읽지 않아요. 켜 두면 "언제 썼는지"만 남겨서 '
-                        '하던 일이 어디서 끊겼는지 알 수 있어요. 끄면 이 앱들은 아예 기록하지 않아요.',
+                        '하던 일이 어디서 끊겼는지 알 수 있어요. 끄면 이 앱들은 아예 기록하지 않아요. '
+                        '(아래 "말해 놓은 일"을 켜면 카톡 대화 화면만 기기 안에서 읽어요.)',
                         style: T.meta,
                       ),
                       const SizedBox(height: 6),
@@ -244,11 +270,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           Panel(
             title: '남기는 것과 안 남기는 것',
             children: [
-              _keyValue('남겨요', '제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 크롬 페이지 주소(사이트와 경로까지), 본 시각, 앱'),
+              _keyValue('남겨요', '5초 이상 본 화면의 제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 크롬 페이지 주소(사이트와 경로까지), 본 시각, 앱'),
               const SizedBox(height: 10),
               _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소의 ? 뒤(검색어·로그인·추적 값), 검색 결과 화면, 비밀번호'),
               const SizedBox(height: 10),
-              _keyValue('어디에', '이 폰 안에만, 암호화해서. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 작업 이름을 켰을 때만 써요'),
+              _keyValue('어디에', '이 폰 안에만, 암호화해서. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 AI 기능을 켰을 때만 써요'),
             ],
           ),
           const SizedBox(height: T.gap),
@@ -406,6 +432,52 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   }),
                 ]),
               ),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '기억 검색',
+            children: [
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('AI로 검색어 넓히기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                        '검색할 때 검색어(60자까지)만 서버(Claude)에 보내 다른 표기·관련 이름을 받아 같이 찾아요. '
+                        '예: 엔트로픽 → 앤트로픽, Claude. 기록은 안 보내요.',
+                        style: T.meta,
+                      ),
+                      if (relayUrl.isEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text('이 빌드엔 서버 연결이 없어서 쓸 수 없어요', style: T.meta.copyWith(color: T.text)),
+                      ],
+                    ]),
+                  ),
+                  _switch(_expandOn, (v) async {
+                    if (relayUrl.isEmpty) return;
+                    await QueryExpander(widget.repo).setEnabled(v);
+                    if (mounted) setState(() => _expandOn = v);
+                  }),
+                ]),
+              ),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          // 실제로 얼마나 쓰는지 (발표·점수 조정용). 종류와 시각만 세고 검색어·제목은 안 남김
+          Panel(
+            title: '룹시를 쓴 횟수',
+            children: [
+              _keyValue('최근 7일', useSummary(_use7) ?? '아직 없음'),
+              const SizedBox(height: 10),
+              _keyValue('전체', useSummary(_useAll) ?? '아직 없음'),
+              const SizedBox(height: 10),
+              Text(
+                  '횟수와 시각만 이 폰 안에 남겨요. 검색어·제목은 안 남기고, 수집 기록을 지워도 이 숫자는 남아요.'
+                  '${_useStart == null ? '' : ' ${_useStart!.month}월 ${_useStart!.day}일부터 셌어요.'}',
+                  style: T.meta),
             ],
           ),
           const SizedBox(height: T.gap),

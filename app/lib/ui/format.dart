@@ -36,6 +36,13 @@ String duration(Duration d) {
 
 String apps(Iterable<String> pkgs) => pkgs.map(appName).join(' · ');
 
+/// 어디서 본 것인지 한 줄: "인스타그램 · cosmic._.note", "유튜브 · @채널", "Chrome · namu.wiki"
+String sourceLine(String pkg, String? author, String? domain) => [
+      appName(pkg),
+      if (author != null && author.isNotEmpty) author,
+      if (domain != null && domain.isNotEmpty) domain,
+    ].join(' · ');
+
 // 그림 문자(이모지·기호) — 인사말에는 안 씀 (taste-skill: 인사말에 이모지 금지)
 final _pictographs = RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]', unicode: true);
 

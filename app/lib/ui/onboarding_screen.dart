@@ -94,7 +94,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 style: T.lead),
             const SizedBox(height: T.gap),
             _step(1, '무엇을 남기나요', true, [
-              _text('남겨요: 화면의 제목, 짧은 요약, 작성자·채널, 크롬 페이지 주소(경로까지), 본 시각'),
+              _text('남겨요: 5초 이상 본 화면의 제목, 짧은 요약, 작성자·채널, 크롬 페이지 주소(경로까지), 본 시각'),
               _text('안 남겨요: 본문 전체, 대화, 입력한 글자, 비밀번호, 주소의 ? 뒤(검색어·로그인 값)'),
               _hint('모두 이 폰 안에만 암호화해 저장해요. 카톡 대화·금융·인증 앱 화면은 읽은 글자를 바로 버려요.'),
             ]),

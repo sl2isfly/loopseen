@@ -49,7 +49,11 @@ class HomeData {
   HomeData(this.unfinished, this.snoozed, this.seenToday, this.tasksThisWeek, this.now);
 }
 
-/// DB에서 읽어 작업으로 묶음. 묶기는 쌍 비교가 O(n²)이라 별도 isolate에서 (PC 2393개 약 1초).
+/// DB에서 읽어 작업으로 묶음. 묶기는 쌍 비교가 O(n²)이라 별도 isolate에서.
+/// 찾아본 것(웹 문서·긴 영상)과 피드(쇼츠·릴스)를 따로 돌림 (11-29): 11-23 기록은 최근 14일 제목 7,794개 중 피드가
+/// 7,572개였는데, 피드 작업은 점수(×0.4)가 기준 0.45를 못 넘어 홈에 안 뜸. 그런데 묶기 시간은 거의 다 피드
+/// (PC 가짜 벡터: 전체 12.8초, 찾아본 것 222개만 0.02초). → 홈은 찾아본 것만으로 먼저 그리고, 피드는 뒤에서
+/// 최근 [maxFeed]개만 묶음(그보다 오래된 피드 제목은 작업 없이 검색·기록에만 나옴).
 class TaskService {
   final CaptureRepository repo;
   final UnfinishedConfig cfg;
@@ -57,41 +61,115 @@ class TaskService {
   TaskService(this.repo, {this.cfg = const UnfinishedConfig(), TaskNamer? namer}) : namer = namer ?? TaskNamer(repo);
 
   static const window = Duration(days: 14);
+  static const maxFeed = 2000;
 
   // 묶기는 제목이 쌓일수록 오래 걸려서 검색할 때마다 다시 하지 않고 잠깐 재사용
   static const _fresh = Duration(minutes: 5);
-  List<TaskGroup>? _cache;
-  DateTime? _cachedAt;
+  DateTime? _checkedAt;
   String? _version;
+  int _gen = 0; // 기록이 바뀔 때마다 올림 → 옛 기록으로 돌던 묶기 결과는 캐시에 안 넣음
+  List<ClusterItem>? _items;
+  ClusterMeans _means = const ClusterMeans(null, null);
+  List<TaskGroup>? _sought, _feed;
+  Future<List<TaskGroup>>? _soughtRun, _feedRun;
+  Future<void>? _refreshRun;
   Map<String, TaskGroup> _byTitle = {};
 
-  /// 제목 → 그 제목이 들어 있는 작업 (마지막 load 기준)
+  /// 제목 → 그 제목이 들어 있는 작업 (마지막으로 묶은 결과 기준)
   TaskGroup? taskOf(String title) => _byTitle[cleanTitle(title)];
 
+  /// 전체 작업 (찾아본 것 + 피드). 피드 묶기가 끝날 때까지 기다림
   Future<List<TaskGroup>> load({bool force = false}) async {
-    final at = _cachedAt;
-    if (!force && _cache != null && at != null && DateTime.now().difference(at) < _fresh) return _cache!;
+    final sought = await loadSought(force: force);
+    final feed = await _part(false);
+    // 여러 개가 묶인 작업 먼저, 그 안에선 최근 활동순
+    return [...sought, ...feed]..sort(_byMultiThenRecent);
+  }
+
+  /// 찾아본 것만 묶은 작업. 홈은 이것만으로 먼저 그림
+  Future<List<TaskGroup>> loadSought({bool force = false}) async {
+    var run = _refreshRun;
+    if (run != null && force) {
+      // 돌고 있던 확인이 force가 아닐 수 있으니 끝난 뒤 한 번 더
+      await run;
+      run = _refreshRun;
+    }
+    await (run ?? (_refreshRun = _refresh(force).whenComplete(() => _refreshRun = null)));
+    return _part(true);
+  }
+
+  static int _byMultiThenRecent(TaskGroup a, TaskGroup b) {
+    final multi = (b.items.length > 1 ? 1 : 0) - (a.items.length > 1 ? 1 : 0);
+    return multi != 0 ? multi : b.last.compareTo(a.last);
+  }
+
+  // 기록이 바뀌었으면 묶기 입력을 다시 읽고 캐시를 비움
+  Future<void> _refresh(bool force) async {
+    final at = _checkedAt;
+    if (!force && _items != null && at != null && DateTime.now().difference(at) < _fresh) return;
     // 앱으로 돌아올 때마다(force) 다시 묶었음 → 기록·벡터가 그대로면 이전 결과를 씀 (11-02 검증: 데이터가 쌓이면 복귀마다 수 초)
     // 날짜도 넣음: 새 기록이 없어도 날이 바뀌면 14일 범위가 달라짐
     final now = DateTime.now();
     final version = '${await repo.dataVersion()}/${now.year}-${now.month}-${now.day}';
-    if (_cache != null && version == _version) {
-      _cachedAt = DateTime.now();
-      return _cache!;
-    }
-    final groups = await _compute();
-    for (final g in groups) {
-      g.name = await namer.cached(g.items);
-    }
-    _cache = groups;
-    _cachedAt = DateTime.now();
+    _checkedAt = DateTime.now();
+    if (_items != null && version == _version) return;
+    final rows = await repo.clusterRows(since: now.subtract(window));
+    // Float32 그대로 들고 다님 (double 목록으로 풀면 7천여 개에 메모리가 몇 배)
+    final items = buildClusterItems(rows, (r) => Float32List.fromList(decodeVec(r['vec'] as Uint8List)));
+    _items = items;
+    _means = clusterMeans(items);
     _version = version;
-    _byTitle = {for (final g in groups) for (final i in g.items) i.title: g};
-    return groups;
+    _gen++;
+    _sought = _feed = null;
+    _soughtRun = _feedRun = null;
+    _byTitle = {};
   }
 
-  Future<HomeData> home({bool force = false}) async {
-    final groups = await load(force: force);
+  // 한쪽(찾아본 것 / 피드) 묶기. 같은 기록으로 이미 돌고 있으면 그 결과를 같이 기다림
+  Future<List<TaskGroup>> _part(bool sought) {
+    final done = sought ? _sought : _feed;
+    if (done != null) return Future.value(done);
+    final running = sought ? _soughtRun : _feedRun;
+    if (running != null) return running;
+    final gen = _gen;
+    final run = () async {
+      try {
+        final groups = await _compute(sought);
+        if (gen != _gen) return groups; // 그 사이 기록이 바뀜: 이번 호출엔 돌려주되 캐시는 안 함
+        if (sought) {
+          _sought = groups;
+        } else {
+          _feed = groups;
+        }
+        for (final g in groups) {
+          for (final i in g.items) {
+            _byTitle[i.title] = g;
+          }
+        }
+        return groups;
+      } finally {
+        // 실패해도 다음 호출이 다시 돌릴 수 있게
+        if (gen == _gen) {
+          if (sought) {
+            _soughtRun = null;
+          } else {
+            _feedRun = null;
+          }
+        }
+      }
+    }();
+    if (sought) {
+      _soughtRun = run;
+    } else {
+      _feedRun = run;
+    }
+    return run;
+  }
+
+  /// 홈 데이터. 찾아본 것으로 먼저 계산하고, 피드 묶음이 이미 있으면 같이 넣음('나중에'로 미뤄 둔 피드 작업용).
+  /// [all]: 피드 묶기가 끝날 때까지 기다렸다가 전부로 계산
+  Future<HomeData> home({bool force = false, bool all = false}) async {
+    final groups = all ? await load(force: force) : [...await loadSought(force: force), ...?_feed];
     final now = DateTime.now();
     final times = await repo.captureTimes(now.subtract(window));
     final states = await repo.taskStates();
@@ -141,16 +219,28 @@ class TaskService {
 
   /// 기록을 지운 뒤: 묶기·이름 캐시 버림
   void invalidate() {
-    _cache = null;
+    _items = null;
+    _version = null;
+    _gen++;
+    _sought = _feed = null;
+    _soughtRun = _feedRun = null;
+    _byTitle = {};
     namer.forget();
   }
 
-  Future<void> snooze(TaskGroup t, {Duration by = const Duration(days: 1)}) =>
-      repo.setSnooze(t.ids, DateTime.now().add(by));
+  Future<void> snooze(TaskGroup t, {Duration by = const Duration(days: 1)}) async {
+    await repo.setSnooze(t.ids, DateTime.now().add(by));
+    await repo.logUse(Use.snooze);
+  }
+
   Future<void> unsnooze(TaskGroup t) => repo.setSnooze(t.ids, null);
   /// "열기"용 브라우저 주소 (이 항목의 행 중 최근 것)
   Future<String?> urlOf(ClusterItem i) => repo.latestUrl(i.ids);
-  Future<void> dismiss(TaskGroup t) => repo.setDismissed(t.ids, true);
+  Future<void> dismiss(TaskGroup t) async {
+    await repo.setDismissed(t.ids, true);
+    await repo.logUse(Use.dismiss);
+  }
+
   Future<void> undismiss(TaskGroup t) => repo.setDismissed(t.ids, false);
 
   // 대표 제목은 찾아본 것(웹 문서·긴 영상) 중에서 고름. 섞인 묶음에서 인스타 캡션 "💻 GitHub"가 대표로 뽑혔음 (10-30)
@@ -160,20 +250,28 @@ class TaskService {
     return pool.isEmpty ? g : pool;
   }
 
-  Future<List<TaskGroup>> _compute() async {
-    final rows = await repo.clusterRows(since: DateTime.now().subtract(window));
-    final items = buildClusterItems(rows, (r) => decodeVec(r['vec'] as Uint8List).toList());
-    final groups = await Isolate.run(() => clusterTasks(items));
+  static Future<List<List<int>>> _cluster(List<ClusterItem> part, ClusterMeans means, bool sought) =>
+      Isolate.run(() => clusterTasks(part, means: means, only: sought));
+
+  Future<List<TaskGroup>> _compute(bool sought) async {
+    final all = _items ?? const <ClusterItem>[];
+    final means = _means;
+    var part = [for (final i in all) if (deliberate(i) == sought) i];
+    if (!sought && part.length > maxFeed) {
+      // 최근에 본 것부터 maxFeed개 (순서는 처음 본 순 그대로)
+      final cut = ([for (final i in part) i.last]..sort((a, b) => b.compareTo(a)))[maxFeed - 1];
+      part = [for (final i in part) if (!i.last.isBefore(cut)) i];
+    }
+    if (part.isEmpty) return [];
+    final groups = await _cluster(part, means, sought);
     final out = [
       for (final g in groups)
-        TaskGroup(items[representative(items, _intentPool(items, g))].title,
-            [for (final i in g) items[i]]..sort((a, b) => a.first.compareTo(b.first))),
-    ];
-    // 여러 개가 묶인 작업 먼저, 그 안에선 최근 활동순
-    out.sort((a, b) {
-      final multi = (b.items.length > 1 ? 1 : 0) - (a.items.length > 1 ? 1 : 0);
-      return multi != 0 ? multi : b.last.compareTo(a.last);
-    });
+        TaskGroup(part[representative(part, _intentPool(part, g))].title,
+            [for (final i in g) part[i]]..sort((a, b) => a.first.compareTo(b.first))),
+    ]..sort(_byMultiThenRecent);
+    for (final g in out) {
+      g.name = await namer.cached(g.items);
+    }
     return out;
   }
 }

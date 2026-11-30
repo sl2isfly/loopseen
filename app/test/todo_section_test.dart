@@ -15,7 +15,7 @@ void main() {
   testWidgets('빈 목록이어도 칸은 두고 남은 할 일 없음, 전체 할 일 버튼 유지', (tester) async {
     var all = 0;
     await tester.pumpWidget(_app(TodoSection(
-        items: const [], onDone: (_) {}, onDismiss: (_) {}, onOpenTask: (_) {}, onAll: () => all++, now: now)));
+        items: const [], onDone: (_) {}, onDismiss: (_) {}, onAll: () => all++, now: now)));
     expect(find.text('말해 놓은 일'), findsOneWidget);
     expect(find.text('남은 할 일 없음'), findsOneWidget);
     await tester.tap(find.text('전체 할 일'));
@@ -27,7 +27,7 @@ void main() {
         items: [_t(1, '레포트 내기', state: 'new'), _t(2, '약 먹기')],
         onDone: (_) {},
         onDismiss: (_) {},
-        onOpenTask: (_) {},
+       
         now: now)));
     expect(find.text('말해 놓은 일'), findsOneWidget);
     expect(find.textContaining('새로 잡힘'), findsOneWidget);
@@ -39,7 +39,7 @@ void main() {
         items: [_t(1, '레포트 내기'), _t(2, '약 먹기')],
         onDone: done.add,
         onDismiss: dismissed.add,
-        onOpenTask: (_) {},
+       
         onOpen: opened.add,
         now: now)));
     await tester.tap(find.text('레포트 내기'));
@@ -55,7 +55,7 @@ void main() {
   testWidgets('전체 할 일 버튼은 onAll', (tester) async {
     var all = 0;
     await tester.pumpWidget(_app(TodoSection(
-        items: [_t(1, '레포트 내기')], onDone: (_) {}, onDismiss: (_) {}, onOpenTask: (_) {}, onAll: () => all++, now: now)));
+        items: [_t(1, '레포트 내기')], onDone: (_) {}, onDismiss: (_) {}, onAll: () => all++, now: now)));
     await tester.tap(find.text('전체 할 일'));
     expect(all, 1);
   });
@@ -84,19 +84,5 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: TodoDetailScreen(todo: _t(1, '레포트 내기', state: 'done'), now: now)));
     expect(find.text('다시 남은 일로'), findsOneWidget);
     expect(find.textContaining('치우기'), findsNothing);
-  });
-
-  testWidgets('연결 작업이 있으면 작업 보기', (tester) async {
-    final opened = <int>[];
-    await tester.pumpWidget(_app(TodoSection(
-        items: [_t(1, '레포트 내기'), _t(2, '약 먹기')],
-        links: const {1: '산업안전 과제'},
-        onDone: (_) {},
-        onDismiss: (_) {},
-        onOpenTask: opened.add,
-        now: now)));
-    expect(find.text('작업 보기'), findsOneWidget);
-    await tester.tap(find.text('작업 보기'));
-    expect(opened, [1]);
   });
 }

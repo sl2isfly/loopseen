@@ -35,7 +35,8 @@ class Hit {
   final int id;
   final String title;
   final double score;
-  const Hit(this.id, this.title, this.score);
+  final int literal; // 글자 일치 정도 (search_rank의 Scored.literal)
+  const Hit(this.id, this.title, this.score, {this.literal = 0});
 }
 
 /// 질의 벡터와 가까운 순. 같은 제목은 가장 최근(id 큰) 행 하나만 남긴다.

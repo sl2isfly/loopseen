@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../data/capture.dart';
 import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
-import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
+import '../logic/query_expander.dart';
 import '../logic/task_search.dart';
 import '../logic/task_service.dart';
+import 'format.dart';
 import 'task_detail_screen.dart';
 
 /// 기억 검색: 흐릿한 말로 쳐도 뜻이 가까운 제목을 찾고, 작업 단위로 묶어 보여줌.
@@ -27,14 +28,19 @@ class _SearchScreenState extends State<SearchScreen> {
   final Map<int, Capture?> _rows = {}; // 작업 밖 결과의 앱·작성자 표시용
   bool _busy = false;
   int? _ms;
+  late final _expander = QueryExpander(widget.repo);
+  List<String> _terms = []; // 서버가 넓혀 준 말 (토글 켰을 때만)
+  int _seq = 0; // 새로 검색하면 늦게 온 결과는 버림
 
   @override
   void dispose() {
     _ctl.dispose();
+    widget.embed.releaseSearch();
     super.dispose();
   }
 
-  Future<void> _search() async {
+  /// [typed]: 사용자가 검색어를 쳐서 찾은 것 (상세에서 돌아와 다시 찾는 건 횟수에 안 셈)
+  Future<void> _search({bool typed = false}) async {
     // 개발용: "/eval" → 검색 방식별 적중률 (adb로 한글 입력이 안 돼서 영문 명령)
     if (_ctl.text.trim() == '/eval') {
       setState(() => _busy = true);
@@ -45,20 +51,34 @@ class _SearchScreenState extends State<SearchScreen> {
       }
       return;
     }
-    setState(() => _busy = true);
+    final query = _ctl.text;
+    if (typed && query.trim().isNotEmpty) widget.repo.logUse(Use.search);
+    final seq = ++_seq;
+    setState(() {
+      _busy = true;
+      _terms = [];
+    });
     final sw = Stopwatch()..start();
     try {
-      final hits = await widget.embed.search(_ctl.text);
-      await widget.tasks.load();
-      final groups = groupHitsByTask<TaskGroup>(hits, widget.tasks.taskOf);
-      for (final g in groups.where((g) => g.task == null)) {
-        _rows[g.hits.first.id] = await widget.repo.byId(g.hits.first.id);
-      }
-      if (mounted) setState(() => _groups = groups);
+      // 폰 안 결과를 먼저 보여주고, 넓힌 말이 오면 합쳐서 다시
+      final first = await _find(query);
+      if (!mounted || seq != _seq) return;
+      setState(() {
+        _groups = first;
+        _ms = sw.elapsedMilliseconds;
+      });
+      final terms = await _expander.expand(query);
+      if (terms.isEmpty || !mounted || seq != _seq) return;
+      final wide = await _find(query, terms);
+      if (!mounted || seq != _seq) return;
+      setState(() {
+        _groups = wide;
+        _terms = terms;
+      });
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('검색 오류: $e')));
+      if (mounted && seq == _seq) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('검색 오류: $e')));
     } finally {
-      if (mounted) {
+      if (mounted && seq == _seq) {
         setState(() {
           _ms = sw.elapsedMilliseconds;
           _busy = false;
@@ -67,10 +87,23 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  Future<List<TaskHits<TaskGroup>>> _find(String query, [List<String> terms = const []]) async {
+    final hits = await widget.embed.search(query, terms: terms);
+    await widget.tasks.load();
+    final groups = groupHitsByTask<TaskGroup>(hits, widget.tasks.taskOf);
+    for (final g in groups.where((g) => g.task == null)) {
+      _rows[g.hits.first.id] = await widget.repo.byId(g.hits.first.id);
+    }
+    return groups;
+  }
+
+  // 글자가 맞은 결과가 하나라도 있으면 뜻만 비슷한 것은 접음("엔트로픽"에 관계없는 쇼츠가 뜨던 것, 11-25). 없으면
   // 1등의 60%보다 낮거나 0.1 미만이면 관련 낮음 (첫 결과는 항상 보임)
   static const _relative = 0.6, _floor = 0.1;
   bool _isStrong(TaskHits<TaskGroup> g) =>
-      identical(g, _groups.first) || (g.best >= _groups.first.best * _relative && g.best >= _floor);
+      _groups.first.literal > 0
+          ? g.literal > 0
+          : identical(g, _groups.first) || (g.best >= _groups.first.best * _relative && g.best >= _floor);
   List<TaskHits<TaskGroup>> get _strong => [for (final g in _groups) if (_isStrong(g)) g];
   List<TaskHits<TaskGroup>> get _weak => [for (final g in _groups) if (!_isStrong(g)) g];
 
@@ -88,7 +121,7 @@ class _SearchScreenState extends State<SearchScreen> {
             border: InputBorder.none,
           ),
           textInputAction: TextInputAction.search,
-          onSubmitted: (_) => _search(),
+          onSubmitted: (_) => _search(typed: true),
         ),
       ),
       body: Column(
@@ -98,7 +131,7 @@ class _SearchScreenState extends State<SearchScreen> {
             Padding(
               padding: const EdgeInsets.all(8),
               child: Text(
-                  _groups.isEmpty ? '찾은 게 없어요' : '맞는 작업 ${_strong.length}개',
+                  '${_groups.isEmpty ? '찾은 게 없어요' : '맞는 작업 ${_strong.length}개'}${_terms.isEmpty ? '' : '\n함께 찾은 말: ${_terms.join(', ')}'}',
                   style: Theme.of(context).textTheme.bodySmall),
             ),
           Expanded(
@@ -127,27 +160,26 @@ class _SearchScreenState extends State<SearchScreen> {
       final c = _rows[h.id];
       return ListTile(
         title: Text(h.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text([
-          if (c != null) appName(c.pkg),
-          if (c?.author != null) c!.author!,
-          if (c?.domain != null) c!.domain!,
-        ].join(' · ')),
+        subtitle: c == null ? null : Text(sourceLine(c.pkg, c.author, c.domain), maxLines: 1, overflow: TextOverflow.ellipsis),
         // 작업이 없으니 원래 앱으로 바로 (상세와 같은 열기)
         trailing: c == null ? null : const Icon(Icons.open_in_new, size: 20),
         onTap: c == null ? null : () => _openSource(c, h.title),
       );
     }
-    final apps = t.apps.map(appName).join(', ');
-    // 누르면 작업 상세(멈춘 자리 + 열기). 맞은 제목은 아래 줄에: 대표 이름과 단어가 달라도 왜 나왔는지 보이게
+    // 맨 위는 검색어와 맞은 제목 하나, 그 아래는 어디서 본 것인지(앱 · 작성자/사이트).
+    // 전엔 작업 이름 + "맞은 것: 제목 · 제목 · 제목"이라 긴 캡션이 겹쳐 헷갈렸음 (11-30)
+    final h = g.hits.first;
+    final item = t.items.where((i) => i.ids.contains(h.id)).firstOrNull ?? t.latest;
+    final n = t.items.length;
+    final lines = [
+      sourceLine(item.pkg, item.author, item.domain),
+      // 여러 개가 묶인 작업이면 그 작업 이름도 (누르면 그 작업 상세로 감)
+      if (n > 1) t.label == item.title ? '같은 작업에 ${n - 1}개 더' : '작업 ‘${clip(t.label, 18)}’ · 제목 $n개',
+    ];
     return ListTile(
-      title: Text(t.label, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '맞은 것: ${g.hits.take(3).map((h) => h.title).join(' · ')}\n'
-        '$apps · 제목 ${t.items.length}개',
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-      ),
-      isThreeLine: true,
+      title: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(lines.join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
+      isThreeLine: lines.length > 1,
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _openTask(t),
     );
@@ -155,12 +187,14 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _openSource(Capture c, String title) async {
     final ok = await NativeBridge.openSource(pkg: c.pkg, title: title, author: c.author, domain: c.domain, url: c.url);
+    if (ok) widget.repo.logUse(Use.searchOpen);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('원래 앱을 열지 못했어요')));
     }
   }
 
   Future<void> _openTask(TaskGroup t) async {
+    widget.repo.logUse(Use.searchOpen);
     final u = await widget.tasks.detailOf(t);
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskDetailScreen(task: u, tasks: widget.tasks)));

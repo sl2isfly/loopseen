@@ -18,10 +18,8 @@ String todoStateWord(String s) => switch (s) {
 /// 할 일 상세. 고른 행동(done·dismissed·seen)을 돌려주고 닫힘 → 바꾸기·되돌리기는 부른 화면이 함.
 class TodoDetailScreen extends StatelessWidget {
   final Todo todo;
-  final String? taskLabel; // 연결된 작업 이름
-  final VoidCallback? onOpenTask;
   final DateTime? now;
-  const TodoDetailScreen({super.key, required this.todo, this.taskLabel, this.onOpenTask, this.now});
+  const TodoDetailScreen({super.key, required this.todo, this.now});
 
   @override
   Widget build(BuildContext context) {
@@ -44,21 +42,6 @@ class TodoDetailScreen extends StatelessWidget {
             Text('처음 잡힌 말: ${t.phrase}', style: T.meta),
           ],
           const SizedBox(height: 20),
-          if (taskLabel != null && onOpenTask != null) ...[
-            Panel(
-              title: '관련 작업',
-              children: [
-                RowCard(
-                  onTap: onOpenTask,
-                  child: Row(children: [
-                    Expanded(child: Text(taskLabel!, style: T.body, maxLines: 2, overflow: TextOverflow.ellipsis)),
-                    Icon(Icons.chevron_right, color: T.muted),
-                  ]),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ],
           if (open) ...[
             SizedBox(
               width: double.infinity,

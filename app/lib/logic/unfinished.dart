@@ -54,11 +54,11 @@ const _youtube = 'com.google.android.youtube';
 const feedIntent = 0.4;
 
 /// 한 제목의 의도: 웹 문서, 2분 넘는 유튜브 영상은 1, 쇼츠·인스타는 [feedIntent]
-double itemIntent(ClusterItem i) {
-  if (_intentApps.contains(i.pkg)) return 1;
-  if (i.pkg == _youtube && (videoLength(i.summary) ?? 0) >= 120) return 1;
-  return feedIntent;
-}
+double itemIntent(ClusterItem i) => soughtOut(i.pkg, i.summary) ? 1 : feedIntent;
+
+/// 찾아본 것(웹·카톡 링크·2분 넘는 영상)인지, 피드에서 스친 것인지
+bool soughtOut(String pkg, String? summary) =>
+    _intentApps.contains(pkg) || (pkg == _youtube && (videoLength(summary) ?? 0) >= 120);
 
 /// "11분 5초 중 8분 55초" → 665 (초)
 int? videoLength(String? summary) {

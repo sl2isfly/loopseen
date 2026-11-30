@@ -85,6 +85,31 @@ void main() {
 
   test('빈 입력', () => expect(clusterTasks([]), isEmpty));
 
+  // 11-29: 홈은 찾아본 것만 먼저 묶음. 평균을 전체 기록으로 구해 넘기면 나눠 돌려도 한 번에 돌린 것과 같아야 함
+  test('찾아본 것·피드를 나눠 묶어도 한 번에 묶은 것과 같음', () {
+    final r = Random(7);
+    List<double> v() => [for (var d = 0; d < 16; d++) r.nextDouble() * 2 - 1 + 0.5];
+    final items = [
+      for (var i = 0; i < 60; i++)
+        i.isEven
+            ? item('피드 제목 $i 번째', v(), pkg: 'com.instagram.android', author: 'a${i % 7}', minute: i)
+            : item('문서 제목 $i 번째', v(), pkg: 'com.android.chrome', domain: 'd${i % 5}.com', minute: i * 40),
+    ];
+    const cfg = ClusterConfig(priorKo: null, priorOther: null, minMeanSamples: 10);
+    final whole = titles(items, clusterTasks(items, cfg: cfg))..sort();
+    final means = clusterMeans(items, cfg: cfg);
+    final sought = [for (final i in items) if (deliberate(i)) i];
+    final feed = [for (final i in items) if (!deliberate(i)) i];
+    final split = [
+      ...titles(sought, clusterTasks(sought, cfg: cfg, means: means, only: true)),
+      ...titles(feed, clusterTasks(feed, cfg: cfg, means: means, only: false)),
+    ]..sort();
+    expect(split, whole);
+    expect(means.ko, isNotNull);
+    // only만 주면 그쪽 묶음만 나옴
+    expect(titles(items, clusterTasks(items, cfg: cfg, only: true)).every((g) => g.contains('문서')), isTrue);
+  });
+
   // 11-02 검증: 도메인만인 약한 제목은 같은 사이트 글과도 안 묶였음
   test('약한 웹 제목은 같은 사이트 글과 묶이고, 다른 주제 글끼리는 사이트만으로 안 묶임', () {
     final items = [
