@@ -42,13 +42,20 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
         db.execSQL(
             """CREATE TABLE IF NOT EXISTS todos(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, ts INTEGER NOT NULL,
-                state TEXT NOT NULL DEFAULT 'new', polished TEXT)"""
+                state TEXT NOT NULL DEFAULT 'new', polished TEXT, src TEXT, who TEXT)"""
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS todos_ts ON todos(ts)")
+        // src(11-30): 어느 앱에서 한 말인지(패키지). 없는 옛 행은 NULL → 화면엔 시각만
+        val todoCols = db.rawQuery("PRAGMA table_info(todos)", null).use { cur ->
+            generateSequence { if (cur.moveToNext()) cur.getString(1) else null }.toSet()
+        }
+        if ("src" !in todoCols) db.execSQL("ALTER TABLE todos ADD COLUMN src TEXT")
+        // who(11-30): 누구와의 대화인지(방·상대 이름). 설정에서 켰을 때만 채워짐
+        if ("who" !in todoCols) db.execSQL("ALTER TABLE todos ADD COLUMN who TEXT")
     }
 
     // 같은 문구가 24시간 안에 이미 있으면 false (열린 행이면 시각만 지금으로)
-    fun insertTodo(phrase: String, ts: Long): Boolean {
+    fun insertTodo(phrase: String, ts: Long, src: String? = null, who: String? = null): Boolean {
         val db = writableDatabase
         var latestId = 0L; var latestState: String? = null
         val latest = db.rawQuery(
@@ -61,7 +68,7 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
                 db.update("todos", ContentValues().apply { put("ts", ts) }, "id = ?", arrayOf(latestId.toString()))
             return false
         }
-        db.insert("todos", null, ContentValues().apply { put("phrase", phrase); put("ts", ts) })
+        db.insert("todos", null, ContentValues().apply { put("phrase", phrase); put("ts", ts); put("src", src); put("who", who) })
         return true
     }
 

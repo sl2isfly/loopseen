@@ -94,9 +94,15 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "isServiceEnabled" -> result.success(Health.serviceEnabled(this))
+                "appIcon" -> result.success(appIcon(call.argument<String>("pkg") ?: "", call.argument<Int>("size") ?: 144))
                 "getSensitiveTimes" -> result.success(Prefs.sensitiveTimes(this))
                 "getKakaoTodo" -> result.success(Prefs.kakaoTodo(this))
                 "getIgTodo" -> result.success(Prefs.igTodo(this))
+                "getTodoWho" -> result.success(Prefs.todoWho(this))
+                "setTodoWho" -> {
+                    Prefs.setTodoWho(this, call.argument<Boolean>("on") ?: false)
+                    result.success(null)
+                }
                 "getTodoLlm" -> result.success(Prefs.todoLlm(this))
                 "setTodoLlm" -> {
                     Prefs.setTodoLlm(this, call.argument<Boolean>("on") ?: false,
@@ -170,4 +176,18 @@ class MainActivity : FlutterActivity() {
         })
     }
 
+    // 폰에 깔린 그 앱의 아이콘 (홈·기록 줄 앞 칸). 없는 앱이면 null → 화면은 종류 그림으로 대신함
+    private fun appIcon(pkg: String, size: Int): ByteArray? = try {
+        val px = size.coerceIn(48, 256)
+        val d = packageManager.getApplicationIcon(pkg)
+        val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, px, px)
+        d.draw(android.graphics.Canvas(bmp))
+        java.io.ByteArrayOutputStream().use {
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            it.toByteArray()
+        }
+    } catch (e: Exception) {
+        null
+    }
 }

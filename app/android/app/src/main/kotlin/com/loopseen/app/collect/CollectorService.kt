@@ -66,9 +66,11 @@ class CollectorService : AccessibilityService() {
     private val stale = StaleWatch()
     private var enabled: Set<String> = emptySet()
     private var sensitiveTimes = true
-    private val todoSink = object : TodoSink {
-        override fun insert(phrase: String, ts: Long): Boolean {
-            val ok = db()?.insertTodo(phrase, ts) ?: false
+    // src: 어느 앱의 대화에서 나온 할 일인지 (홈에 "카카오톡 · 오늘 오후 2:10"처럼 보여 줌)
+    private fun todoSink(src: String) = object : TodoSink {
+        override fun insert(phrase: String, ts: Long): Boolean = insertFrom(phrase, ts, null)
+        override fun insertFrom(phrase: String, ts: Long, who: String?): Boolean {
+            val ok = db()?.insertTodo(phrase, ts, src, who) ?: false
             if (ok) todoSaved(phrase)
             return ok
         }
@@ -91,15 +93,17 @@ class CollectorService : AccessibilityService() {
     }
 
     // 대화 앱 하나당 하나: 토글·쓰로틀·본 기록이 앱마다 따로
-    private inner class ChatTodo(val pkg: String, val pipe: TodoPipeline, val listId: String) {
+    // titleId: 대화 화면 위쪽의 방·상대 이름 칸 (모르면 null → 이름 없이 저장)
+    private inner class ChatTodo(val pkg: String, val pipe: TodoPipeline, val listId: String, val titleId: String? = null) {
         var on = false
         var readAt = 0L
         var trailing = false
     }
-    private val kakaoChat = ChatTodo(Apps.KAKAO, TodoPipeline(todoSink), "chat_log_recycler_list")
+    private val kakaoChat = ChatTodo(Apps.KAKAO, TodoPipeline(todoSink(Apps.KAKAO)), "chat_log_recycler_list", "toolbar_default_title_text")
     // 인스타 DM: 화면에 message_list가 있을 때만 트리를 펼침(피드 볼 땐 ID 찾기만)
-    private val igChat = ChatTodo(INSTAGRAM, TodoPipeline(todoSink, InstagramTodoRule::bubbles), "message_list")
+    private val igChat = ChatTodo(INSTAGRAM, TodoPipeline(todoSink(INSTAGRAM), InstagramTodoRule::bubbles), "message_list", "header_title")
     private val chats = listOf(kakaoChat, igChat)
+    private var todoWho = false
     private var lastDumpAt = 0L
     private var lastSensitivePkg: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -117,6 +121,7 @@ class CollectorService : AccessibilityService() {
     private fun loadTodoToggles() {
         kakaoChat.on = Prefs.kakaoTodo(this)
         igChat.on = Prefs.igTodo(this)
+        todoWho = Prefs.todoWho(this)
         for (c in chats) if (!c.on) c.pipe.onLeftChat()
     }
 
@@ -263,6 +268,18 @@ class CollectorService : AccessibilityService() {
     private fun isBrowserScreen(pkg: String) = pkg == Apps.KAKAO && kakaoBrowser && pkg in enabled
 
     // 대화 화면 읽기. 글자는 저장·로그 안 함, 로그는 개수만
+    // 누구와의 대화인지: 토글을 켰을 때만 방·상대 이름 칸 하나를 읽어, 할 일이 저장될 때 그 행에만 같이 남김.
+    // 로그에 안 찍고 서버로도 안 보냄 (TodoLlm 요청엔 말풍선만 들어감)
+    private fun roomTitle(root: AccessibilityNodeInfo, c: ChatTodo): String? {
+        val id = c.titleId ?: return null
+        return try {
+            // 카톡 방 이름 칸(toolbar_default_title_text)은 text가 비어 있고 설명(contentDescription)에만 글자가 있음 (11-30 S25 구조 로그)
+            val n = root.findAccessibilityNodeInfosByViewId("${c.pkg}:id/$id").firstOrNull()
+            (n?.text?.toString()?.takeIf { it.isNotBlank() } ?: n?.contentDescription?.toString())
+                ?.replace(Regex("""\s+"""), " ")?.trim()?.take(30)?.ifEmpty { null }
+        } catch (e: Exception) { null }
+    }
+
     private fun readChat(c: ChatTodo) {
         val now = System.currentTimeMillis()
         // 화면 전환마다 본 기록을 비우면 보낸 직후 첫 읽기가 "처음 화면"이 돼서 아무것도 못 잡음.
@@ -289,7 +306,7 @@ class CollectorService : AccessibilityService() {
         if (MODEL_ON && !modelTried) loadModel()
         val todo = c.pipe
         val n = try {
-            todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now)
+            todo.onChatScreen(nodes, resources.displayMetrics.widthPixels, now, if (todoWho) roomTitle(root, c) else null)
         } catch (e: Exception) { Log.w(TAG, "todo failed", e); return }
         catch (e: LinkageError) { Log.w(TAG, "todo failed", e); return } // 클래스 초기화 실패(11-23: 안드로이드 정규식이 (?U) 못 받음)도 수집기는 안 죽게
         if (n > 0 || isDebuggable()) Log.d(TAG, "todo[${c.pkg.substringAfterLast('.')}] n=$n fresh=${todo.lastFresh} hits=${todo.lastHits} ${todo.lastDebug}")
@@ -299,6 +316,9 @@ class CollectorService : AccessibilityService() {
             val shape = nodes.withIndex().filter { (_, it) -> it.shortId?.let { s -> s.contains("message") || s.contains("bubble") } == true }
                 .joinToString(" ") { (i, it) -> "$i:${it.shortId}/${it.cls?.substringAfterLast('.')}/d${it.depth}/${it.left}-${it.right}/t${it.text?.length ?: -1}" }
             Log.d(TAG, "todoShape w=${resources.displayMetrics.widthPixels} nodes=${nodes.size} list=$list@d${nodes.getOrNull(list)?.depth} $shape")
+            // 대화 목록 위쪽(툴바) 칸들: 방 이름 칸 ID를 찾으려는 것. ID·클래스·글자 길이만
+            if (list > 0) Log.d(TAG, "todoHead " + nodes.take(list).filter { it.shortId != null }
+                .joinToString(" ") { "${it.shortId}/${it.cls?.substringAfterLast('.')}/t${it.text?.length ?: -1}/d${it.desc?.length ?: -1}" })
         }
     }
 

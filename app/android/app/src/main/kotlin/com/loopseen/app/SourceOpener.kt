@@ -16,10 +16,12 @@ object SourceOpener {
 
     fun open(ctx: Context, pkg: String, title: String, author: String?, domain: String?, url: String? = null): Boolean {
         val q = Uri.encode(title)
+        // 유튜브는 제목만으로 찾으면 같은 제목의 다른 영상이 먼저 뜰 때가 있어서 "@채널 제목"으로 (11-30)
+        val ytQuery = listOfNotNull(author?.takeIf { it.startsWith("@") }, title).joinToString(" ")
         val intents = if (url != null) listOf(view("https://$url", CHROME)) + listOfNotNull(webIntent(title, domain)) else when (pkg) {
             YOUTUBE -> listOf(
-                Intent(Intent.ACTION_SEARCH).setPackage(YOUTUBE).putExtra(SearchManager.QUERY, title),
-                view("https://www.youtube.com/results?search_query=$q", YOUTUBE),
+                Intent(Intent.ACTION_SEARCH).setPackage(YOUTUBE).putExtra(SearchManager.QUERY, ytQuery),
+                view("https://www.youtube.com/results?search_query=${Uri.encode(ytQuery)}", YOUTUBE),
             )
             INSTAGRAM -> listOfNotNull(author?.let { view("https://www.instagram.com/${Uri.encode(it)}/", INSTAGRAM) })
             NAVER -> listOf(view("https://m.search.naver.com/search.naver?query=$q", NAVER))

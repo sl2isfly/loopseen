@@ -6,6 +6,8 @@ import com.loopseen.app.collect.rules.KakaoTodoRule
 
 interface TodoSink {
     fun insert(phrase: String, ts: Long): Boolean
+    /** who: 누구와의 대화인지(방·상대 이름). 설정에서 켰을 때만 값이 옴. 로그·서버엔 안 감 */
+    fun insertFrom(phrase: String, ts: Long, who: String?): Boolean = insert(phrase, ts)
     /** 그 문구들 중 since 이후 열린(new|seen) 행을 state(done|dismissed)로. 바꾼 행 수 */
     fun closeByPhrases(phrases: List<String>, state: String, since: Long): Int
     /** closeByPhrases와 같되, 그 중 가장 최근 열린 행에서 gapMs 안의 행만(전날 한 말은 남김). 바꾼 행 수 */
@@ -52,7 +54,7 @@ class TodoPipeline(
     var lastDebug = ""; private set
 
     /** 저장한 개수. 대화 화면이 아니면 0 (그리고 본 기록을 비움) */
-    fun onChatScreen(nodes: List<Node>, screenW: Int, now: Long): Int {
+    fun onChatScreen(nodes: List<Node>, screenW: Int, now: Long, who: String? = null): Int {
         val bubbles = parse(nodes, screenW)
         if (bubbles == null) { onLeftChat(); return 0 }
         val fresh = seen.fresh(bubbles)
@@ -73,7 +75,7 @@ class TodoPipeline(
         val deferred = ArrayList<Hit>() // 서버 답을 기다리는 규칙 hit(실패하면 이걸 저장)
         for (h in scan.hits) if (h.at in fresh) {
             if (req != null && h.at in req.cand) { deferred += h; continue }
-            if (sink.insert(h.phrase, now)) saved++
+            if (sink.insertFrom(h.phrase, now, who)) saved++
             remember(h.phrase)
         }
 
@@ -113,18 +115,18 @@ class TodoPipeline(
             val dones = scan.dones
             val myGen = gen
             lastDebug += " llm?${req.cand.size}"
-            j.judge(TodoLlm.requestJson(req.lines)) { res -> onJudged(res, req, deferred, blocked, dones, now, myGen) }
+            j.judge(TodoLlm.requestJson(req.lines)) { res -> onJudged(res, req, deferred, blocked, dones, now, myGen, who) }
         }
         return saved
     }
 
     private fun onJudged(
         res: List<Pair<Int, String>>?, req: TodoLlm.Req, deferred: List<Hit>,
-        blocked: Set<Int>, dones: List<DoneSig>, now: Long, myGen: Int,
+        blocked: Set<Int>, dones: List<DoneSig>, now: Long, myGen: Int, who: String? = null,
     ) {
         var n = 0
         if (res == null) {
-            for (h in deferred) { if (sink.insert(h.phrase, now)) n++; if (gen == myGen) remember(h.phrase) }
+            for (h in deferred) { if (sink.insertFrom(h.phrase, now, who)) n++; if (gen == myGen) remember(h.phrase) }
             lastLlm = "fail rule=$n"
             return
         }
@@ -133,7 +135,7 @@ class TodoPipeline(
             if (i !in req.cand || i in blocked || !used.add(i)) continue
             val p = TodoLlm.unpseudo(p0, req.back)
             if (dones.any { it.at > i && (it.bare || it.mentions(p)) }) continue
-            if (sink.insert(p, now)) n++
+            if (sink.insertFrom(p, now, who)) n++
             if (gen == myGen) remember(p)
         }
         lastLlm = "ok cand=${req.cand.size} rule=${deferred.size} llm=${res.size} saved=$n"

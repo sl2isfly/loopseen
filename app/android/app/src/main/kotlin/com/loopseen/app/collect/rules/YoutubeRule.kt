@@ -10,9 +10,14 @@ object YoutubeRule : AppRule {
     // 쇼츠 화면에서 채널 아래에 "구독자 3.87만명"이 제목처럼 뜨는 경우가 있음 (2026-10-27 실기기)
     private val subscriberCountRe = Regex("""^구독자 .+명$""")
     private val shortsSkip = setOf("구독", "수수료 지급", "AI", "관심 없음", "관심 있음")
+    // 영상 화면이 아닌 곳의 표시 (11-30 실데이터, 52행이 영상이 아닌데 저장됐음):
+    // 내 페이지·채널 카드의 "채널 보기"·"채널 수정"·"채널 URL", 게시물·목록에서 @핸들 바로 뒤에 붙는 올린 때("2일 전")
+    private val notVideo = setOf("채널 보기", "채널 수정", "채널 URL")
+    private val agoRe = Regex("""^\d+\s*(초|분|시간|일|주|개월|달|년)\s*전$""")
     // 통계 줄은 제목이 아님: "좋아요 369개. 조회수 1.8만회. 1개월 전 더보기", "동영상 282개", "구독자 3.38만명 • 동영상 282개"
+    // 올린 때("2일 전")도 제목이 아님 (11-30 폰 홈에 제목 "2일 전"인 카드가 떴음).
     // 숫자뿐인 줄("3.4천", "1.2만회")도: 공식 아티스트 채널 영상에서 좋아요 수가 제목으로 저장됐음 (11-30 실데이터)
-    private val statsRe = Regex("""^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]|조회수 [\d.,천만억]+회|^[\d.,]+\s*[천만억]?\s*[개명회]?$""")
+    private val statsRe = Regex("""^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]|조회수 [\d.,천만억]+회|^[\d.,]+\s*[천만억]?\s*[개명회]?$|^\d+\s*(초|분|시간|일|주|개월|년)\s*전$""")
 
     // 유튜브는 제목·채널을 text와 desc 둘 다에 같은 값으로 넣은 ViewGroup으로 그린다.
     // 21.43(2026-10-29 업데이트)부터 쇼츠는 text 없이 desc만 있는 View로 그림 (버튼류는 Button·RadioButton이라 안 걸림)
@@ -54,6 +59,10 @@ object YoutubeRule : AppRule {
         if (isWatch) {
             title = (handleIdx - 1 downTo 0).firstNotNullOfOrNull { i -> label(vis[i])?.takeUnless(statsRe::containsMatchIn) } ?: return null
         } else {
+            val after = (handleIdx + 1 until vis.size).mapNotNull { label(vis[it]) }
+            if (after.any { it in notVideo }) return null
+            // 쇼츠는 @핸들 다음이 구독 버튼·제목. 올린 때가 먼저 나오면 게시물·목록의 한 칸이라 영상 화면이 아님
+            if (after.firstOrNull { it !in shortsSkip }?.let(agoRe::matches) == true) return null
             title = (handleIdx + 1 until vis.size).firstNotNullOfOrNull { i ->
                 label(vis[i])?.takeIf {
                     it.length >= 4 && it !in shortsSkip && !it.contains(" · ") && !it.startsWith("@") &&

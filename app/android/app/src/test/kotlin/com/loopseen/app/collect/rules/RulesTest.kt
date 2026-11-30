@@ -222,11 +222,22 @@ class RulesTest {
         fun vg(t: String) = Node(t, t, null, "android.view.ViewGroup", 2)
         val nodes = listOf(
             Node(null, null, "com.google.android.youtube:id/watch_player", "android.view.View", 1),
-            vg("둘셋 수능 특집 영상"), vg("3.4천"), vg("@h2h.official 공식 아티스트 채널"),
+            vg("둘셋 수능 특집 영상"), vg("2일 전"), vg("3.4천"), vg("@h2h.official 공식 아티스트 채널"),
         )
         val c = Rules.extract(yt, nodes, 0)!!
         assertEquals("둘셋 수능 특집 영상", c.title)
         assertEquals("@h2h.official", c.author)
+    }
+
+    // 11-30 실데이터: 게시물 목록의 "@핸들 · 2일 전", 내 페이지의 "채널 보기"가 영상 제목으로 저장됐음 (영상이 아님)
+    @Test
+    fun youtubePostListAndMyPageAreNotVideos() {
+        fun vg(t: String) = Node(t, t, null, "android.view.ViewGroup", 2)
+        assertNull(Rules.extract(yt, listOf(vg("@somechannel"), vg("2일 전"), vg("이번 주 영상은 쉬어갑니다 다음 주에 만나요")), 0))
+        assertNull(Rules.extract(yt, listOf(vg("@mychannel"), vg("채널 보기"), vg("기록"), vg("나중에 볼 동영상")), 0))
+        // 쇼츠(@핸들 다음이 구독·제목)는 그대로 저장
+        val c = Rules.extract(yt, listOf(vg("@somechannel"), vg("구독"), vg("고양이가 문 여는 법")), 0)!!
+        assertEquals("고양이가 문 여는 법", c.title)
     }
 
     // 11-29: 주소에 "search"만 들어가도 버려서 /research 문서가 안 남았음

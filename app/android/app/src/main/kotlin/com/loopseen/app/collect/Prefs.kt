@@ -9,6 +9,7 @@ object Prefs {
     private const val SENSITIVE_TIMES = "sensitive_times"
     private const val KAKAO_TODO = "kakao_todo"
     private const val IG_TODO = "ig_todo"
+    private const val TODO_WHO = "todo_who"
 
     fun enabledApps(ctx: Context): Set<String> =
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getStringSet(KEY, emptySet())!!.toSet()
@@ -39,6 +40,14 @@ object Prefs {
 
     fun setIgTodo(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(IG_TODO, on).apply()
+    }
+
+    // 할 일 옆에 누구와의 대화인지(방·상대 이름)도 남기기 (기본 꺼짐). 이 폰 안에만, 서버·로그엔 안 감
+    fun todoWho(ctx: Context): Boolean =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean(TODO_WHO, false)
+
+    fun setTodoWho(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean(TODO_WHO, on).apply()
     }
 
     // 할 일 후보 말풍선을 중계 서버(Claude)에 한 번 더 물어보기 (기본 꺼짐). 켜면 가명 처리한 말풍선 일부가 서버로 감

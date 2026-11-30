@@ -52,6 +52,22 @@ class TodoPipelineTest {
         assertEquals(1, s.inserted.size)
     }
 
+    // 11-30: 누구와의 대화인지는 설정에서 켰을 때만 넘어오고, 그 값이 저장 호출까지 그대로 감
+    @Test fun whoIsPassedOnlyWhenGiven() {
+        val whos = ArrayList<String?>()
+        val s = object : TodoSink {
+            override fun insert(phrase: String, ts: Long) = insertFrom(phrase, ts, null)
+            override fun insertFrom(phrase: String, ts: Long, who: String?): Boolean { whos += who; return true }
+            override fun closeByPhrases(phrases: List<String>, state: String, since: Long) = 0
+            override fun closeNear(phrases: List<String>, state: String, since: Long, gapMs: Long) = 0
+        }
+        val p = TodoPipeline(s)
+        p.onChatScreen(screen(a), W, 1000, "동아리방")
+        p.onChatScreen(screen(a, ask), W, 2000, "동아리방")
+        p.onChatScreen(screen(a, ask, uyu), W, 3000)
+        assertEquals(listOf<String?>("동아리방", null), whos)
+    }
+
     @Test fun doneSignalMarks() {
         val s = FakeSink(); val p = TodoPipeline(s)
         p.onChatScreen(screen(a), W, 1000)
