@@ -1,7 +1,7 @@
 // node --test test/  (wrangler 없이 Worker 핸들러를 직접 부름)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { parseTitles, parseLines, renderLines, parseTodos } from '../src/index.js';
+import worker, { parseTitles, parseLines, renderLines, parseTodos, parseQuery, parseTerms, expandSystem } from '../src/index.js';
 
 const env = { ANTHROPIC_API_KEY: 'k', APP_TOKEN: 'tok' };
 const req = (body, token = 'tok', method = 'POST') =>
@@ -131,4 +131,41 @@ test('lines는 8KB까지, 다른 요청은 4KB까지', async () => {
   assert.equal((await worker.fetch(req({ titles: ['a', 'b'], pad: '가'.repeat(1500) }), env, {}, fake({}))).status, 413);
   const huge = Array.from({ length: 30 }, (_, i) => ({ i, me: true, t: '가'.repeat(100) }));
   assert.equal((await worker.fetch(req({ lines: huge }), env, {}, fake({}))).status, 413);
+});
+
+test('검색어 검사', () => {
+  assert.deepEqual(parseQuery({ query: ' 엔트로픽  회사 ' }), { query: '엔트로픽 회사' });
+  for (const q of ['', '  ', 5, 'x'.repeat(61)]) assert.equal(typeof parseQuery({ query: q }), 'string');
+});
+
+test('넓힌 말: 원래 말·중복·글자 아닌 것 빼고 6개까지, 못 읽으면 빈 배열', () => {
+  assert.deepEqual(parseTerms('{"terms":["claude","Claude","클로드","앤트로픽",3," "]}', '클로드'), ['claude', '앤트로픽']);
+  assert.equal(parseTerms(JSON.stringify({ terms: [...'abcdefgh'] }), 'z').length, 6);
+  assert.equal(parseTerms(JSON.stringify({ terms: ['x'.repeat(50)] }), 'z')[0].length, 30);
+  assert.deepEqual(parseTerms('모르겠어요', 'z'), []);
+  assert.deepEqual(parseTerms('{"terms":5}', 'z'), []);
+  // 설명 + 답 + 고친 답: 마지막 답을 씀
+  assert.deepEqual(parseTerms('보통 말이다.\n{"terms":["otter","水獺"]}\nWait — 한자는 뺀다.\n{"terms":["otter","sea otter"]}', '수달'), ['otter', 'sea otter']);
+});
+
+test('query는 검색어만 보내고 terms를 돌려줌, 거절은 null', async () => {
+  const r = await worker.fetch(req({ query: '엔트로픽' }), env, {},
+    fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"terms":["Anthropic"]}' }] }));
+  assert.deepEqual(await r.json(), { terms: ['Anthropic'] });
+  assert.equal(seen.body.messages[0].content, '엔트로픽');
+  assert.equal(seen.body.model, 'claude-sonnet-5-5'); // 11-30: 넓히기는 Sonnet (Haiku는 대충 적은 이름을 못 맞힘)
+  const ref = await worker.fetch(req({ query: 'a' }), env, {}, fake({ stop_reason: 'refusal', content: [] }));
+  assert.deepEqual(await ref.json(), { terms: null });
+  seen = null;
+  assert.equal((await worker.fetch(req({ query: 'a', phrase: 'b' }), env, {}, fake({}))).status, 400);
+  assert.equal(seen, null);
+});
+
+test('넓히기 지시문: 번역 규칙은 한글 검색어일 때만', () => {
+  assert.match(expandSystem('수달 영상'), /영어로 옮긴 말/);
+  assert.doesNotMatch(expandSystem('heart 2 heart'), /영어로 옮긴 말/);
+  assert.doesNotMatch(expandSystem('아이폰 pro 후기'), /영어로 옮긴 말/);
+  assert.match(expandSystem('아이폰 pro 후기'), /뜻 번역 금지/);
+  assert.doesNotMatch(expandSystem('otter'), /뜻 번역 금지/);
+  for (const q of ['수달', 'otter']) assert.match(expandSystem(q), /정식 이름/);
 });
