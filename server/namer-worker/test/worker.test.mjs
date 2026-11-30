@@ -1,7 +1,7 @@
 // node --test test/  (wrangler 없이 Worker 핸들러를 직접 부름)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { parseTitles, parseLines, renderLines, parseTodos, parseQuery, parseTerms, expandSystem } from '../src/index.js';
+import worker, { parseTitles, parseLines, renderLines, parseTodos, parseQuery, parseTerms, expandSystem, parseNames, parseTopics } from '../src/index.js';
 
 const env = { ANTHROPIC_API_KEY: 'k', APP_TOKEN: 'tok' };
 const req = (body, token = 'tok', method = 'POST') =>
@@ -169,4 +169,24 @@ test('넓히기 지시문: 번역 규칙은 한글 검색어일 때만', () => {
   assert.match(expandSystem('아이폰 pro 후기'), /뜻 번역 금지/);
   assert.doesNotMatch(expandSystem('otter'), /뜻 번역 금지/);
   for (const q of ['수달', 'otter']) assert.match(expandSystem(q), /정식 이름/);
+});
+
+test('주제 합치기: 이름 검사와 답 읽기', async () => {
+  assert.deepEqual(parseNames({ names: [' DDR5 메모리  구매 ', 'PC 부품 견적'] }), ['DDR5 메모리 구매', 'PC 부품 견적']);
+  for (const bad of [{ names: ['하나'] }, { names: 'x' }, { names: ['a', 5] }, { names: ['a', ' '] }, { names: Array(31).fill('a') }]) {
+    assert.equal(typeof parseNames(bad), 'string');
+  }
+  // 범위 밖 번호·겹친 번호·하나짜리 묶음은 버림
+  const t = parseTopics('{"topics":[{"name":" 컴퓨터 부품 ","items":[1,0,0,9]},{"name":"혼자","items":[2]},{"name":"겹침","items":[1,3]}]}', 4);
+  assert.deepEqual(t, [{ name: '컴퓨터 부품', items: [0, 1] }]);
+  assert.deepEqual(parseTopics('{"topics":[]}', 3), []);
+  assert.equal(parseTopics('모르겠어요', 3), null);
+  let seen;
+  const r = await worker.fetch(req({ names: ['DDR5 메모리 구매', 'PC 부품 견적'] }), env, {}, async (_u, o) => {
+    seen = JSON.parse(o.body);
+    return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"topics":[{"name":"컴퓨터 부품","items":[0,1]}]}' }] }));
+  });
+  assert.deepEqual(await r.json(), { topics: [{ name: '컴퓨터 부품', items: [0, 1] }] });
+  assert.equal(seen.messages[0].content, '0 DDR5 메모리 구매\n1 PC 부품 견적');
+  assert.equal(seen.model, 'claude-sonnet-5-5');
 });
