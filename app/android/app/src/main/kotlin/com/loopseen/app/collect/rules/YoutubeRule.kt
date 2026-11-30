@@ -11,7 +11,8 @@ object YoutubeRule : AppRule {
     private val subscriberCountRe = Regex("""^구독자 .+명$""")
     private val shortsSkip = setOf("구독", "수수료 지급", "AI", "관심 없음", "관심 있음")
     // 통계 줄은 제목이 아님: "좋아요 369개. 조회수 1.8만회. 1개월 전 더보기", "동영상 282개", "구독자 3.38만명 • 동영상 282개"
-    private val statsRe = Regex("""^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]|조회수 [\d.,천만억]+회""")
+    // 숫자뿐인 줄("3.4천", "1.2만회")도: 공식 아티스트 채널 영상에서 좋아요 수가 제목으로 저장됐음 (11-30 실데이터)
+    private val statsRe = Regex("""^(좋아요|동영상|구독자|조회수) [\d.,천만억]+[개명회]|조회수 [\d.,천만억]+회|^[\d.,]+\s*[천만억]?\s*[개명회]?$""")
 
     // 유튜브는 제목·채널을 text와 desc 둘 다에 같은 값으로 넣은 ViewGroup으로 그린다.
     // 21.43(2026-10-29 업데이트)부터 쇼츠는 text 없이 desc만 있는 View로 그림 (버튼류는 Button·RadioButton이라 안 걸림)
@@ -61,7 +62,8 @@ object YoutubeRule : AppRule {
             } ?: return null
         }
         // 작성자는 쇼츠·일반 영상 모두 @핸들 (표시 이름을 섞으면 같은 채널이 두 이름이 됨: "하늘음표" vs "@SkyTaste")
-        val author = handle
+        // "@hearts2hearts.official 공식 아티스트 채널"처럼 핸들 뒤에 설명이 붙는 채널이 있음 (11-30 실데이터) → 핸들만
+        val author = handle.substringBefore(' ')
         return Capture(pkg, clean(title).cut(TITLE_MAX), progress, author, null, ts)
     }
 

@@ -60,15 +60,34 @@ class CollectorService : AccessibilityService() {
     private var dbRetryAt = 0L
     private val filter = SensitiveFilter(Apps.sensitive)
     private val deduper = Deduper()
+    private val gate = DwellGate()
+    private val recheck = Runnable { recheckDwell() }
+    private var recheckTries = 0
     private val stale = StaleWatch()
     private var enabled: Set<String> = emptySet()
     private var sensitiveTimes = true
     private val todoSink = object : TodoSink {
-        override fun insert(phrase: String, ts: Long) = db()?.insertTodo(phrase, ts) ?: false
+        override fun insert(phrase: String, ts: Long): Boolean {
+            val ok = db()?.insertTodo(phrase, ts) ?: false
+            if (ok) todoSaved(phrase)
+            return ok
+        }
         override fun closeByPhrases(phrases: List<String>, state: String, since: Long) =
             db()?.closeTodos(phrases, state, since) ?: 0
         override fun closeNear(phrases: List<String>, state: String, since: Long, gapMs: Long) =
             db()?.closeTodosNear(phrases, state, since, gapMs) ?: 0
+    }
+
+    // 할 일이 저장되면 그 자리에서 잠깐 알려 줌 (알림 대신 화면 아래 반투명 안내, 11-30).
+    // 문구는 방금 내가 보낸 말에서 나온 것이고 로그엔 안 남김
+    private fun todoSaved(phrase: String) {
+        handler.post {
+            try {
+                android.widget.Toast.makeText(this, "할 일로 저장했어요 · $phrase", android.widget.Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.w(TAG, "todo toast failed ${e.javaClass.simpleName}")
+            }
+        }
     }
 
     // 대화 앱 하나당 하나: 토글·쓰로틀·본 기록이 앱마다 따로
@@ -302,7 +321,8 @@ class CollectorService : AccessibilityService() {
                 nodes += Node(it.text?.toString(), null, it.viewIdResourceName, it.className?.toString(), 0, it.isVisibleToUser)
             }
         }
-        if (File(filesDir, "dump_on").exists()) dump(pkg, nodes)
+        // 디버그 빌드에서만 (릴리스로 덮어 깔아도 남아 있던 파일 때문에 화면 글자가 로그로 나가지 않게)
+        if (isDebuggable() && File(filesDir, "dump_on").exists()) dump(pkg, nodes)
         val c = Rules.extract(pkg, nodes, now)
         // 규칙이 뭔가 뽑았으면(중복이라 안 저장돼도) 규칙은 살아 있음. 계속 못 뽑으면 앱 업데이트로 깨졌을 수 있음
         if (c == null) {
@@ -361,8 +381,36 @@ class CollectorService : AccessibilityService() {
         }
     }
 
+    private fun recheckDwell() {
+        val pkg = gate.pendingPkg ?: return
+        val front = rootInActiveWindow?.packageName?.toString()
+        if (front != null && front != pkg) {
+            gate.reset()
+            return
+        }
+        val tries = recheckTries
+        read(pkg) // 읽히면 save가 gate를 다시 판단
+        if (gate.pendingPkg == null || handler.hasCallbacks(recheck)) return
+        // 못 읽음(로딩 중·트리 비어 있음): 조금 뒤 두 번까지
+        if (tries >= 2) {
+            gate.reset()
+        } else {
+            recheckTries = tries + 1
+            handler.postDelayed(recheck, 3000L)
+        }
+    }
+
     private fun save(raw: Capture, browserScreen: Boolean = false) {
         val c = filter.apply(raw, browserScreen)
+        handler.removeCallbacks(recheck)
+        recheckTries = 0
+        if (c.title == null) {
+            gate.reset() // 민감 앱 시각만 남는 행: 기다림 없음
+        } else if (!gate.pass(c)) {
+            // 멈춘 화면은 이벤트가 안 와서, 5초 찰 때 다시 읽음
+            handler.postDelayed(recheck, gate.remaining(c.ts) + 100)
+            return
+        }
         val db = db() ?: return
         try {
             val id = when (val d = deduper.decide(c)) {
@@ -370,13 +418,19 @@ class CollectorService : AccessibilityService() {
                 Decision.Insert -> db.insert(c).also { deduper.saved(c, it) }
                 is Decision.Update -> d.id.also { db.replace(it, c); deduper.saved(c, it, replaced = it) }
                 is Decision.Progress -> {
-                    db.updateSummary(d.id, c.summary)
+                    db.updateSummary(d.id, c.summary, c.ts)
                     deduper.progressed(d.id, c)
                     Log.d(TAG, "progress id=${d.id} ${c.summary?.take(30)}")
                     return
                 }
+                is Decision.Seen -> {
+                    db.touch(d.id, c.ts)
+                    deduper.seen(d.id, c.ts)
+                    return
+                }
             }
-            Log.d(TAG, "saved id=$id pkg=${c.pkg} title=${c.title?.take(40)}")
+            // 제목은 디버그 빌드에서만 로그에 (릴리스는 id·앱만)
+            Log.d(TAG, "saved id=$id pkg=${c.pkg}" + if (isDebuggable()) " title=${c.title?.take(40)}" else "")
             onInsert?.invoke(id)
         } catch (e: Exception) {
             Log.w(TAG, "insert failed", e)

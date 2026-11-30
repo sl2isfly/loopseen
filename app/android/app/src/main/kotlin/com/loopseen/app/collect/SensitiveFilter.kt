@@ -13,6 +13,8 @@ sealed interface Decision {
     data class Update(val id: Long) : Decision
     // 같은 영상의 진행 시간("14분 6초 중 1분 15초")만 갱신 (행·벡터는 그대로)
     data class Progress(val id: Long) : Decision
+    // 같은 화면을 아직 보고 있음: 그 행의 "마지막으로 본 시각"만 갱신 (머문 시간을 추정이 아니라 잰 값으로, 11-29)
+    data class Seen(val id: Long) : Decision
 }
 
 // 중복 판정. 실기기에서 본 경우:
@@ -24,8 +26,11 @@ class Deduper(
     private val windowMs: Long = 10 * 60_000L,
     private val upgradeMs: Long = 60_000L,
     private val progressMs: Long = 30_000L,
+    private val seenMs: Long = 30_000L,
 ) {
-    private data class Saved(val id: Long, val c: Capture, var summary: String? = c.summary, var progressAt: Long = c.ts)
+    private data class Saved(
+        val id: Long, val c: Capture, var summary: String? = c.summary, var progressAt: Long = c.ts, var seenAt: Long = c.ts,
+    )
     private val recent = ArrayDeque<Saved>()
     private var last: Capture? = null
 
@@ -35,7 +40,8 @@ class Deduper(
         if (c.title == null) return if (last?.pkg == c.pkg && last?.title == null) Decision.Skip else Decision.Insert
         recent.lastOrNull { it.c.pkg == c.pkg && it.c.title == c.title }?.let { same ->
             val moved = c.summary != same.summary && isProgress(c.summary) && c.ts - same.progressAt >= progressMs
-            return if (moved) Decision.Progress(same.id) else Decision.Skip
+            if (moved) return Decision.Progress(same.id)
+            return if (c.ts - same.seenAt >= seenMs) Decision.Seen(same.id) else Decision.Skip
         }
         val sameAuthor = recent.lastOrNull()?.takeIf {
             c.author != null && it.c.pkg == c.pkg && it.c.author == c.author && c.ts - it.c.ts <= upgradeMs
@@ -51,7 +57,12 @@ class Deduper(
         recent.lastOrNull { it.id == id }?.let {
             it.summary = c.summary
             it.progressAt = c.ts
+            it.seenAt = c.ts
         }
+    }
+
+    fun seen(id: Long, ts: Long) {
+        recent.lastOrNull { it.id == id }?.seenAt = ts
     }
 
     private val progressRe = Regex("""^(?:\d+시간 )?(?:\d+분 )?\d+초 중 """)

@@ -23,7 +23,7 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
             """CREATE TABLE captures(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 pkg TEXT NOT NULL, title TEXT, summary TEXT, author TEXT, domain TEXT,
-                ts INTEGER NOT NULL, url TEXT)"""
+                ts INTEGER NOT NULL, url TEXT, seen_until INTEGER)"""
         )
         db.execSQL("CREATE INDEX captures_ts ON captures(ts)")
     }
@@ -32,10 +32,12 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
 
     // url 열은 10-31에 추가. Flutter도 같은 파일을 버전 1로 열어서 버전을 못 올림 → 열 때 없으면 추가
     override fun onOpen(db: SQLiteDatabase) {
-        val has = db.rawQuery("PRAGMA table_info(captures)", null).use { cur ->
-            generateSequence { if (cur.moveToNext()) cur.getString(1) else null }.any { it == "url" }
+        val cols = db.rawQuery("PRAGMA table_info(captures)", null).use { cur ->
+            generateSequence { if (cur.moveToNext()) cur.getString(1) else null }.toSet()
         }
-        if (!has) db.execSQL("ALTER TABLE captures ADD COLUMN url TEXT")
+        if ("url" !in cols) db.execSQL("ALTER TABLE captures ADD COLUMN url TEXT")
+        // seen_until(11-29): 그 화면을 마지막으로 본 시각. 없는 옛 행(NULL)은 Flutter가 예전처럼 다음 기록까지로 어림함
+        if ("seen_until" !in cols) db.execSQL("ALTER TABLE captures ADD COLUMN seen_until INTEGER")
         // 카톡 "말해 놓은 일" 표 (Flutter open과 같은 문장)
         db.execSQL(
             """CREATE TABLE IF NOT EXISTS todos(
@@ -83,6 +85,7 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
     private fun values(c: Capture) = ContentValues().apply {
         put("pkg", c.pkg); put("title", c.title); put("summary", c.summary)
         put("author", c.author); put("domain", c.domain); put("ts", c.ts); put("url", c.url)
+        put("seen_until", c.ts)
     }
 
     fun insert(c: Capture): Long = writableDatabase.insert("captures", null, values(c))
@@ -124,8 +127,15 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
     }
 
     // 영상 진행 시간만 갱신 (제목이 그대로라 벡터는 둠)
-    fun updateSummary(id: Long, summary: String?) {
-        writableDatabase.update("captures", ContentValues().apply { put("summary", summary) }, "id = ?", arrayOf(id.toString()))
+    fun updateSummary(id: Long, summary: String?, seenAt: Long) {
+        writableDatabase.update(
+            "captures", ContentValues().apply { put("summary", summary); put("seen_until", seenAt) }, "id = ?", arrayOf(id.toString()),
+        )
+    }
+
+    // 같은 화면을 아직 보고 있음 (30초에 한 번)
+    fun touch(id: Long, seenAt: Long) {
+        writableDatabase.update("captures", ContentValues().apply { put("seen_until", seenAt) }, "id = ?", arrayOf(id.toString()))
     }
 
     // 임시 제목 행을 나중에 찾은 진짜 제목으로 덮어쓴다 (시각은 처음 본 때를 유지)

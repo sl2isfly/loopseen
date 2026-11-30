@@ -125,7 +125,7 @@ object Reminder {
             .setAutoCancel(true)
             .build()
         nm.notify(ID, n)
-        Log.d(TAG, "reminder notified: ${p.title.take(40)}")
+        Log.d(TAG, "reminder notified pkg=${p.pkg}") // 제목은 로그에 안 남김
     }
 
     private fun sameDay(a: Long, b: Long): Boolean {

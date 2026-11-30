@@ -30,6 +30,7 @@ class SensitiveFilterTest {
             Decision.Insert -> saved(c, nextId++)
             is Decision.Update -> saved(c, d.id, replaced = d.id)
             is Decision.Progress -> progressed(d.id, c)
+            is Decision.Seen -> seen(d.id, c.ts)
             Decision.Skip -> {}
         }
     }
@@ -49,7 +50,7 @@ class SensitiveFilterTest {
         val d = Deduper()
         assertEquals(Decision.Insert, d.feed(Capture("insta", "갑작스럽게", null, "a", null, 0)))
         assertEquals(Decision.Insert, d.feed(Capture("talk", null, null, null, null, 17_000)))
-        assertEquals(Decision.Skip, d.feed(Capture("insta", "갑작스럽게", null, "a", null, 30_000)))
+        assertEquals(Decision.Seen(1), d.feed(Capture("insta", "갑작스럽게", null, "a", null, 30_000))) // 새 행은 아님
         // 10분 지나면 다시 본 것으로 저장 (재방문 신호)
         assertEquals(Decision.Insert, d.feed(Capture("insta", "갑작스럽게", null, "a", null, 30_000 + 11 * 60_000)))
     }
@@ -60,7 +61,7 @@ class SensitiveFilterTest {
         val before = Capture("yt", "Never Gonna Give You Up", null, "Rick", null, 0)
         val d = Deduper()
         d.saved(before, 485)
-        assertEquals(Decision.Skip, d.feed(before.copy(ts = 70_000)))
+        assertEquals(Decision.Seen(485), d.feed(before.copy(ts = 70_000))) // 새 행은 아님
     }
 
     @Test
@@ -97,10 +98,10 @@ class SensitiveFilterTest {
         assertEquals(Decision.Progress(1), d.feed(v.copy(summary = "14분 6초 중 0분 40초", ts = 35_000)))
         assertEquals(Decision.Skip, d.feed(v.copy(summary = "14분 6초 중 0분 50초", ts = 45_000))) // 마지막 갱신에서 30초 안 됨
         assertEquals(Decision.Progress(1), d.feed(v.copy(summary = "14분 6초 중 1분 15초", ts = 70_000)))
-        assertEquals(Decision.Skip, d.feed(v.copy(summary = "14분 6초 중 1분 15초", ts = 110_000))) // 같은 진행 시간
+        assertEquals(Decision.Seen(1), d.feed(v.copy(summary = "14분 6초 중 1분 15초", ts = 110_000))) // 같은 진행 시간: 본 시각만
         // 진행 시간 형식이 아닌 요약 변화(크롬 첫 문단 등)는 그대로 건너뜀
         val page = Capture("chrome", "잉어", "잉어는…", null, "ko.wikipedia.org", 0)
         assertEquals(Decision.Insert, d.feed(page))
-        assertEquals(Decision.Skip, d.feed(page.copy(summary = "다른 문단", ts = 60_000)))
+        assertEquals(Decision.Seen(2), d.feed(page.copy(summary = "다른 문단", ts = 60_000)))
     }
 }

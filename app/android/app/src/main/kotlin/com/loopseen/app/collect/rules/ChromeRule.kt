@@ -79,8 +79,17 @@ object ChromeRule : AppRule {
 
     internal fun pageUrl(url: String): String = url.substringBefore('#').substringBefore('?').trimEnd('/')
 
-    private fun isSearch(host: String, path: String) =
-        host.contains("google.") || path.contains("search") || path.contains("?q=") || path.contains("query=")
+    // 검색 결과 페이지. 전엔 주소에 "search"만 들어가도 버려서 "/research/…" 문서가 통째로 안 남았음 (11-29).
+    // 경로 마디가 search(·search.naver·search.php)이거나 ?뒤에 검색어 값이 있을 때만
+    private val searchSegRe = Regex("""(^|/)search(\.[a-z]+)?(/|$)""")
+    private val searchQueryRe = Regex("""[?&](q|query|search_query|keyword|kwd|wd)=""")
+    // 구글은 검색·메일·문서(개인 내용)라 통째로 빼되, 공개 문서 사이트만 남김
+    private val googleDocs = setOf("developers.google.com", "cloud.google.com", "support.google.com", "firebase.google.com")
+    internal fun isSearch(host: String, path: String): Boolean {
+        if (host.contains("google.") && host !in googleDocs) return true
+        val p = path.substringBefore('#')
+        return searchSegRe.containsMatchIn(p.substringBefore('?').lowercase()) || searchQueryRe.containsMatchIn(p)
+    }
 
     private fun wikiTitle(path: String): String? =
         wikiPathRe.find(path)?.groupValues?.get(1)?.let { URLDecoder.decode(it, "UTF-8").replace('_', ' ') }

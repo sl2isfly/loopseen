@@ -216,6 +216,32 @@ class RulesTest {
 
     @Test fun chromeSearchSkipped() = assertNull(run("chrome_search", chrome))
 
+    // 11-30 실데이터: 공식 아티스트 채널 영상에서 좋아요 수("3.4천")가 제목, "@핸들 공식 아티스트 채널"이 작성자로 저장됨
+    @Test
+    fun youtubeCountIsNotTitleAndHandleOnly() {
+        fun vg(t: String) = Node(t, t, null, "android.view.ViewGroup", 2)
+        val nodes = listOf(
+            Node(null, null, "com.google.android.youtube:id/watch_player", "android.view.View", 1),
+            vg("둘셋 수능 특집 영상"), vg("3.4천"), vg("@h2h.official 공식 아티스트 채널"),
+        )
+        val c = Rules.extract(yt, nodes, 0)!!
+        assertEquals("둘셋 수능 특집 영상", c.title)
+        assertEquals("@h2h.official", c.author)
+    }
+
+    // 11-29: 주소에 "search"만 들어가도 버려서 /research 문서가 안 남았음
+    @Test
+    fun chromeSearchOnlyRealSearchPages() {
+        assertTrue(ChromeRule.isSearch("www.google.com", "/search?q=x"))
+        assertTrue(ChromeRule.isSearch("m.search.naver.com", "/search.naver?query=x"))
+        assertTrue(ChromeRule.isSearch("example.com", "/shop/search/"))
+        assertTrue(ChromeRule.isSearch("www.youtube.com", "/results?search_query=x"))
+        assertTrue(ChromeRule.isSearch("mail.google.com", "/mail/u/0"))
+        assertFalse(ChromeRule.isSearch("www.anthropic.com", "/research/some-paper"))
+        assertFalse(ChromeRule.isSearch("blog.example.com", "/job-search-tips"))
+        assertFalse(ChromeRule.isSearch("developers.google.com", "/machine-learning/guides"))
+    }
+
     // 11-02 검증: 작성 날짜 규칙이 뉴스의 "홍길동 기자"·"입력" 줄을 제목으로 고를 수 있었음
     @Test fun chromeNewsBylineNotTitle() {
         fun tv(t: String) = Node(t, null, null, "android.widget.TextView", 6)
