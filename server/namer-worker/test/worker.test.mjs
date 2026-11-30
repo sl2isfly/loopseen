@@ -141,7 +141,8 @@ test('검색어 검사', () => {
 test('넓힌 말: 원래 말·중복·글자 아닌 것 빼고 6개까지, 못 읽으면 빈 배열', () => {
   assert.deepEqual(parseTerms('{"terms":["claude","Claude","클로드","앤트로픽",3," "]}', '클로드'), ['claude', '앤트로픽']);
   assert.equal(parseTerms(JSON.stringify({ terms: [...'abcdefgh'] }), 'z').length, 6);
-  assert.equal(parseTerms(JSON.stringify({ terms: ['x'.repeat(50)] }), 'z')[0].length, 30);
+  // 긴 말은 자르지 않고 뺌 (잘린 말은 어디에도 안 맞음)
+  assert.deepEqual(parseTerms(JSON.stringify({ terms: ['x'.repeat(50), 'y'.repeat(51), 'ok'] }), 'z'), ['x'.repeat(50), 'ok']);
   assert.deepEqual(parseTerms('모르겠어요', 'z'), []);
   assert.deepEqual(parseTerms('{"terms":5}', 'z'), []);
   // 설명 + 답 + 고친 답: 마지막 답을 씀
