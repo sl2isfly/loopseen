@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>룹시 홈 방향 예시</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;word-break:keep-all}
+body{background:#CFD1D8;font-family:"Pretendard Variable",Pretendard,sans-serif;-webkit-font-smoothing:antialiased;padding:36px 36px 28px}
+.wrap{display:flex;gap:36px;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cap{font-size:17px;font-weight:700;color:#2a2c33}
+.cap span{font-weight:500;color:#6a6d78;margin-left:6px}
+.phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #15161a,0 30px 60px rgba(20,22,30,.28)}
+.sb{height:46px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font-size:15px;font-weight:600}
+.sb i{font-size:17px;margin-left:5px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;justify-content:space-around;padding-top:10px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;width:64px}
+.tab i{font-size:25px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 1 밝고 큼직 */
+.p1{background:#F2F4F7;color:#191F28}
+.p1 .body{padding:0 20px}
+.p1 .top{display:flex;justify-content:space-between;align-items:center;height:48px}
+.p1 .logo{font-size:20px;font-weight:800;letter-spacing:-.5px;color:#2F54EB}
+.p1 .today{font-size:13px;font-weight:600;color:#6B7684;background:#E5E8EB;padding:7px 12px;border-radius:99px}
+.p1 h1{font-size:28px;line-height:1.3;font-weight:800;letter-spacing:-.8px;margin:10px 4px 18px}
+.p1 .search{height:52px;border-radius:16px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:16px;font-weight:500;color:#8B95A1;margin-bottom:14px}
+.p1 .search i{font-size:21px;color:#4E5968}
+.p1 .card{background:#fff;border-radius:24px;padding:22px 20px;margin-bottom:14px}
+.p1 .src{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#6B7684}
+.p1 .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:17px}
+.p1 .pill{margin-left:auto;font-size:12.5px;font-weight:700;color:#2F54EB;background:#EAF0FF;padding:5px 10px;border-radius:8px}
+.p1 .title{font-size:21px;line-height:1.36;font-weight:700;letter-spacing:-.5px;margin:14px 0 6px}
+.p1 .by{font-size:14.5px;color:#6B7684;font-weight:500}
+.p1 .bar{height:8px;border-radius:99px;background:#E5E8EB;margin:18px 0 9px;overflow:hidden}
+.p1 .bar b{display:block;height:100%;width:51%;border-radius:99px;background:#2F54EB}
+.p1 .barlab{display:flex;justify-content:space-between;font-size:13.5px;color:#6B7684;font-weight:500}
+.p1 .barlab em{font-style:normal;color:#191F28;font-weight:700}
+.p1 .go{height:56px;border-radius:16px;background:#2F54EB;color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center;margin-top:18px}
+.p1 .two{display:flex;gap:8px;margin-top:8px}
+.p1 .two div{flex:1;height:46px;border-radius:14px;background:#F2F4F7;display:grid;place-items:center;font-size:15px;font-weight:600;color:#4E5968}
+.p1 .h{font-size:18px;font-weight:700;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.p1 .h span{font-size:14px;font-weight:600;color:#8B95A1}
+.p1 .row{display:flex;align-items:center;gap:14px;padding:11px 0}
+.p1 .big{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;flex:none}
+.p1 .rt{font-size:16.5px;font-weight:600;letter-spacing:-.3px}
+.p1 .rs{font-size:13.5px;color:#8B95A1;font-weight:500;margin-top:3px}
+.p1 .row .ti-chevron-right{margin-left:auto;color:#B0B8C1;font-size:20px}
+.p1 .tabs{background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -1px 0 #E5E8EB;color:#B0B8C1}
+.p1 .tab.on{color:#191F28}
+
+/* 2 어둡고 꽉 찬 */
+.p2{background:#0D0D10;color:#fff}
+.p2 .body{padding:0 16px}
+.p2 .top{display:flex;align-items:center;gap:8px;height:52px}
+.p2 .av{width:34px;height:34px;border-radius:50%;background:#C8F03C;color:#0D0D10;display:grid;place-items:center;font-weight:800;font-size:15px;margin-right:4px}
+.p2 .chip{height:34px;padding:0 15px;border-radius:99px;background:#24242A;font-size:13.5px;font-weight:600;display:grid;place-items:center}
+.p2 .chip.on{background:#C8F03C;color:#0D0D10}
+.p2 h1{font-size:24px;font-weight:800;letter-spacing:-.6px;margin:12px 2px 14px}
+.p2 .hero{height:184px;border-radius:18px;background:#5B3DF5;position:relative;overflow:hidden}
+.p2 .ring{position:absolute;border-radius:50%;border:26px solid #7459FF}
+.p2 .r1{width:230px;height:230px;right:-70px;top:-70px}
+.p2 .r2{width:120px;height:120px;right:-15px;top:-15px;border-color:#8F79FF}
+.p2 .tag{position:absolute;left:18px;top:16px;font-size:12.5px;font-weight:700;background:rgba(13,13,16,.35);padding:6px 11px;border-radius:99px}
+.p2 .poster{position:absolute;left:18px;bottom:16px;font-size:42px;line-height:1.04;font-weight:900;letter-spacing:-2px}
+.p2 .play{position:absolute;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:#C8F03C;color:#0D0D10;display:grid;place-items:center;font-size:28px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.p2 .ht{font-size:16px;font-weight:700;letter-spacing:-.3px;margin:13px 2px 4px}
+.p2 .hs{font-size:13px;color:#A6A6B0;font-weight:500;margin:0 2px}
+.p2 .hs b{color:#C8F03C;font-weight:700}
+.p2 .line{height:3px;border-radius:9px;background:#2C2C33;margin:11px 2px 0}
+.p2 .line b{display:block;height:100%;width:51%;background:#C8F03C;border-radius:9px}
+.p2 h2{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:20px 2px 10px}
+.p2 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p2 .tile{height:58px;border-radius:8px;background:#24242A;display:flex;align-items:center;gap:10px;overflow:hidden;font-size:13.5px;font-weight:700;letter-spacing:-.2px;padding-right:10px;line-height:1.25}
+.p2 .sq{width:58px;height:58px;flex:none;display:grid;place-items:center;font-size:25px}
+.p2 .shelf{display:flex;gap:12px}
+.p2 .cover{width:138px;flex:none}
+.p2 .cv{height:138px;border-radius:10px;padding:12px;display:flex;flex-direction:column-reverse;justify-content:space-between;font-size:21px;line-height:1.12;font-weight:900;letter-spacing:-.8px}
+.p2 .cv i{font-size:22px}
+.p2 .cn{font-size:12.5px;color:#A6A6B0;font-weight:500;margin-top:8px}
+.p2 .mini{position:absolute;left:8px;right:8px;bottom:88px;height:58px;border-radius:12px;background:#3A2A8C;display:flex;align-items:center;gap:11px;padding:0 14px 0 8px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.p2 .mini .mc{width:42px;height:42px;border-radius:7px;background:#5B3DF5;display:grid;place-items:center;font-size:20px;flex:none}
+.p2 .mini .mt{font-size:13.5px;font-weight:700}
+.p2 .mini .ms{font-size:12px;color:#CFC8F5;margin-top:2px}
+.p2 .mini .ti-player-play{margin-left:auto;font-size:25px}
+.p2 .mini u{position:absolute;left:8px;right:8px;bottom:0;height:2.5px;background:rgba(255,255,255,.2)}
+.p2 .mini u b{display:block;width:51%;height:100%;background:#C8F03C}
+.p2 .tabs{background:#0D0D10;height:88px;padding-top:14px;color:#8A8A94}
+.p2 .tab.on{color:#fff}
+
+/* 3 색 강하고 장난기 */
+.p3{background:#fff;color:#2B2440}
+.p3 .body{padding:0 18px}
+.p3 .top{display:flex;align-items:center;gap:8px;height:54px}
+.p3 .logo{font-family:Jua;font-size:25px;color:#7B5CFF;margin-right:auto}
+.p3 .stat{height:36px;padding:0 12px;border-radius:14px;border:2px solid #ECE8F7;border-bottom-width:4px;display:flex;align-items:center;gap:5px;font-size:14px;font-weight:800}
+.p3 .stat i{font-size:18px}
+.p3 .hello{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.p3 .mas{width:74px;height:74px;border-radius:50%;border:15px solid #7B5CFF;position:relative;flex:none;box-shadow:0 5px 0 #5A3FD6}
+.p3 .mas:before,.p3 .mas:after{content:"";position:absolute;top:-9px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:inset -3px 0 0 3px #2B2440}
+.p3 .mas:before{left:3px}.p3 .mas:after{right:3px}
+.p3 .bub{flex:1;border:2px solid #ECE8F7;border-radius:18px;padding:12px 14px;font-family:Jua;font-size:19px;line-height:1.3;position:relative}
+.p3 .bub:before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:#fff;border-left:2px solid #ECE8F7;border-bottom:2px solid #ECE8F7;transform:rotate(45deg)}
+.p3 .lead{background:#7B5CFF;border-radius:26px;box-shadow:0 7px 0 #5A3FD6;padding:18px 18px 20px;color:#fff;margin-bottom:26px}
+.p3 .lt{display:flex;align-items:center;gap:8px}
+.p3 .badge{background:#FFD43B;color:#4A3600;font-size:13px;font-weight:800;padding:5px 11px;border-radius:99px}
+.p3 .when{font-size:13px;font-weight:700;color:#DDD4FF;margin-left:auto}
+.p3 .title{font-family:Jua;font-size:23px;line-height:1.28;margin:13px 0 5px}
+.p3 .by{font-size:14px;font-weight:700;color:#DDD4FF}
+.p3 .bar{height:16px;border-radius:99px;background:#5A3FD6;margin:15px 0 7px;position:relative;overflow:hidden}
+.p3 .bar b{position:absolute;left:0;top:0;bottom:0;width:51%;border-radius:99px;background:#FFD43B}
+.p3 .bar b:after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:9px;background:#FFE98A}
+.p3 .barlab{font-size:13px;font-weight:800;color:#fff;display:flex;justify-content:space-between}
+.p3 .go{height:54px;border-radius:17px;background:#fff;color:#7B5CFF;box-shadow:0 5px 0 #D5CBFF;font-family:Jua;font-size:20px;display:grid;place-items:center;margin-top:16px}
+.p3 h2{font-family:Jua;font-size:21px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.p3 h2 span{font-family:"Pretendard Variable";font-size:13.5px;font-weight:800;color:#7B5CFF}
+.p3 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.p3 .t{border-radius:20px;padding:14px;height:124px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.p3 .t .st{width:38px;height:38px;border-radius:13px;background:#fff;display:grid;place-items:center;font-size:22px}
+.p3 .t .tt{font-family:Jua;font-size:17.5px;line-height:1.2}
+.p3 .t .ts{font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px}
+.p3 .tabs{background:#fff;border-top:2px solid #ECE8F7;color:#B9B2CC;padding-top:8px}
+.p3 .tab{height:56px;justify-content:center;border-radius:15px;font-weight:800}
+.p3 .tab.on{color:#7B5CFF;background:#F1ECFF;border:2px solid #CFC2FF}
+
+/* 4 차분하고 고급 */
+.p4{background:#F6F3EE;color:#1C1B19}
+.p4 .body{padding:0 24px}
+.p4 .top{display:flex;justify-content:space-between;align-items:center;height:50px;font-size:12.5px;font-weight:600;letter-spacing:.8px;color:#8C867B}
+.p4 .top b{font-size:14px;letter-spacing:3px;color:#1C1B19;font-weight:700}
+.p4 h1{font-family:"Noto Serif KR",serif;font-size:29px;line-height:1.36;font-weight:600;letter-spacing:-1px;margin:14px 0 22px}
+.p4 .search{height:54px;border-radius:99px;background:#fff;display:flex;align-items:center;gap:11px;padding:0 22px;font-size:15px;font-weight:500;color:#8C867B;box-shadow:0 8px 24px rgba(60,50,30,.08),0 0 0 1px rgba(60,50,30,.05);margin-bottom:22px}
+.p4 .search i{font-size:19px;color:#1C1B19}
+.p4 .lead{background:#fff;border-radius:22px;padding:24px 22px 22px;box-shadow:0 14px 34px rgba(60,50,30,.09),0 0 0 1px rgba(60,50,30,.04)}
+.p4 .eye{font-size:12px;font-weight:700;letter-spacing:1.2px;color:#B4532A}
+.p4 .title{font-family:"Noto Serif KR",serif;font-size:21px;line-height:1.42;font-weight:600;letter-spacing:-.6px;margin:11px 0 9px}
+.p4 .by{font-size:13px;color:#8C867B;font-weight:500}
+.p4 .line{height:2px;background:#ECE7DE;margin:20px 0 9px}
+.p4 .line b{display:block;height:100%;width:51%;background:#B4532A}
+.p4 .barlab{display:flex;justify-content:space-between;font-size:12.5px;color:#8C867B;font-weight:500;font-variant-numeric:tabular-nums}
+.p4 .act{display:flex;align-items:center;gap:18px;margin-top:20px}
+.p4 .go{height:48px;padding:0 26px;border-radius:99px;background:#1C1B19;color:#F6F3EE;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.p4 .go i{font-size:17px}
+.p4 .tx{font-size:14px;font-weight:600;color:#5E5A52;border-bottom:1px solid #C9C2B5;padding-bottom:2px}
+.p4 h2{font-size:12px;font-weight:700;letter-spacing:1.6px;color:#8C867B;margin:32px 0 4px;display:flex;justify-content:space-between}
+.p4 h2 span{letter-spacing:.2px;color:#1C1B19;font-weight:600}
+.p4 .row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #E6E0D5}
+.p4 .rt{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.p4 .rs{font-size:12.5px;color:#8C867B;font-weight:500;margin-top:4px}
+.p4 .left{margin-left:auto;font-size:12.5px;font-weight:600;color:#5E5A52;white-space:nowrap}
+.p4 .tabs{background:#F6F3EE;border-top:1px solid #E6E0D5;color:#A8A195}
+.p4 .tab{font-weight:500}
+.p4 .tab i{font-size:23px}
+.p4 .tab.on{color:#1C1B19}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="col" data-n="1">
+<div class="phone p1">
+  <div class="sb"><span>9:41</span><span><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div>
+  <div class="body">
+    <div class="top"><span class="logo">룹시</span><span class="today">오늘 12개 모음</span></div>
+    <h1>어제 보던 것,<br>이어볼까요?</h1>
+    <div class="search"><i class="ti ti-search"></i>어디서 봤더라… 찾아보기</div>
+    <div class="card">
+      <div class="src"><span class="ic" style="background:#FF3B30"><i class="ti ti-brand-youtube"></i></span>유튜브 · 어제 오후 9:12<span class="pill">컴퓨터 부품 5개</span></div>
+      <div class="title">RTX 5070 Ti, 지금 사도 될까? 3주 써본 후기</div>
+      <div class="by">@benchnote</div>
+      <div class="bar"><b></b></div>
+      <div class="barlab"><span><em>6분 28초</em>까지 봤어요</span><span>12분 40초</span></div>
+      <div class="go">이어서 보기</div>
+      <div class="two"><div>내일 다시</div><div>치우기</div></div>
+    </div>
+    <div class="card">
+      <div class="h">더 이어볼 것<span>4개</span></div>
+      <div class="row"><div class="big" style="background:#E8F3FF;color:#1B64DA"><i class="ti ti-map-2"></i></div><div><div class="rt">제주 3박 4일 동선 짜기</div><div class="rs">Chrome · 글 3개 · 어제</div></div><i class="ti ti-chevron-right"></i></div>
+      <div class="row"><div class="big" style="background:#FFF0E6;color:#E8590C"><i class="ti ti-tools-kitchen-2"></i></div><div><div class="rt">김치찌개 황금 레시피</div><div class="rs">유튜브 · @집밥노트 · 4분 남음</div></div><i class="ti ti-chevron-right"></i></div>
+      <div class="row"><div class="big" style="background:#E9FBF3;color:#0CA678"><i class="ti ti-code"></i></div><div><div class="rt">Flutter 상태 관리</div><div class="rs">docs.flutter.dev · 문서 4개</div></div><i class="ti ti-chevron-right"></i></div>
+    </div>
+  </div>
+  <div class="tabs"><div class="tab on"><i class="ti ti-home"></i>홈</div><div class="tab"><i class="ti ti-search"></i>검색</div><div class="tab"><i class="ti ti-history"></i>기록</div><div class="tab"><i class="ti ti-settings"></i>설정</div></div>
+</div>
+<div class="cap">1 밝고 큼직<span>토스·당근 쪽</span></div>
+</div>
+
+<div class="col" data-n="2">
+<div class="phone p2">
+  <div class="sb"><span>9:41</span><span><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div>
+  <div class="body">
+    <div class="top"><div class="av">룹</div><div class="chip on">전체</div><div class="chip">영상</div><div class="chip">글</div><div class="chip">할 일</div></div>
+    <h1>어제 보던 것</h1>
+    <div class="hero">
+      <div class="ring r1"></div><div class="ring r2"></div>
+      <div class="tag">묶음 · 5개</div>
+      <div class="poster">컴퓨터<br>부품</div>
+      <div class="play"><i class="ti ti-player-play"></i></div>
+    </div>
+    <div class="ht ell">RTX 5070 Ti, 지금 사도 될까? 3주 써본 후기</div>
+    <div class="hs">유튜브 · @benchnote · <b>6분 남음</b></div>
+    <div class="line"><b></b></div>
+    <h2>더 이어볼 것</h2>
+    <div class="grid">
+      <div class="tile"><div class="sq" style="background:#0F8A6C"><i class="ti ti-map-2"></i></div>제주 3박 4일 동선</div>
+      <div class="tile"><div class="sq" style="background:#E0562B"><i class="ti ti-tools-kitchen-2"></i></div>김치찌개 황금 레시피</div>
+      <div class="tile"><div class="sq" style="background:#1F6FEB"><i class="ti ti-code"></i></div>Flutter 상태 관리</div>
+      <div class="tile"><div class="sq" style="background:#D6337A"><i class="ti ti-microphone-2"></i></div>연말 무대 모음</div>
+    </div>
+    <h2>이번 주에 찾아본 것</h2>
+    <div class="shelf">
+      <div class="cover"><div class="cv" style="background:#F2B705;color:#201800"><i class="ti ti-device-laptop"></i>노트북<br>고르기</div><div class="cn">글 6개 · Chrome</div></div>
+      <div class="cover"><div class="cv" style="background:#0F8A6C"><i class="ti ti-barbell"></i>헬스<br>루틴</div><div class="cn">영상 4개 · 유튜브</div></div>
+      <div class="cover"><div class="cv" style="background:#D6337A"><i class="ti ti-shirt"></i>겨울<br>코트</div><div class="cn">게시물 9개</div></div>
+    </div>
+  </div>
+  <div class="mini"><div class="mc"><i class="ti ti-brand-youtube"></i></div><div style="min-width:0"><div class="mt ell">RTX 5070 Ti, 지금 사도 될까?</div><div class="ms">6분 28초 · 이어서 보기</div></div><i class="ti ti-player-play"></i><u><b></b></u></div>
+  <div class="tabs"><div class="tab on"><i class="ti ti-home"></i>홈</div><div class="tab"><i class="ti ti-search"></i>검색</div><div class="tab"><i class="ti ti-history"></i>기록</div><div class="tab"><i class="ti ti-settings"></i>설정</div></div>
+</div>
+<div class="cap">2 어둡고 꽉 찬<span>스포티파이·넷플릭스 쪽</span></div>
+</div>
+
+<div class="col" data-n="3">
+<div class="phone p3">
+  <div class="sb"><span>9:41</span><span><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div>
+  <div class="body">
+    <div class="top"><span class="logo">룹시</span><div class="stat"><i class="ti ti-flame" style="color:#FF7A1A"></i>12</div><div class="stat"><i class="ti ti-checkbox" style="color:#33C27F"></i>2</div></div>
+    <div class="hello"><div class="mas"></div><div class="bub">어제 보다 만 거,<br>내가 챙겨놨어!</div></div>
+    <div class="lead">
+      <div class="lt"><span class="badge">컴퓨터 부품 · 5개</span><span class="when">유튜브 · 어제</span></div>
+      <div class="title">RTX 5070 Ti, 지금 사도 될까? 3주 써본 후기</div>
+      <div class="by">@benchnote</div>
+      <div class="bar"><b></b></div>
+      <div class="barlab"><span>6분 28초까지 봄</span><span>6분 남음</span></div>
+      <div class="go">이어서 보기</div>
+    </div>
+    <h2>더 이어볼 것<span>모두 보기</span></h2>
+    <div class="grid">
+      <div class="t" style="background:#FF6B5E;box-shadow:0 6px 0 #D94A3E"><div class="st" style="color:#FF6B5E"><i class="ti ti-map-2"></i></div><div><div class="tt">제주 3박 4일 동선</div><div class="ts">글 3개 · 어제</div></div></div>
+      <div class="t" style="background:#2EB8FF;box-shadow:0 6px 0 #1593D6"><div class="st" style="color:#1593D6"><i class="ti ti-code"></i></div><div><div class="tt">Flutter 상태 관리</div><div class="ts">문서 4개</div></div></div>
+      <div class="t" style="background:#FFC93C;box-shadow:0 6px 0 #E0A800;color:#4A3600"><div class="st" style="color:#E0A800"><i class="ti ti-tools-kitchen-2"></i></div><div><div class="tt">김치찌개 레시피</div><div class="ts">4분 남음</div></div></div>
+      <div class="t" style="background:#33C27F;box-shadow:0 6px 0 #1F9E63"><div class="st" style="color:#1F9E63"><i class="ti ti-checkbox"></i></div><div><div class="tt">우유 사기</div><div class="ts">말해 놓은 일</div></div></div>
+    </div>
+  </div>
+  <div class="tabs"><div class="tab on"><i class="ti ti-home"></i>홈</div><div class="tab"><i class="ti ti-search"></i>검색</div><div class="tab"><i class="ti ti-history"></i>기록</div><div class="tab"><i class="ti ti-settings"></i>설정</div></div>
+</div>
+<div class="cap">3 색 강하고 장난기<span>듀오링고 쪽</span></div>
+</div>
+
+<div class="col" data-n="4">
+<div class="phone p4">
+  <div class="sb"><span>9:41</span><span><i class="ti ti-wifi"></i><i class="ti ti-battery-3"></i></span></div>
+  <div class="body">
+    <div class="top"><b>룹시</b><span>11월 30일 월요일</span></div>
+    <h1>어제 보던 것,<br>이어볼까요</h1>
+    <div class="search"><i class="ti ti-search"></i>어디서 봤더라</div>
+    <div class="lead">
+      <div class="eye">컴퓨터 부품 — 기록 5개</div>
+      <div class="title">RTX 5070 Ti, 지금 사도 될까? 3주 써본 후기</div>
+      <div class="by">유튜브 · @benchnote · 어제 오후 9:12</div>
+      <div class="line"><b></b></div>
+      <div class="barlab"><span>6분 28초</span><span>12분 40초</span></div>
+      <div class="act"><div class="go"><i class="ti ti-player-play"></i>이어서 보기</div><span class="tx">내일 다시</span><span class="tx">치우기</span></div>
+    </div>
+    <h2>더 이어볼 것<span>모두 보기</span></h2>
+    <div class="row"><div><div class="rt">제주 3박 4일 동선 짜기</div><div class="rs">Chrome · 글 3개 · 어제</div></div><span class="left">열기</span></div>
+    <div class="row"><div><div class="rt">김치찌개 황금 레시피</div><div class="rs">유튜브 · @집밥노트</div></div><span class="left">4분 남음</span></div>
+    <div class="row"><div><div class="rt">Flutter 상태 관리</div><div class="rs">docs.flutter.dev · 문서 4개</div></div><span class="left">열기</span></div>
+  </div>
+  <div class="tabs"><div class="tab on"><i class="ti ti-home"></i>홈</div><div class="tab"><i class="ti ti-search"></i>검색</div><div class="tab"><i class="ti ti-history"></i>기록</div><div class="tab"><i class="ti ti-settings"></i>설정</div></div>
+</div>
+<div class="cap">4 차분하고 고급<span>에어비앤비·29CM 쪽</span></div>
+</div>
+
+</div>
+<script>
+const only=new URLSearchParams(location.search).get('only');
+if(only){document.querySelectorAll('.col').forEach(c=>{if(c.dataset.n!==only)c.style.display='none'});document.body.style.padding='26px 30px 20px'}
+</script>
+</body>
+</html>
