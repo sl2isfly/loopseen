@@ -35,4 +35,12 @@ void main() {
     expect(sourceLine('com.android.chrome', null, 'namu.wiki'), 'Chrome · namu.wiki');
     expect(sourceLine('com.google.android.youtube', '', null), '유튜브');
   });
+
+  test('시각을 평소 말로', () {
+    final now = DateTime(2026, 11, 30, 10);
+    expect(friendlyTime(DateTime(2026, 11, 29, 21, 40), now), '어제 밤 9:40');
+    expect(friendlyTime(DateTime(2026, 11, 30, 9, 16), now), '오늘 오전 9:16');
+    expect(friendlyTime(DateTime(2026, 11, 28, 0, 5), now), '그제 새벽 12:05');
+    expect(friendlyTime(DateTime(2026, 11, 26, 15, 5), now), '11월 26일 오후 3:05');
+  });
 }

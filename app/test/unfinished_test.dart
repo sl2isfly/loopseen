@@ -108,4 +108,14 @@ void main() {
     final day = unfinishedScore(s, at(60))!;
     expect(day - week, closeTo(0.25, 1e-9));
   });
+
+  test('영상 진행: 본 곳·전체, 남은 분', () {
+    final p = progressParts('12분 30초 중 4분 10초')!;
+    expect((p.at, p.total), ('4분 10초', '12분 30초'));
+    expect(progressParts('잉어는 민물고기다'), isNull);
+    expect(minutesLeft('12분 30초 중 4분 10초'), 9); // 8분 20초 → 올림
+    expect(minutesLeft('1시간 2분 0초 중 1시간 0분 0초'), 2);
+    expect(minutesLeft('3분 0초 중 3분 0초'), isNull);
+    expect(minutesLeft(null), isNull);
+  });
 }

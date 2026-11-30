@@ -59,6 +59,8 @@ class CaptureRepository {
         capture_id INTEGER PRIMARY KEY, snoozed_until INTEGER, dismissed INTEGER NOT NULL DEFAULT 0)''');
     // 서버가 지어준 작업 이름 캐시. key = 보낸 제목들(정렬) → 같은 제목 묶음은 다시 안 부름
     await _db!.execute('CREATE TABLE IF NOT EXISTS task_names(key TEXT PRIMARY KEY, name TEXT NOT NULL, at INTEGER NOT NULL)');
+    // 서버가 골라 준 "같은 주제" 묶음 캐시. key = 보낸 작업 이름들 → 이름들이 그대로면 다시 안 부름 (가장 최근 것 하나만 둠)
+    await _db!.execute('CREATE TABLE IF NOT EXISTS task_topics(key TEXT PRIMARY KEY, json TEXT NOT NULL, at INTEGER NOT NULL)');
     await _db!.execute('CREATE TABLE IF NOT EXISTS app_prefs(key TEXT PRIMARY KEY, value TEXT NOT NULL)');
     // 룹시를 실제로 얼마나 쓰는지 (11-29): 종류와 시각만. 검색어·제목은 안 남김. 수집 기록을 지워도 이건 남음
     await _db!.execute(
@@ -66,6 +68,11 @@ class CaptureRepository {
     // 카톡에서 "말해 놓은 일" (Kotlin 수집기가 씀, state: new|seen|done|dismissed). Kotlin onOpen과 같은 문장
     await _db!.execute(todosCreateSql);
     await _db!.execute(todosIndexSql);
+    // src(11-30): 어느 앱에서 한 말인지. 옛 DB엔 없어서 추가 (Kotlin onOpen도 같은 일을 함)
+    final todoCols = await _db!.rawQuery('PRAGMA table_info(todos)');
+    if (!todoCols.any((c) => c['name'] == 'src')) await _db!.execute('ALTER TABLE todos ADD COLUMN src TEXT');
+    // who(11-30): 누구와의 대화인지(방·상대 이름). 설정에서 켰을 때만 Kotlin이 채움
+    if (!todoCols.any((c) => c['name'] == 'who')) await _db!.execute('ALTER TABLE todos ADD COLUMN who TEXT');
   }
 
   /// 테스트용: 열린 DB를 직접 넣는다
@@ -74,7 +81,7 @@ class CaptureRepository {
 
   static const todosCreateSql = '''CREATE TABLE IF NOT EXISTS todos(
         id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, ts INTEGER NOT NULL,
-        state TEXT NOT NULL DEFAULT 'new', polished TEXT)''';
+        state TEXT NOT NULL DEFAULT 'new', polished TEXT, src TEXT, who TEXT)''';
   static const todosIndexSql = 'CREATE INDEX IF NOT EXISTS todos_ts ON todos(ts)';
 
   Future<String?> pref(String key) async =>
@@ -109,6 +116,14 @@ class CaptureRepository {
   Future<void> saveTaskName(String key, String name) => _db!.insert(
       'task_names', {'key': key, 'name': name, 'at': DateTime.now().millisecondsSinceEpoch},
       conflictAlgorithm: ConflictAlgorithm.replace);
+
+  Future<String?> taskTopics(String key) async =>
+      (await _db!.query('task_topics', where: 'key = ?', whereArgs: [key])).firstOrNull?['json'] as String?;
+
+  Future<void> saveTaskTopics(String key, String json) async {
+    await _db!.delete('task_topics');
+    await _db!.insert('task_topics', {'key': key, 'json': json, 'at': DateTime.now().millisecondsSinceEpoch});
+  }
 
   /// capture_id → (나중에 끝나는 시각 ms, 치움 여부)
   Future<Map<int, (int?, bool)>> taskStates() async {
@@ -251,6 +266,7 @@ class CaptureRepository {
     await _db!.execute("DELETE FROM vectors WHERE task = 'todo' AND capture_id NOT IN (SELECT id FROM todos)");
     await _db!.execute('DELETE FROM task_state WHERE capture_id NOT IN (SELECT id FROM captures)');
     await _db!.delete('task_names'); // 이름은 제목에서 나온 거라 같이 지움 (다시 만들면 됨)
+    await _db!.delete('task_topics');
     return n;
   }
 
@@ -260,5 +276,6 @@ class CaptureRepository {
     await _db!.delete('todos');
     await _db!.delete('task_state');
     await _db!.delete('task_names');
+    await _db!.delete('task_topics');
   }
 }

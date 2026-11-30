@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 import '../data/capture.dart';
 import '../data/capture_repository.dart';
 import '../data/native_bridge.dart';
-import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
 import '../logic/record_filter.dart';
 import '../logic/task_service.dart';
-import 'search_screen.dart';
+import '../logic/unfinished.dart';
+import 'format.dart';
+import 'parts.dart';
 import 'task_screen.dart';
-import 'settings_screen.dart';
 import 'task_detail_screen.dart';
+import 'tokens.dart';
 
 /// 임시 목록 화면: 수집된 행을 최근순으로. (4주차에 이어보기 홈으로 교체)
 class CaptureListScreen extends StatefulWidget {
@@ -74,35 +75,25 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('룹시 · ${_items.length}건'),
+        titleSpacing: T.pad,
+        title: const Text('기록'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.workspaces_outline),
-            tooltip: '작업',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => TaskScreen(tasks: widget.tasks),
-            )),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TaskScreen(tasks: widget.tasks))),
+            style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: const Size(0, 44)),
+            child: const Text('묶음으로 보기'),
           ),
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SearchScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks),
-            )),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () async {
-              await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => SettingsScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks),
-              ));
-              _reload();
-            },
-          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!_serviceOn) _offBanner(),
+          if (!_serviceOn)
+            Padding(
+              padding: EdgeInsets.fromLTRB(T.pad, 4, T.pad, 8),
+              child: OffNotice(onTurnOn: NativeBridge.openAccessibilitySettings),
+            ),
           _chips(),
           Expanded(child: _list()),
         ],
@@ -110,33 +101,36 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
     );
   }
 
-  // 재부팅·절전으로 수집 서비스가 꺼지면 아무것도 안 모임 (10-29에 이틀 동안 모르고 지나감)
-  Widget _offBanner() {
-    return MaterialBanner(
-      leading: const Icon(Icons.warning_amber, color: Colors.orange),
-      content: const Text('수집이 꺼져 있어요. 지금은 아무것도 기록되지 않아요.'),
-      actions: [
-        TextButton(onPressed: NativeBridge.openAccessibilitySettings, child: const Text('켜기')),
-      ],
-    );
-  }
-
   // 쇼츠·피드까지 다 뜨면 찾던 게 묻힘 → 기본은 찾아본 것만(지우지 않고 가리기만)
   Widget _chips() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: EdgeInsets.fromLTRB(T.pad, 4, T.pad, 8),
       child: Row(children: [
         for (final v in RecordView.values) ...[
-          ChoiceChip(
-            label: Text(v.label),
+          Semantics(
             selected: _view == v,
-            onSelected: (_) => setState(() {
-              _view = v;
-              _items = filterRecords(_rows, v);
-            }),
+            button: true,
+            child: Material(
+              color: _view == v ? T.primary : T.secondary,
+              shape: const StadiumBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => setState(() {
+                  _view = v;
+                  _items = filterRecords(_rows, v);
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Text(v.label,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: _view == v ? T.onPrimary : T.text)),
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 8),
         ],
+        const Spacer(),
+        Text('${_items.length}개', style: T.meta.copyWith(fontSize: 13, fontFeatures: T.tabular)),
       ]),
     );
   }
@@ -144,34 +138,39 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   Widget _list() {
     if (_items.isEmpty) {
       final msg = _rows.isEmpty ? '아직 수집된 게 없어요.\n설정에서 서비스와 앱을 켜 주세요.' : '${_view.label} 없음\n다른 보기에는 기록이 있어요.';
-      return Center(child: Text(msg, textAlign: TextAlign.center));
+      return Center(child: Text(msg, textAlign: TextAlign.center, style: T.meta.copyWith(fontSize: 14)));
     }
+    final now = DateTime.now();
     return RefreshIndicator(
+      color: T.text,
       onRefresh: _reload,
       child: ListView.separated(
+        padding: EdgeInsets.fromLTRB(T.pad, 0, T.pad, 24),
         itemCount: _items.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (_, i) => _tile(_items[i]),
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        itemBuilder: (_, i) => _tile(_items[i], now),
       ),
     );
   }
 
-  Widget _tile(Capture c) {
-    final sub = [
-      appName(c.pkg),
-      if (c.author != null) c.author!,
-      if (c.domain != null) c.domain!,
-      _ago(c.ts),
-    ].join(' · ');
-    return ListTile(
-      title: Text(c.title ?? '(내용 저장 안 함)', maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        c.summary == null ? sub : '$sub\n${c.summary}',
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-      ),
+  // 한 줄: 제목, 어디서·언제, (영상이면 어디까지 봤는지 / 글이면 첫 문단)
+  Widget _tile(Capture c, DateTime now) {
+    final p = progressParts(c.summary);
+    final third = c.summary == null ? null : (p != null ? '${p.at}까지 봄 · 전체 ${p.total}' : c.summary);
+    return RowCard(
       onTap: () => _open(c),
       onLongPress: () => _menu(c),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(c.title ?? '(내용 저장 안 함)', style: T.body.copyWith(fontSize: 15), maxLines: 2, overflow: TextOverflow.ellipsis),
+        const SizedBox(height: 2),
+        Text('${sourceLine(c.pkg, c.author, c.domain)} · ${friendlyTime(c.ts, now)}',
+            style: T.meta, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (third != null) ...[
+          const SizedBox(height: 2),
+          Text(third, style: T.meta, maxLines: p != null ? 1 : 2, overflow: TextOverflow.ellipsis),
+        ],
+      ]),
     );
   }
 
@@ -233,13 +232,5 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
         content: Text(msg),
         action: undo == null ? null : SnackBarAction(label: '되돌리기', onPressed: undo),
       ));
-  }
-
-  String _ago(DateTime t) {
-    final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return '방금';
-    if (d.inHours < 1) return '${d.inMinutes}분 전';
-    if (d.inDays < 1) return '${d.inHours}시간 전';
-    return '${d.inDays}일 전';
   }
 }

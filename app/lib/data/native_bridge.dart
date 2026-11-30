@@ -22,6 +22,9 @@ class NativeBridge {
   /// 인스타 DM에서 해야 할 일 뽑기 (기본 꺼짐)
   static Future<bool> igTodo() async => (await _control.invokeMethod<bool>('getIgTodo')) ?? false;
   static Future<void> setIgTodo(bool on) => _control.invokeMethod('setIgTodo', {'on': on});
+  /// 할 일 옆에 누구와의 대화인지(방·상대 이름)도 남기기 (기본 꺼짐)
+  static Future<bool> todoWho() async => (await _control.invokeMethod<bool>('getTodoWho')) ?? false;
+  static Future<void> setTodoWho(bool on) => _control.invokeMethod('setTodoWho', {'on': on});
   static Future<bool> todoLlm() async => (await _control.invokeMethod<bool>('getTodoLlm')) ?? false;
   static Future<void> setTodoLlm(bool on, String url, String token) =>
       _control.invokeMethod('setTodoLlm', {'on': on, 'url': url, 'token': token});
@@ -32,6 +35,15 @@ class NativeBridge {
 
   static Future<bool> isServiceEnabled() async =>
       (await _control.invokeMethod<bool>('isServiceEnabled')) ?? false;
+
+  /// 폰에 깔린 앱의 아이콘 PNG (없는 앱·테스트 환경이면 null)
+  static Future<Uint8List?> appIcon(String pkg, {int size = 144}) async {
+    try {
+      return await _control.invokeMethod<Uint8List>('appIcon', {'pkg': pkg, 'size': size});
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Future<void> openAccessibilitySettings() =>
       _control.invokeMethod('openAccessibilitySettings');

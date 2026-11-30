@@ -8,13 +8,10 @@ import '../data/todo_repository.dart';
 import '../logic/embedding_service.dart';
 import '../logic/task_service.dart';
 import '../logic/todo_service.dart';
-import 'capture_list_screen.dart';
 import 'format.dart';
+import 'home_parts.dart';
 import 'parts.dart';
-import 'search_screen.dart';
-import 'settings_screen.dart';
 import 'task_detail_screen.dart';
-import 'task_screen.dart';
 import 'todo_detail_screen.dart';
 import 'todo_list_screen.dart';
 import 'todo_section.dart';
@@ -25,14 +22,15 @@ class HomeScreen extends StatefulWidget {
   final CaptureRepository repo;
   final EmbeddingService embed;
   final TaskService tasks;
-  const HomeScreen({super.key, required this.repo, required this.embed, required this.tasks});
+  final VoidCallback? onSearch; // 검색창을 누르면 검색 탭으로
+  const HomeScreen({super.key, required this.repo, required this.embed, required this.tasks, this.onSearch});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  static const _cap = 5; // 이어보기 기본으로 보이는 줄 수
+  static const _cap = 3; // 첫 카드 아래 '더 이어볼 것'에 기본으로 보이는 줄 수
   HomeData? _data;
   String? _error;
   bool _serviceOn = true;
@@ -76,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // 보이는 작업만 이름 받기 (설정에서 켰을 때만, 실패하면 대표 제목 그대로)
       final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
       if (named > 0 && mounted) setState(() {});
+      // 같은 큰 주제의 작업 합치기 (이름 짓기를 켠 경우만, 서버가 이름들을 보고 골라 줌)
+      if (await widget.tasks.mergeTopics()) d = await _show(force: false);
       await _loadTodos();
       // 피드 묶기까지 끝난 뒤: '나중에'로 미뤄 둔 피드 작업이 있으면 보이게
       await _show(force: false, all: true);
@@ -178,24 +178,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: T.pad,
-        title: Row(children: [LoopMark(), SizedBox(width: 10), Text('룹시')]),
+        title: Text.rich(
+          TextSpan(text: '룹시', children: [TextSpan(text: '.', style: TextStyle(color: T.accent))]),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+        ),
         actions: [
-          IconButton(
-            tooltip: '기억 검색',
-            icon: Icon(Icons.search),
-            onPressed: () => _push(SearchScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
-          ),
-          IconButton(
-            tooltip: '수집 기록',
-            icon: Icon(Icons.history),
-            onPressed: () => _push(CaptureListScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
-          ),
-          IconButton(
-            tooltip: '설정',
-            icon: Icon(Icons.settings_outlined),
-            onPressed: () => _push(SettingsScreen(repo: widget.repo, embed: widget.embed, tasks: widget.tasks)),
-          ),
-          SizedBox(width: 4),
+          if (d != null)
+            Padding(
+              padding: EdgeInsets.only(right: T.pad),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(color: _serviceOn ? T.accent : T.control, shape: BoxShape.circle),
+                ),
+                SizedBox(width: 7),
+                Text(_serviceOn ? '오늘 ${d.seenToday}개 모음' : '수집 꺼짐',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: T.muted, fontFeatures: T.tabular)),
+              ]),
+            ),
         ],
         // 밀린 새 기록에 벡터 채우는 중 (그동안 화면은 전에 정리된 것으로 보임)
         bottom: PreferredSize(
@@ -212,31 +213,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         color: T.text,
         onRefresh: () => _load(force: true),
         child: ListView(
-          padding: EdgeInsets.fromLTRB(T.pad, 8, T.pad, 32),
+          padding: EdgeInsets.fromLTRB(T.pad, 10, T.pad, 36),
           children: [
-            if (!_serviceOn) ...[_offNotice(), SizedBox(height: T.gap)],
+            if (!_serviceOn) ...[OffNotice(onTurnOn: NativeBridge.openAccessibilitySettings), SizedBox(height: T.gap)],
+            if (d != null && _error == null) ...[_greeting(d), SizedBox(height: 18)],
+            SearchPill(onTap: widget.onSearch),
+            SizedBox(height: 20),
             if (_error != null)
               Text('불러오지 못했어요: $_error', style: T.meta)
             else if (d == null)
-              Padding(padding: EdgeInsets.only(top: 120), child: Center(child: CircularProgressIndicator(color: T.text)))
+              Padding(padding: EdgeInsets.only(top: 100), child: Center(child: CircularProgressIndicator(color: T.text)))
             else ...[
-              _greeting(d),
-              SizedBox(height: 14),
-              _counts(d),
-              SizedBox(height: 20),
               _resume(d),
-              ...[
-                // 남은 할 일이 0개여도 칸은 둠: '전체 할 일'에서 잘못 치운 걸 되살릴 길
-                SizedBox(height: T.gap),
-                TodoSection(
-                  items: _todo,
-                  onDone: (id) => _todoState(id, 'done'),
-                  onDismiss: (id) => _todoState(id, 'dismissed'),
-                  onOpen: _openTodo,
-                  onAll: () => _push(TodoListScreen(repo: _todoSvc.repo)),
-                ),
-              ],
-              if (d.snoozed.isNotEmpty) ...[SizedBox(height: T.gap), _later(d)],
+              // 남은 할 일이 0개여도 칸은 둠: '전체 할 일'에서 잘못 치운 걸 되살릴 길
+              SizedBox(height: 22),
+              TodoSection(
+                items: _todo,
+                onDone: (id) => _todoState(id, 'done'),
+                onDismiss: (id) => _todoState(id, 'dismissed'),
+                onOpen: _openTodo,
+                onAll: () => _push(TodoListScreen(repo: _todoSvc.repo)),
+              ),
+              if (d.snoozed.isNotEmpty) ...[SizedBox(height: 22), _later(d)],
             ],
           ],
         ),
@@ -244,211 +242,87 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  // 수집이 꺼지면 아무것도 안 모임 (10-29에 이틀 동안 모르고 지나감)
-  Widget _offNotice() => Container(
-        decoration: BoxDecoration(
-          color: T.noticeBg,
-          border: Border.all(color: T.noticeBorder),
-          borderRadius: BorderRadius.circular(T.radiusRow),
-        ),
-        padding: EdgeInsets.fromLTRB(14, 10, 6, 10),
-        child: Row(children: [
-          Expanded(
-            child: Text('수집이 꺼져 있어요. 지금은 아무것도 기록되지 않아요.',
-                style: TextStyle(fontSize: 13, color: T.noticeInk, height: 1.4)),
-          ),
-          TextButton(
-            onPressed: NativeBridge.openAccessibilitySettings,
-            style: TextButton.styleFrom(foregroundColor: T.noticeInk, minimumSize: Size(0, 44)),
-            child: Text('켜기', style: TextStyle(fontWeight: FontWeight.w600)),
-          ),
-        ]),
-      );
-
-  // 인사말 = 오늘의 사실 한 줄 (h1)
+  // 인사말 = 오늘의 사실 (h1). 무엇을 보던 건지는 아래 첫 카드가 말함
   Widget _greeting(HomeData d) {
     final top = d.unfinished.isEmpty ? null : d.unfinished.first;
-    final line = top == null
-        ? (d.snoozed.isEmpty ? '지금은 이어볼 일이 없어요' : '나중에로 미뤄 둔 것만 있어요')
-        : '${dayWord(top.signals.last, d.now)} 보던 ‘${clip(plain(top.task.label), 16)}’, 이어볼까요?';
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Semantics(header: true, child: Text(line, style: T.greeting)),
-      SizedBox(height: 6),
-      Text(dateLine(d.now), style: T.meta.copyWith(fontSize: 14)),
-    ]);
-  }
-
-  // 숫자는 한 줄로 (11-02 검증: 2×2 숫자 칸이 화면 위 절반을 차지하고 "이번 주 작업 469"는 뜻이 안 읽혔음)
-  Widget _counts(HomeData d) {
-    final bold = T.meta.copyWith(fontSize: 15, color: T.text, fontWeight: FontWeight.w600);
-    final parts = <(String, int?)>[
-      ('하다 만 일 ', d.unfinished.length),
-      if (d.snoozed.isNotEmpty) ('나중에 ', d.snoozed.length),
-      if (_serviceOn) ('오늘 ', d.seenToday) else ('수집 꺼짐', null),
-    ];
-    return Text.rich(
-      TextSpan(style: T.meta.copyWith(fontSize: 15), children: [
-        for (final (i, p) in parts.indexed) ...[
-          if (i > 0) const TextSpan(text: ' · '),
-          TextSpan(text: p.$1),
-          if (p.$2 != null) TextSpan(text: '${p.$2}', style: bold),
-          if (p.$1 == '오늘 ') const TextSpan(text: '개 모음'),
-        ],
-      ]),
-    );
+    if (top == null) return Greeting(d.snoozed.isEmpty ? '지금은 이어볼 일이\n없어요' : '나중에로 미뤄 둔 것만\n있어요');
+    return Greeting('${dayWord(top.signals.last, d.now)} 보던 것,', second: '이어볼까요?');
   }
 
   Widget _resume(HomeData d) {
     final list = d.unfinished;
-    final shown = _showAll ? list : list.take(_cap).toList();
-    // 개수는 위 요약 줄에 있으니 여기선 안 보여줌 (한 숫자는 한 곳에)
-    return Panel(
-      title: '이어보기',
-      trailing: TextButton(
-        onPressed: () => _push(TaskScreen(tasks: widget.tasks)),
-        style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(0, 32)),
-        child: Text('전체 작업'),
+    if (list.isEmpty) {
+      return EmptyNote('이어볼 작업 없음', '20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.');
+    }
+    final rest = list.skip(1).toList();
+    final shown = _showAll ? rest : rest.take(_cap).toList();
+    void detail(Unfinished u) => _push(TaskDetailScreen(task: u, tasks: widget.tasks));
+    final first = list.first;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LeadCard(
+        u: first,
+        now: d.now,
+        onOpen: () => _open(first.task),
+        onDetail: () => detail(first),
+        onSnooze: () => _snooze(first.task),
+        onDismiss: () => _dismiss(first.task),
       ),
-      children: [
-        if (list.isEmpty)
-          Container(
-            padding: EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              border: Border.all(color: T.control),
-              borderRadius: BorderRadius.circular(T.radiusRow),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('이어볼 작업 없음', style: T.body),
-              SizedBox(height: 4),
-              Text('20분 넘게 손 놓은 작업이 생기면 여기에 떠요. 방금 보던 건 아직 하는 중으로 봐요.', style: T.meta),
-            ]),
-          )
-        else ...[
-          _leadCard(shown.first, d.now),
-          for (final u in shown.skip(1)) ...[SizedBox(height: 8), _row(u, d.now)],
-          if (list.length > _cap)
-            Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: TextButton(
-                onPressed: () => setState(() => _showAll = !_showAll),
-                style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size.fromHeight(40)),
-                child: Text(_showAll ? '접기' : '${list.length - _cap}개 더 보기'),
-              ),
-            ),
-        ],
-      ],
-    );
-  }
-
-  // 첫 카드: 화면의 질문에 답하는 가장 큰 덩어리. 멈춘 자리 + 열기/나중에/치우기
-  Widget _leadCard(Unfinished u, DateTime now) {
-    final t = u.task;
-    final latest = t.latest;
-    return RowCard(
-      onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t.label, style: T.lead, maxLines: 2, overflow: TextOverflow.ellipsis),
-        SizedBox(height: 4),
-        Text(
-          [apps(t.apps), if (t.items.length > 1) '제목 ${t.items.length}개', when(u.signals.last, now)].join(' · '),
-          style: T.meta,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        SizedBox(height: 14),
-        StopStrip(s: u.signals, now: now, progressText: u.signals.progress == null ? null : latest.summary),
-        SizedBox(height: 14),
-        Row(children: [
-          PrimaryButton('열기', icon: Icons.open_in_new, onPressed: () => _open(t)),
-          SizedBox(width: 8),
-          SecondaryButton('나중에', onPressed: () => _snooze(t)),
-          Spacer(),
-          TextButton(
-            onPressed: () => _dismiss(t),
-            style: TextButton.styleFrom(foregroundColor: T.muted, minimumSize: Size(0, T.controlHeight)),
-            child: Text('치우기'),
-          ),
-        ]),
-      ]),
-    );
-  }
-
-  Widget _row(Unfinished u, DateTime now) {
-    final t = u.task;
-    return RowCard(
-      onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: T.rowHeight - 20),
-        child: Row(children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.label, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                SizedBox(height: 2),
-                Text(
-                  [apps(t.apps), if (t.items.length > 1) '${t.items.length}개', dayWord(u.signals.last, now)].join(' · '),
-                  style: T.meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+      if (rest.isNotEmpty) ...[
+        SizedBox(height: 22),
+        Section(
+          title: '더 이어볼 것',
+          trailing: rest.length <= _cap
+              ? null
+              : TextButton(
+                  onPressed: () => setState(() => _showAll = !_showAll),
+                  style: TextButton.styleFrom(foregroundColor: T.muted, minimumSize: Size(0, 40)),
+                  child: Text(_showAll ? '접기' : '${rest.length}개 모두 보기',
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
                 ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: () => _open(t),
-            style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(48, 44)),
-            child: Text('열기', style: TextStyle(fontWeight: FontWeight.w600)),
-          ),
-          PopupMenuButton<String>(
-            tooltip: '더보기',
-            icon: Icon(Icons.more_vert, size: 20),
-            onSelected: (v) => v == 'later' ? _snooze(t) : _dismiss(t),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'later', child: Text('나중에 (내일 다시)')),
-              PopupMenuItem(value: 'dismiss', child: Text('치우기')),
+          children: [
+            for (final u in shown) ...[
+              ResumeRow(u: u, now: d.now, onOpen: () => _open(u.task), onDetail: () => detail(u)),
+              if (u != shown.last) Hair(),
             ],
-          ),
-        ]),
-      ),
-    );
+          ],
+        ),
+      ],
+    ]);
   }
 
-  Widget _later(HomeData d) => Panel(
-        title: '나중에',
+  Widget _later(HomeData d) => Section(
+        title: '나중에 보기로 한 것',
         count: '${d.snoozed.length}',
         children: [
           for (final u in d.snoozed) ...[
-            RowCard(
+            InkWell(
               onTap: () => _push(TaskDetailScreen(task: u, tasks: widget.tasks)),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: T.rowHeight - 20),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 11),
                 child: Row(children: [
+                  AppBadge(u.task.latest.pkg),
+                  SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(u.task.label, style: T.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        SizedBox(height: 2),
-                        Text('${when(u.snoozedUntil!, d.now)}에 다시 보여줌', style: T.meta),
-                      ],
-                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(isNamed(u.task) ? u.task.name! : u.task.latest.title,
+                          style: TextStyle(
+                              fontSize: 16, height: 1.3, fontWeight: FontWeight.w600, color: T.text, letterSpacing: -0.4),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                      SizedBox(height: 3),
+                      Text('${friendlyTime(u.snoozedUntil!, d.now)}에 다시 보여줌',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: T.muted)),
+                    ]),
                   ),
-                  TextButton(
-                    onPressed: () async {
-                      await widget.tasks.unsnooze(u.task);
-                      _load();
-                    },
-                    style: TextButton.styleFrom(foregroundColor: T.text, minimumSize: Size(48, 44)),
-                    child: Text('지금 보기', style: TextStyle(fontWeight: FontWeight.w600)),
-                  ),
+                  SizedBox(width: 8),
+                  Pill('지금 보기', onTap: () async {
+                    await widget.tasks.unsnooze(u.task);
+                    _load();
+                  }),
                 ]),
               ),
             ),
-            if (u != d.snoozed.last) SizedBox(height: 8),
+            if (u != d.snoozed.last) Hair(),
           ],
         ],
       );

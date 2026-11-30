@@ -7,7 +7,17 @@ class Todo {
   final int ts;
   final String state;
   final String? polished;
-  const Todo({required this.id, required this.phrase, required this.ts, required this.state, this.polished});
+  final String? src; // 어느 앱의 대화인지(패키지). 11-30 전 행은 null
+  final String? who; // 누구와의 대화인지(방·상대 이름). 설정에서 켰을 때만
+  const Todo(
+      {required this.id, required this.phrase, required this.ts, required this.state, this.polished, this.src, this.who});
+
+  /// "카카오톡", "인스타 DM" (모르면 null)
+  String? get from => switch (src) {
+        'com.kakao.talk' => '카카오톡',
+        'com.instagram.android' => '인스타 DM',
+        _ => null,
+      };
 
   String get shown => polished ?? phrase;
 
@@ -17,6 +27,8 @@ class Todo {
         ts: r['ts'] as int,
         state: r['state'] as String,
         polished: r['polished'] as String?,
+        src: r['src'] as String?,
+        who: r['who'] as String?,
       );
 }
 
@@ -28,7 +40,7 @@ class TodoRepository {
   Future<List<Todo>> active({int days = 14}) async {
     final cutoff = DateTime.now().millisecondsSinceEpoch - days * 86400000;
     final rows = await _db.rawQuery(
-        "SELECT id, phrase, ts, state, polished FROM todos WHERE state IN ('new','seen') AND ts >= ? ORDER BY ts DESC",
+        "SELECT id, phrase, ts, state, polished, src, who FROM todos WHERE state IN ('new','seen') AND ts >= ? ORDER BY ts DESC",
         [cutoff]);
     return rows.map(Todo.fromRow).toList();
   }
@@ -37,7 +49,7 @@ class TodoRepository {
   Future<List<Todo>> recent({int days = 14}) async {
     final cutoff = DateTime.now().millisecondsSinceEpoch - days * 86400000;
     final rows = await _db.rawQuery(
-        'SELECT id, phrase, ts, state, polished FROM todos WHERE ts >= ? ORDER BY ts DESC', [cutoff]);
+        'SELECT id, phrase, ts, state, polished, src, who FROM todos WHERE ts >= ? ORDER BY ts DESC', [cutoff]);
     return rows.map(Todo.fromRow).toList();
   }
 

@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../data/capture_repository.dart';
 import 'clustering.dart';
 import 'task_namer.dart';
+import 'task_topics.dart';
 import 'title_clean.dart';
 import 'unfinished.dart';
 import 'vectors.dart';
@@ -58,7 +60,11 @@ class TaskService {
   final CaptureRepository repo;
   final UnfinishedConfig cfg;
   final TaskNamer namer;
-  TaskService(this.repo, {this.cfg = const UnfinishedConfig(), TaskNamer? namer}) : namer = namer ?? TaskNamer(repo);
+  final TopicSource topics;
+  TaskService(this.repo, {this.cfg = const UnfinishedConfig(), TaskNamer? namer, TopicSource? topics})
+      : namer = namer ?? TaskNamer(repo),
+        topics = topics ?? RelayTopicSource();
+  final _topicsFailed = <String>{}; // 이번 실행에서 실패한 이름 묶음은 다시 안 부름
 
   static const window = Duration(days: 14);
   static const maxFeed = 2000;
@@ -71,6 +77,7 @@ class TaskService {
   List<ClusterItem>? _items;
   ClusterMeans _means = const ClusterMeans(null, null);
   List<TaskGroup>? _sought, _feed;
+  List<TaskGroup>? _soughtRaw; // 주제로 합치기 전 (합칠 후보는 늘 여기서 고름: 합친 결과에서 다시 고르면 이름 묶음이 매번 달라짐)
   Future<List<TaskGroup>>? _soughtRun, _feedRun;
   Future<void>? _refreshRun;
   Map<String, TaskGroup> _byTitle = {};
@@ -121,6 +128,7 @@ class TaskService {
     _version = version;
     _gen++;
     _sought = _feed = null;
+    _soughtRaw = null;
     _soughtRun = _feedRun = null;
     _byTitle = {};
   }
@@ -134,9 +142,12 @@ class TaskService {
     final gen = _gen;
     final run = () async {
       try {
-        final groups = await _compute(sought);
+        var groups = await _compute(sought);
         if (gen != _gen) return groups; // 그 사이 기록이 바뀜: 이번 호출엔 돌려주되 캐시는 안 함
         if (sought) {
+          _soughtRaw = groups;
+          // 전에 서버가 골라 준 주제 묶음이 있으면 그대로 합침 (여기선 서버를 안 부름)
+          groups = (await _applyTopics(groups, ask: false)).$1;
           _sought = groups;
         } else {
           _feed = groups;
@@ -217,12 +228,65 @@ class TaskService {
     return got;
   }
 
+  /// 같은 큰 주제의 작업을 합침 (서버가 작업 이름들을 보고 골라 줌, 이름 짓기를 켠 경우만).
+  /// 홈이 이름을 받은 뒤 부름. 합쳐서 목록이 바뀌었으면 true
+  Future<bool> mergeTopics() async {
+    await loadSought();
+    final raw = _soughtRaw;
+    if (raw == null) return false;
+    final gen = _gen;
+    final (after, asked) = await _applyTopics(raw, ask: true);
+    // 저장해 둔 답으로 합친 것은 묶을 때 이미 반영됨. 서버에 새로 물어 합쳐졌을 때만 바뀜
+    if (!asked || identical(after, raw) || gen != _gen) return false;
+    _sought = after;
+    for (final g in after) {
+      for (final i in g.items) {
+        _byTitle[i.title] = g;
+      }
+    }
+    return true;
+  }
+
+  // 이름이 지어진 묶음들 중 서버가 같은 주제라고 한 것을 한 작업으로. [ask]가 false면 저장해 둔 답만 씀(서버 안 부름).
+  // 돌려주는 것: (합친 목록 — 안 합쳤으면 받은 그대로, 이번에 서버를 불렀는지)
+  Future<(List<TaskGroup>, bool)> _applyTopics(List<TaskGroup> groups, {required bool ask}) async {
+    if (relayUrl.isEmpty || !await namer.enabled()) return (groups, false);
+    var cand = [for (final g in groups) if (g.items.length > 1 && g.name != null) g];
+    if (cand.length < 2) return (groups, false);
+    // 많으면 최근 것부터. 보내는 순서는 이름순으로 고정 (같은 이름들이면 같은 열쇠·같은 번호)
+    cand.sort((a, b) => b.last.compareTo(a.last));
+    cand = cand.take(maxTopicNames).toList()
+      ..sort((a, b) {
+        final n = a.name!.compareTo(b.name!);
+        return n != 0 ? n : a.items.first.first.compareTo(b.items.first.first);
+      });
+    final names = [for (final g in cand) g.name!];
+    final key = topicsKey(names);
+    List<Topic>? found;
+    var asked = false;
+    final saved = await repo.taskTopics(key);
+    if (saved != null) {
+      found = cleanTopics(jsonDecode(saved), names.length);
+    } else if (ask && !_topicsFailed.contains(key)) {
+      asked = true;
+      found = await topics.group(names);
+      if (found == null) {
+        _topicsFailed.add(key);
+      } else {
+        await repo.saveTaskTopics(key, encodeTopics(found));
+      }
+    }
+    if (found == null || found.isEmpty) return (groups, asked);
+    return (mergeByTopics(groups, cand, found)..sort(_byMultiThenRecent), asked);
+  }
+
   /// 기록을 지운 뒤: 묶기·이름 캐시 버림
   void invalidate() {
     _items = null;
     _version = null;
     _gen++;
     _sought = _feed = null;
+    _soughtRaw = null;
     _soughtRun = _feedRun = null;
     _byTitle = {};
     namer.forget();
@@ -274,4 +338,20 @@ class TaskService {
     }
     return out;
   }
+}
+
+/// [cand]의 번호로 된 [topics]대로 [groups]의 작업을 합침 (순수 함수). 합친 작업의 이름은 주제 이름,
+/// 대표 제목은 그중 가장 많이 묶인 작업의 것
+List<TaskGroup> mergeByTopics(List<TaskGroup> groups, List<TaskGroup> cand, List<Topic> topics) {
+  final gone = <TaskGroup>{};
+  final merged = <TaskGroup>[];
+  for (final t in topics) {
+    final members = [for (final i in t.items) if (i < cand.length) cand[i]];
+    if (members.length < 2) continue;
+    final lead = members.reduce((a, b) => b.items.length > a.items.length ? b : a);
+    merged.add(TaskGroup(lead.title, [for (final m in members) ...m.items]..sort((a, b) => a.first.compareTo(b.first)))
+      ..name = t.name);
+    gone.addAll(members);
+  }
+  return [for (final g in groups) if (!gone.contains(g)) g, ...merged];
 }

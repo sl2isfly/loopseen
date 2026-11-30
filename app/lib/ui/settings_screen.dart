@@ -52,6 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _expandOn = false;
   bool _todoOn = false;
   bool _igTodoOn = false;
+  bool _todoWhoOn = false;
   bool _polishOn = false;
   bool _judgeOn = false;
   Set<String> _enabled = {};
@@ -97,6 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final naming = await widget.tasks.namer.enabled();
     final todoOn = await NativeBridge.kakaoTodo();
     final igTodoOn = await NativeBridge.igTodo();
+    final todoWhoOn = await NativeBridge.todoWho();
     final polishOn = await _polisher().enabled();
     final judgeOn = await NativeBridge.todoLlm();
     final expandOn = await QueryExpander(widget.repo).enabled();
@@ -124,6 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _expandOn = expandOn;
         _todoOn = todoOn;
         _igTodoOn = igTodoOn;
+        _todoWhoOn = todoWhoOn;
         _polishOn = polishOn;
         _judgeOn = judgeOn;
       });
@@ -314,7 +317,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '카톡 대화 화면을 기기 안에서 읽고, 내가 \'해야 되는데\'·\'이따 할게\'처럼 말한 일만 짧은 문구(20자)와 시각으로 남겨요. '
-                        '대화 원문, 상대 말, 방·사람 이름은 남기지 않아요.',
+                        '대화 원문과 상대 말은 남기지 않아요. 방·사람 이름도 아래에서 따로 켜지 않으면 안 남겨요.',
                         style: T.meta,
                       ),
                     ]),
@@ -335,7 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '인스타 DM 대화 화면을 기기 안에서 읽고, 내가 말한 할 일만 짧은 문구(20자)와 시각으로 남겨요. '
-                        'DM 원문, 상대 말, 상대 이름은 남기지 않아요. 인스타 수집 토글과 따로예요.',
+                        'DM 원문과 상대 말은 남기지 않아요. 상대 이름도 아래에서 따로 켜지 않으면 안 남겨요. 인스타 수집 토글과 따로예요.',
                         style: T.meta,
                       ),
                     ]),
@@ -347,6 +350,27 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 ]),
               ),
               if (_todoOn || _igTodoOn) ...[
+                const SizedBox(height: 8),
+                RowCard(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('누구와의 대화인지도 남기기', style: T.body),
+                        const SizedBox(height: 3),
+                        Text(
+                          '할 일이 잡힐 때 그 대화방·상대 이름(30자까지)을 할 일 옆에 같이 적어요. 이 폰 안에만 남고 서버로는 안 보내요. '
+                          '꺼 두면 이름은 읽지도 않아요.',
+                          style: T.meta,
+                        ),
+                      ]),
+                    ),
+                    _switch(_todoWhoOn, (v) async {
+                      await NativeBridge.setTodoWho(v);
+                      setState(() => _todoWhoOn = v);
+                    }),
+                  ]),
+                ),
                 const SizedBox(height: 8),
                 RowCard(
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -415,7 +439,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '묶인 작업마다 제목 5개까지를 서버(Claude)에 보내 짧은 이름을 받아요. 작성자·사이트·시각·요약은 안 보내요. '
-                        '받은 이름은 이 폰에 저장해서 같은 작업은 다시 안 보내요. 끄면 묶음 안 대표 제목을 써요.',
+                        '받은 이름은 이 폰에 저장해서 같은 작업은 다시 안 보내요. 지어진 이름들만 한 번 더 보내 같은 주제(예: 컴퓨터 부품)끼리 '
+                        '합쳐요. 끄면 묶음 안 대표 제목을 쓰고 합치지도 않아요.',
                         style: T.meta,
                       ),
                       if (!namerConfigured) ...[

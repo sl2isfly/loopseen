@@ -4,7 +4,7 @@ import 'data/capture_repository.dart';
 import 'data/native_bridge.dart';
 import 'logic/embedding_service.dart';
 import 'logic/task_service.dart';
-import 'ui/home_screen.dart';
+import 'ui/root_screen.dart';
 import 'ui/onboarding_screen.dart';
 import 'ui/tokens.dart';
 
@@ -49,7 +49,7 @@ class LoopseenApp extends StatelessWidget {
       },
       // 처음이면 안내부터 ("안내 봤음"은 app_prefs라 기록을 지워도 남음)
       home: onboarded
-          ? HomeScreen(repo: repo, embed: embed, tasks: tasks)
+          ? RootScreen(repo: repo, embed: embed, tasks: tasks)
           : Builder(
               builder: (context) => OnboardingScreen(
                 embed: embed,
@@ -57,7 +57,7 @@ class LoopseenApp extends StatelessWidget {
                   await repo.setPref('onboarded', '1');
                   if (!context.mounted) return;
                   Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => HomeScreen(repo: repo, embed: embed, tasks: tasks)));
+                      MaterialPageRoute(builder: (_) => RootScreen(repo: repo, embed: embed, tasks: tasks)));
                 },
               ),
             ),

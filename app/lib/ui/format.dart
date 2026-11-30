@@ -24,6 +24,15 @@ String when(DateTime t, DateTime now) {
   return '${t.month}월 ${t.day}일 $hm';
 }
 
+/// "어제 밤 9:40", "오늘 오전 9:16", "11월 26일 오후 3:05" — 24시간 숫자 대신 평소 말로
+String friendlyTime(DateTime t, DateTime now) {
+  final d = dayOf(now).difference(dayOf(t)).inDays;
+  final day = d <= 0 ? '오늘' : d == 1 ? '어제' : d == 2 ? '그제' : '${t.month}월 ${t.day}일';
+  final part = t.hour < 6 ? '새벽' : t.hour < 12 ? '오전' : t.hour < 18 ? '오후' : '밤';
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '$day $part $h:${two(t.minute)}';
+}
+
 String dateLine(DateTime now) => '${now.month}월 ${now.day}일 ${_weekdays[now.weekday - 1]}요일';
 
 /// "약 24분", "약 1시간 10분"

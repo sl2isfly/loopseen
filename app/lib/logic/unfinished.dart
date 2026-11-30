@@ -79,6 +79,22 @@ double? parseProgress(String? summary) {
   return total <= 0 ? null : (at / total).clamp(0.0, 1.0);
 }
 
+/// "12분 30초 중 4분 10초" → (전체 "12분 30초", 본 곳 "4분 10초"). 형식이 아니면 null
+({String total, String at})? progressParts(String? summary) {
+  final m = summary == null ? null : _progressRe.firstMatch(summary);
+  if (m == null) return null;
+  final p = m.group(0)!.split(' 중 ');
+  return p.length == 2 ? (total: p[0], at: p[1]) : null;
+}
+
+/// 영상의 남은 시간(분, 올림). 형식이 아니거나 다 봤으면 null
+int? minutesLeft(String? summary) {
+  final total = videoLength(summary), p = parseProgress(summary);
+  if (total == null || p == null) return null;
+  final left = (total * (1 - p)).round();
+  return left <= 0 ? null : (left / 60).ceil();
+}
+
 /// [allTimes]: 같은 기간 모든 수집 시각(제목 없는 행 포함, 오름차순). 머문 시간 = 다음 수집까지(최대 dwellCap).
 TaskSignals signalsFor(List<ClusterItem> items, List<DateTime> allTimes,
     {UnfinishedConfig cfg = const UnfinishedConfig()}) {
