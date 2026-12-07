@@ -16,6 +16,7 @@ import com.loopseen.app.collect.Health
 import com.loopseen.app.collect.HealthWorker
 import com.loopseen.app.collect.Prefs
 import com.loopseen.app.collect.Reminder
+import com.loopseen.app.collect.Retention
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -73,6 +74,25 @@ class MainActivity : FlutterActivity() {
             val (id, m) = s.split(':').map { it.trim().toLongOrNull() }.let { it.getOrNull(0) to it.getOrNull(1) }
             if (id != null && m != null) Thread {
                 runCatching { DbKey.shiftCaptures(this, id, m) }.onFailure { android.util.Log.e("DbKey", "shiftCaptures", it) }
+            }.start()
+        }
+        // 옛 백업 되살리기: 앱 전용 폴더(cache)의 평문 import.db(captures·vectors)를 암호화 DB에 넣음. 넣은 뒤 파일은 바로 지울 것
+        //   adb exec-in run-as com.loopseen.app sh -c 'cat > cache/import.db' < import.db
+        //   adb shell am start -n com.loopseen.app/.MainActivity --ez import_db true
+        //   adb shell run-as com.loopseen.app rm cache/import.db
+        if (intent.getBooleanExtra("import_db", false)) {
+            Thread {
+                runCatching { DbKey.importPlain(this, java.io.File(cacheDir, "import.db")) }
+                    .onFailure { android.util.Log.e("DbKey", "importPlain", it) }
+            }.start()
+        }
+        // 6개월 자동 삭제 확인: 7개월 전 시각의 빈 표시 행 하나를 넣고 점검을 바로 돌림 → 그 행만 지워져야 함
+        // (로그 "retention: captures N+1 -> N (old=1)". 실제 기록은 6개월이 안 돼서 안 건드림)
+        //   adb shell am start -n com.loopseen.app/.MainActivity --ez purge_test true
+        if (intent.getBooleanExtra("purge_test", false)) {
+            Thread {
+                runCatching { Retention.insertOldMarker(this); HealthWorker.runNow(this) }
+                    .onFailure { android.util.Log.e("Loopseen", "purge_test", it) }
             }.start()
         }
         // 작업 이름 캐시만 비움 (이름 서버 확인용). 앱을 다시 열면 이름을 새로 받음

@@ -146,6 +146,54 @@ object DbKey {
         Log.d(TAG, "exported ${out.length()} bytes")
     }
 
+    /**
+     * 디버그: 평문 DB(PC에서 백업을 추려 만든 것, captures·vectors 표)의 기록과 검색용 벡터를 암호화 DB에 넣음 (12-07, 옛 백업 되살리기).
+     * exportPlain의 반대. 들어올 id가 폰에 하나라도 이미 있으면 아무것도 안 넣음. 로그엔 개수만.
+     * 기본 오류 처리기는 "손상"이면 파일을 지우므로(붙인 파일이 깨졌을 때도) 로그만 남기는 처리기로 엶
+     */
+    fun importPlain(ctx: Context, src: File) {
+        check(src.exists() && isPlain(src)) { "import file missing or not a plain database" }
+        val db = SQLiteDatabase.openDatabase(
+            dbFile(ctx).path, get(ctx), null, SQLiteDatabase.OPEN_READWRITE,
+            { _, e -> Log.e(TAG, "import error (not deleting file)", e) }, null,
+        )
+        try {
+            fun count(sql: String) = db.rawQuery(sql, null).use { it.moveToFirst(); it.getInt(0) }
+            db.execSQL("ATTACH DATABASE ? AS src KEY ''", arrayOf<Any>(src.path)) // ATTACH는 트랜잭션 밖에서만 됨
+            try {
+                val before = count("SELECT COUNT(*) FROM captures")
+                val incoming = count("SELECT COUNT(*) FROM src.captures")
+                val incomingVec = count("SELECT COUNT(*) FROM src.vectors")
+                val clash = count("SELECT COUNT(*) FROM captures WHERE id IN (SELECT id FROM src.captures)") +
+                    count("SELECT COUNT(*) FROM vectors WHERE capture_id IN (SELECT capture_id FROM src.vectors)")
+                if (clash > 0) {
+                    Log.e(TAG, "import: $clash ids already here, nothing written")
+                    return
+                }
+                db.beginTransaction()
+                try {
+                    db.execSQL(
+                        "INSERT INTO captures(id, pkg, title, summary, author, domain, ts, url) " +
+                            "SELECT id, pkg, title, summary, author, domain, ts, url FROM src.captures"
+                    )
+                    db.execSQL("INSERT INTO vectors(capture_id, task, vec) SELECT capture_id, task, vec FROM src.vectors")
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
+                }
+                Log.d(
+                    TAG,
+                    "import: captures $before -> ${count("SELECT COUNT(*) FROM captures")} (incoming $incoming), " +
+                        "vectors incoming $incomingVec, now ${count("SELECT COUNT(*) FROM vectors")}",
+                )
+            } finally {
+                runCatching { db.execSQL("DETACH DATABASE src") }
+            }
+        } finally {
+            db.close()
+        }
+    }
+
     /** 디버그: 지정한 기록 행과 그 벡터·나중에/치움 상태를 지움 (개인정보가 새어 들어간 행 정리용) */
     fun deleteRows(ctx: Context, ids: List<Long>) {
         if (ids.isEmpty()) return

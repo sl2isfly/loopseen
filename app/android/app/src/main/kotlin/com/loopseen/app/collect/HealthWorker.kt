@@ -1,6 +1,7 @@
 package com.loopseen.app.collect
 
 import android.content.Context
+import android.util.Log
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
@@ -30,6 +31,9 @@ class HealthWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
     }
 
     override fun doWork(): Result {
+        // 보관 기간(6개월) 지난 기록 지우기: 수집이 켜져 있든 꺼져 있든 돎. 못 지워도(키·DB 오류) 점검은 그대로 하고 다음 주기에 다시
+        runCatching { Retention.run(applicationContext) }
+            .onFailure { Log.e("Loopseen", "retention failed (${it.javaClass.simpleName})") }
         if (Health.serviceEnabled(applicationContext)) return Result.success()
         val prefs = applicationContext.getSharedPreferences("loopseen_prefs", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
