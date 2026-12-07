@@ -6,6 +6,7 @@ import '../data/todo_repository.dart';
 import '../data/supported_apps.dart';
 import '../logic/embedding_service.dart';
 import '../logic/query_expander.dart';
+import '../logic/record_filter.dart';
 import '../logic/task_namer.dart';
 import '../logic/todo_polisher.dart';
 import '../logic/task_service.dart';
@@ -13,6 +14,20 @@ import 'format.dart';
 import 'onboarding_screen.dart';
 import 'parts.dart';
 import 'tokens.dart';
+
+/// 보관 기간(달). 지우는 건 Kotlin `Retention.MONTHS`가 함 → 두 값이 같아야 함
+const keepMonths = 6;
+
+/// 설정 '얼마나' 줄: 작업으로 묶는 기간([groupDays]일), 보관 기간, 지금 가장 오래된 기록이 언제 지워지는지
+String keepLine(int groupDays, DateTime? oldest, DateTime now) {
+  // 기록 화면은 보기마다 최근 recordShown줄만 보여서 "기록에 남는다"고만 쓰면 틀림 (검색은 전부 봄)
+  final base = '최근 $groupDays일 동안 본 것만 작업으로 묶어요. 그보다 오래된 건 작업에서 빠지고 검색으로 찾을 수 있어요'
+      '(기록 화면엔 최근 $recordShown개까지만 보여요). $keepMonths개월이 지나면 말해 놓은 일과 함께 자동으로 지워요.';
+  if (oldest == null) return base;
+  String day(DateTime d) => '${d.year == now.year ? '' : '${d.year}년 '}${d.month}월 ${d.day}일';
+  final gone = DateTime(oldest.year, oldest.month + keepMonths, oldest.day);
+  return '$base 지금 가장 오래된 기록은 ${day(oldest)} 것이고, ${day(gone)}쯤 지워져요.';
+}
 
 /// 기록 지우기 줄의 개수 글자. 말해 놓은 일이 0개면 뒷부분은 뺌.
 String deleteCountText(int captures, int todos) =>
@@ -59,6 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Map<String, (int, DateTime)> _stats = {};
   int _hour = 0, _today = 0, _all = 0, _timeOnly = 0;
   int _hourTodo = 0, _todayTodo = 0, _allTodo = 0;
+  DateTime? _oldest; // 가장 오래된 기록 시각 (언제 자동으로 지워지는지 보여 주려고)
   Map<String, int> _use7 = {}, _useAll = {};
   DateTime? _useStart;
 
@@ -105,8 +121,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final use7 = await widget.repo.useCounts(now.subtract(const Duration(days: 7)));
     final useAll = await widget.repo.useCounts(DateTime.fromMillisecondsSinceEpoch(0));
     final useStart = await widget.repo.useStart();
+    final oldest = await widget.repo.oldest();
     if (mounted) {
       setState(() {
+        _oldest = oldest;
         _use7 = use7;
         _useAll = useAll;
         _useStart = useStart;
@@ -278,6 +296,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
               _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소의 ? 뒤(검색어·로그인·추적 값), 검색 결과 화면, 비밀번호'),
               const SizedBox(height: 10),
               _keyValue('어디에', '이 폰 안에만, 암호화해서. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 AI 기능을 켰을 때만 써요'),
+              const SizedBox(height: 10),
+              _keyValue('얼마나', keepLine(TaskService.window.inDays, _oldest, DateTime.now())),
             ],
           ),
           const SizedBox(height: T.gap),
@@ -317,7 +337,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '카톡 대화 화면을 기기 안에서 읽고, 내가 \'해야 되는데\'·\'이따 할게\'처럼 말한 일만 짧은 문구(20자)와 시각으로 남겨요. '
-                        '대화 원문과 상대 말은 남기지 않아요. 방·사람 이름도 아래에서 따로 켜지 않으면 안 남겨요.',
+                        "상대가 '~ 제출 부탁드립니다'처럼 부탁한 일도 '과제 제출해야 함' 같은 짧은 문구로만 남겨요. "
+                        '대화 원문은 남기지 않고, 방·사람 이름도 아래에서 따로 켜지 않으면 안 남겨요.',
                         style: T.meta,
                       ),
                     ]),
@@ -338,7 +359,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       const SizedBox(height: 3),
                       Text(
                         '인스타 DM 대화 화면을 기기 안에서 읽고, 내가 말한 할 일만 짧은 문구(20자)와 시각으로 남겨요. '
-                        'DM 원문과 상대 말은 남기지 않아요. 상대 이름도 아래에서 따로 켜지 않으면 안 남겨요. 인스타 수집 토글과 따로예요.',
+                        '상대가 부탁한 일도 짧은 문구로만 남겨요. DM 원문은 남기지 않고, 상대 이름도 아래에서 따로 켜지 않으면 안 남겨요. 인스타 수집 토글과 따로예요.',
                         style: T.meta,
                       ),
                     ]),

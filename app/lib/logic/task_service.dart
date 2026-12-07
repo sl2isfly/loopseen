@@ -75,6 +75,7 @@ class TaskService {
   String? _version;
   int _gen = 0; // 기록이 바뀔 때마다 올림 → 옛 기록으로 돌던 묶기 결과는 캐시에 안 넣음
   List<ClusterItem>? _items;
+  List<ClusterItem> _off = const []; // 작업에서 빼 둔 항목 (묶기 입력에서 빠진 것). 되돌릴 때 그 항목의 행을 다 풀려고
   ClusterMeans _means = const ClusterMeans(null, null);
   List<TaskGroup>? _sought, _feed;
   List<TaskGroup>? _soughtRaw; // 주제로 합치기 전 (합칠 후보는 늘 여기서 고름: 합친 결과에서 다시 고르면 이름 묶음이 매번 달라짐)
@@ -122,7 +123,11 @@ class TaskService {
     if (_items != null && version == _version) return;
     final rows = await repo.clusterRows(since: now.subtract(window));
     // Float32 그대로 들고 다님 (double 목록으로 풀면 7천여 개에 메모리가 몇 배)
-    final items = buildClusterItems(rows, (r) => Float32List.fromList(decodeVec(r['vec'] as Uint8List)));
+    // 작업에서 뺀 것은 묶기 입력에서 뺌 (기록·검색엔 그대로)
+    final all = buildClusterItems(rows, (r) => Float32List.fromList(decodeVec(r['vec'] as Uint8List)));
+    final items = dropDetached(all, await repo.detachedIds());
+    final kept = items.toSet();
+    _off = [for (final i in all) if (!kept.contains(i)) i];
     _items = items;
     _means = clusterMeans(items);
     _version = version;
@@ -298,6 +303,46 @@ class TaskService {
   }
 
   Future<void> unsnooze(TaskGroup t) => repo.setSnooze(t.ids, null);
+
+  /// 작업 상세에서 엉뚱하게 묶인 항목을 작업에서 빼기(되돌리려면 on: false). 기록·검색엔 그대로 남고
+  /// 어느 작업에도 안 들어감 → 홈에도 안 뜸. 같은 제목을 다시 봐도(14일 안) 빠진 채
+  Future<void> detach(ClusterItem i, {bool on = true}) async {
+    await repo.setDetached(i.ids, on);
+    invalidate();
+  }
+
+  /// 작업에서 빼 둔 제목들 (정리한 제목). 기록 화면이 '작업에 다시 넣기'를 보여 줄지 정함
+  Future<Set<String>> detachedTitles() async => {for (final r in await repo.detachedRows()) cleanTitle(r.$2)};
+
+  /// 기록 화면에서 되돌리기: 그 행([id], [title])이 든 항목의 행 전부를 풂.
+  /// 한 행만 풀면 같은 항목의 다른 행(같은 제목을 다시 본 것, 잘린 캡션으로 합쳐진 것)이 남아서 [dropDetached]가 계속 뺌
+  Future<void> reattach(int id, String title) async {
+    await loadSought(); // 빠진 항목 목록(_off)이 있게
+    final t = cleanTitle(title);
+    final ids = {for (final r in await repo.detachedRows()) if (cleanTitle(r.$2) == t) r.$1};
+    for (final i in _off) {
+      if (i.ids.contains(id) || i.ids.any(ids.contains)) ids.addAll(i.ids);
+    }
+    if (ids.isEmpty) return;
+    await repo.setDetached(ids.toList(), false);
+    invalidate();
+  }
+
+  /// 기록 화면에서 한 줄을 완전히 지움: 행·벡터·이어보기 상태에 더해, 그 제목이 열쇠에 적힌 작업 이름 캐시도
+  /// (열쇠가 서버에 보낸 제목들이라 안 지우면 제목 글자가 DB에 남음). 지운 행 수
+  Future<int> deleteRows(List<int> ids) async {
+    final titles = await repo.titlesOf(ids);
+    final n = await repo.deleteCaptures(ids);
+    // 같은 제목의 다른 행이 남아 있으면 이름은 둠 (세 번 본 것 중 한 줄만 지운 경우; 이름 짓기를 꺼 두면 다시 못 받음)
+    final gone = <String>{};
+    for (final t in titles.toSet()) {
+      if (!await repo.hasTitle(t)) gone.add(namingLine(cleanTitle(t)));
+    }
+    await repo.dropTaskNamesWith(gone);
+    invalidate();
+    return n;
+  }
+
   /// "열기"용 브라우저 주소 (이 항목의 행 중 최근 것)
   Future<String?> urlOf(ClusterItem i) => repo.latestUrl(i.ids);
   Future<void> dismiss(TaskGroup t) async {

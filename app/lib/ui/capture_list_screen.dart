@@ -8,6 +8,7 @@ import '../data/native_bridge.dart';
 import '../logic/embedding_service.dart';
 import '../logic/record_filter.dart';
 import '../logic/task_service.dart';
+import '../logic/title_clean.dart';
 import '../logic/unfinished.dart';
 import 'format.dart';
 import 'parts.dart';
@@ -29,6 +30,7 @@ class CaptureListScreen extends StatefulWidget {
 class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindingObserver {
   List<Capture> _rows = []; // 치운 것 뺀 전부
   List<Capture> _items = []; // 지금 보기에 맞는 것
+  Set<String> _detached = {}; // 작업 상세에서 작업에서 뺀 제목 (길게 눌러 되돌릴 수 있게)
   RecordView _view = RecordView.sought;
   bool _serviceOn = true;
   StreamSubscription<int>? _sub;
@@ -59,10 +61,12 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
   Future<void> _reload() async {
     // 치운 행은 기록에서도 뺌(홈에서 치운 것 포함). 되돌리면 다시 보임
     final states = await widget.repo.taskStates();
-    final items = [for (final c in await widget.repo.recent(limit: 3000)) if (states[c.id]?.$2 != true) c];
+    final items = [for (final c in await widget.repo.recent(limit: recordCap)) if (states[c.id]?.$2 != true) c];
+    final detached = await widget.tasks.detachedTitles();
     final on = await NativeBridge.isServiceEnabled();
     if (mounted) {
       setState(() {
+        _detached = detached;
         _rows = items;
         _items = filterRecords(_rows, _view);
         _serviceOn = on;
@@ -199,20 +203,46 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
     if (mounted) _reload();
   }
 
-  // 길게 누르면 치우기: 그 행이 든 작업을 통째로(홈 치우기와 같음), 작업이 없으면 그 행만
+  // 길게 누르면: 치우기(그 행이 든 작업을 통째로, 홈 치우기와 같음. 작업이 없으면 그 행만) /
+  // 작업에 다시 넣기(작업 상세에서 뺀 행만) / 이 기록 지우기(이 한 줄을 완전히; 기록을 지우는 길은 여기와 설정뿐)
   Future<void> _menu(Capture c) async {
-    final pick = await showModalBottomSheet<bool>(
+    final pick = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.close),
-          title: const Text('치우기'),
-          subtitle: const Text('이어보기·기록에서 빼요. 새로 보면 다시 떠요.'),
-          onTap: () => Navigator.of(ctx).pop(true),
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.close),
+            title: const Text('치우기'),
+            subtitle: const Text('이어보기·기록에서 빼요. 새로 보면 다시 떠요.'),
+            onTap: () => Navigator.of(ctx).pop('dismiss'),
+          ),
+          if (c.title != null && _detached.contains(cleanTitle(c.title!)))
+            ListTile(
+              leading: const Icon(Icons.undo),
+              title: const Text('작업에 다시 넣기'),
+              subtitle: const Text('작업에서 뺐던 걸 되돌려요. 다시 묶일 수 있어요.'),
+              onTap: () => Navigator.of(ctx).pop('attach'),
+            ),
+          ListTile(
+            leading: Icon(Icons.delete_outline, color: T.negative),
+            title: Text('이 기록 지우기', style: TextStyle(color: T.negative)),
+            subtitle: const Text('이 한 줄을 폰에서 완전히 지워요. 되돌릴 수 없어요.'),
+            onTap: () => Navigator.of(ctx).pop('delete'),
+          ),
+        ]),
       ),
     );
-    if (pick != true) return;
+    if (pick == 'attach') {
+      await widget.tasks.reattach(c.id, c.title!);
+      await _reload();
+      _toast('작업에 다시 넣었어요');
+      return;
+    }
+    if (pick == 'delete') {
+      await _delete(c);
+      return;
+    }
+    if (pick != 'dismiss') return;
     final t = await _taskOf(c);
     final ids = t?.ids ?? [c.id];
     await widget.repo.setDismissed(ids, true);
@@ -222,6 +252,37 @@ class _CaptureListScreenState extends State<CaptureListScreen> with WidgetsBindi
       await widget.repo.setDismissed(ids, false);
       _reload();
     });
+  }
+
+  // 이 한 줄(수집 기록 하나)과 그 검색용 정보를 완전히 지움. 되돌릴 수 없어서 한 번 더 물음
+  Future<void> _delete(Capture c) async {
+    final now = DateTime.now();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('이 기록을 지울까요?'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(c.title ?? '(내용 저장 안 함)',
+              style: T.body.copyWith(fontWeight: FontWeight.w600), maxLines: 3, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 4),
+          Text('${sourceLine(c.pkg, c.author, c.domain)} · ${friendlyTime(c.ts, now)}', style: T.meta),
+          const SizedBox(height: 10),
+          const Text('이 한 줄과 그 검색용 정보를 이 폰에서 지워요. 되돌릴 수 없어요.'),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: T.negative),
+            child: const Text('지우기'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final n = await widget.tasks.deleteRows([c.id]);
+    await _reload();
+    _toast(n > 0 ? '지웠어요' : '지우지 못했어요');
   }
 
   void _toast(String msg, {VoidCallback? undo}) {

@@ -381,6 +381,11 @@ List<ClusterItem> buildClusterItems(List<Map<String, Object?>> rows, List<double
   return mergeTruncated(byTitle.values.toList());
 }
 
+/// 작업에서 뺀 행([off])이 하나라도 든 항목은 묶기에서 뺌. 같은 제목을 다시 봐서 새 행이 생겨도
+/// 한 항목으로 합쳐져 있으니 빠진 채로 남음(행만 거르면 새 행 때문에 슬그머니 작업에 돌아옴)
+List<ClusterItem> dropDetached(List<ClusterItem> items, Set<int> off) =>
+    off.isEmpty ? items : [for (final i in items) if (!i.ids.any(off.contains)) i];
+
 /// 화면 폭에 잘린 인스타 캡션("07:20 — rolled out a new path. take i")을 같은 작성자의 전체 캡션에 합침
 /// (11-09 실데이터: 한 게시물이 잘린 길이마다 다른 제목으로 3~4개씩 들어가 있었음)
 List<ClusterItem> mergeTruncated(List<ClusterItem> items) {

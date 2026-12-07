@@ -22,6 +22,26 @@ List<String> titles(List<ClusterItem> items, List<List<int>> groups) =>
 String grp(List<String> t) => (List.of(t)..sort()).join('|');
 
 void main() {
+  // 작업 상세에서 뺀 항목 (12-07): 같은 제목을 다시 봐서 새 행이 붙어도 빠진 채로 남아야 함
+  test('작업에서 뺀 행이 든 제목은 묶기에서 빠진다', () {
+    Map<String, Object?> row(int id, String title, int minute) => {
+          'id': id,
+          'title': title,
+          'ts': DateTime(2026, 12, 7, 10, minute).millisecondsSinceEpoch,
+          'pkg': 'com.android.chrome',
+          'author': null,
+          'domain': 'namu.wiki',
+          'summary': null,
+        };
+    final items = buildClusterItems(
+        [row(1, '잉어', 0), row(2, '붕어', 1), row(3, '잉어', 30)], (_) => normalize([1, 0]));
+    expect([for (final i in items) i.title], ['잉어', '붕어']);
+    expect(dropDetached(items, {}), same(items));
+    // 1번 행만 뺐어도 같은 제목의 3번 행(나중에 다시 본 것)까지 한 항목이라 같이 빠짐
+    expect([for (final i in dropDetached(items, {1})) i.title], ['붕어']);
+    expect([for (final i in dropDetached(items, {99})) i.title], ['잉어', '붕어']);
+  });
+
   test('약한 제목', () {
     expect(isWeakTitle('junhanjunhwan 게시물', null), isTrue);
     expect(isWeakTitle('pickit_.official 릴스', null), isTrue);

@@ -39,12 +39,17 @@ List<String> namingTitles(List<ClusterItem> items, {int max = 5}) {
     });
   final out = <String>[];
   for (final i in strong) {
-    final t = i.title.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final clipped = t.length > 80 ? t.substring(0, 80) : t;
+    final clipped = namingLine(i.title);
     if (!out.contains(clipped)) out.add(clipped);
     if (out.length == max) break;
   }
   return out;
+}
+
+/// 제목이 서버에 가고 캐시 열쇠에 적히는 꼴 (공백 정리, 80자). 기록을 지울 때 그 제목이 든 열쇠를 찾는 데도 씀
+String namingLine(String title) {
+  final t = title.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return t.length > 80 ? t.substring(0, 80) : t;
 }
 
 /// 캐시 열쇠: 보낸 제목 묶음 (순서 무관)

@@ -57,6 +57,11 @@ class CaptureRepository {
     // 이어보기의 "나중에"·"치우기" (Flutter 전용). 행 단위라 같은 작업에 새로 본 게 들어오면 다시 나타남
     await _db!.execute('''CREATE TABLE IF NOT EXISTS task_state(
         capture_id INTEGER PRIMARY KEY, snoozed_until INTEGER, dismissed INTEGER NOT NULL DEFAULT 0)''');
+    // 작업에서 뺀 행 (12-07): 묶기에서만 빠지고 기록·검색엔 그대로. 옛 DB엔 열이 없어서 직접 추가
+    final stateCols = await _db!.rawQuery('PRAGMA table_info(task_state)');
+    if (!stateCols.any((c) => c['name'] == 'detached')) {
+      await _db!.execute('ALTER TABLE task_state ADD COLUMN detached INTEGER NOT NULL DEFAULT 0');
+    }
     // 서버가 지어준 작업 이름 캐시. key = 보낸 제목들(정렬) → 같은 제목 묶음은 다시 안 부름
     await _db!.execute('CREATE TABLE IF NOT EXISTS task_names(key TEXT PRIMARY KEY, name TEXT NOT NULL, at INTEGER NOT NULL)');
     // 서버가 골라 준 "같은 주제" 묶음 캐시. key = 보낸 작업 이름들 → 이름들이 그대로면 다시 안 부름 (가장 최근 것 하나만 둠)
@@ -149,6 +154,27 @@ class CaptureRepository {
     }
     await b.commit(noResult: true);
   }
+
+  /// 작업에서 빼기/되돌리기 (작업 상세에서 엉뚱하게 묶인 항목). 기록은 그대로 둠
+  Future<void> setDetached(List<int> ids, bool detached) async {
+    final b = _db!.batch();
+    for (final id in ids) {
+      b.rawInsert('''INSERT INTO task_state(capture_id, detached) VALUES(?, ?)
+          ON CONFLICT(capture_id) DO UPDATE SET detached = excluded.detached''', [id, detached ? 1 : 0]);
+    }
+    await b.commit(noResult: true);
+  }
+
+  /// 작업에서 뺀 행 id
+  Future<Set<int>> detachedIds() async =>
+      {for (final r in await _db!.rawQuery('SELECT capture_id FROM task_state WHERE detached = 1')) r['capture_id'] as int};
+
+  /// 작업에서 뺀 행의 (id, 제목). 기록 화면에서 되돌릴 때 같은 제목의 행을 한꺼번에 풀려고
+  Future<List<(int, String)>> detachedRows() async => [
+        for (final r in await _db!.rawQuery('''SELECT c.id, c.title FROM captures c
+            JOIN task_state s ON s.capture_id = c.id WHERE s.detached = 1 AND c.title IS NOT NULL'''))
+          (r['id'] as int, r['title'] as String),
+      ];
 
   /// 기간 안의 모든 수집 시각 (제목 없는 행 포함). 머문 시간 추정용
   Future<List<DateTime>> captureTimes(DateTime since) async => [
@@ -252,6 +278,12 @@ class CaptureRepository {
           await _db!.rawQuery('SELECT COUNT(*) FROM captures WHERE ts >= ?', [since.millisecondsSinceEpoch])) ??
       0;
 
+  /// 가장 오래된 기록 시각 (기록이 없으면 null)
+  Future<DateTime?> oldest() async {
+    final ts = (await _db!.rawQuery('SELECT MIN(ts) AS t FROM captures')).firstOrNull?['t'] as int?;
+    return ts == null ? null : DateTime.fromMillisecondsSinceEpoch(ts);
+  }
+
   /// [since] 이후 "말해 놓은 일" 수 (todos.ts도 captures처럼 ms)
   Future<int> todoCountSince(DateTime since) async => Sqflite.firstIntValue(
           await _db!.rawQuery('SELECT COUNT(*) FROM todos WHERE ts >= ?', [since.millisecondsSinceEpoch])) ??
@@ -267,6 +299,42 @@ class CaptureRepository {
     await _db!.execute('DELETE FROM task_state WHERE capture_id NOT IN (SELECT id FROM captures)');
     await _db!.delete('task_names'); // 이름은 제목에서 나온 거라 같이 지움 (다시 만들면 됨)
     await _db!.delete('task_topics');
+    return n;
+  }
+
+  /// 이 행들의 제목 (제목 없는 행은 뺌)
+  Future<List<String>> titlesOf(List<int> ids) async {
+    if (ids.isEmpty) return [];
+    final rows = await _db!.rawQuery(
+        'SELECT title FROM captures WHERE title IS NOT NULL AND id IN (${List.filled(ids.length, '?').join(',')})', ids);
+    return [for (final r in rows) r['title'] as String];
+  }
+
+  /// 이 제목의 행이 아직 있는지
+  Future<bool> hasTitle(String title) async =>
+      (await _db!.rawQuery('SELECT 1 FROM captures WHERE title = ? LIMIT 1', [title])).isNotEmpty;
+
+  /// 열쇠(서버에 보낸 제목들을 줄바꿈으로 이은 것)에 이 줄 중 하나가 든 작업 이름 캐시를 지움
+  Future<void> dropTaskNamesWith(Set<String> lines) async {
+    if (lines.isEmpty) return;
+    for (final r in await _db!.query('task_names', columns: ['key'])) {
+      final key = r['key'] as String;
+      if (key.split('\n').any(lines.contains)) await _db!.delete('task_names', where: 'key = ?', whereArgs: [key]);
+    }
+  }
+
+  /// 이 행들과 그 벡터·이어보기 상태만 지움 (기록 화면에서 한 줄을 완전히 지우기). 지운 행 수.
+  /// 작업 이름 캐시는 그대로 둠: 열쇠가 제목 묶음이라 안 맞으면 안 쓰일 뿐
+  Future<int> deleteCaptures(List<int> ids) async {
+    var n = 0;
+    for (var at = 0; at < ids.length; at += 500) {
+      final part = ids.sublist(at, at + 500 > ids.length ? ids.length : at + 500);
+      final q = List.filled(part.length, '?').join(',');
+      n += await _db!.delete('captures', where: 'id IN ($q)', whereArgs: part);
+      // todo 벡터(task='todo')는 capture_id가 todos.id라 건드리지 않음
+      await _db!.delete('vectors', where: "task <> 'todo' AND capture_id IN ($q)", whereArgs: part);
+      await _db!.delete('task_state', where: 'capture_id IN ($q)', whereArgs: part);
+    }
     return n;
   }
 
