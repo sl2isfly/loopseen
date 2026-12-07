@@ -340,4 +340,81 @@ class TodoExtractorTest {
         assertTrue(!sig(a("과제 냈어")).closes(uyu))
         assertTrue(!sig(a("빵 먹었어")).closes(uyu))
     }
+
+    // 12-02: 상대가 "~ 제출 부탁드립니다"처럼 부탁한 일도 내 할 일로 (할 일 이름 + 부탁·바랍니다 꼴일 때만)
+    @Test
+    fun askedByOther() {
+        val s = TodoExtractor.scan(listOf(b("안녕하세요. 이번 주 금요일까지 과제 제출 부탁드립니다. 감사합니다")))
+        assertEquals(listOf("금요일까지 과제 제출해야 함"), s.hits.map { it.phrase })
+        assertTrue(s.hits.single().asked)
+        assertEquals(listOf("참가 신청서 제출해야 함"), phrases(b("참가 신청서 제출 부탁합니다")))
+        assertEquals(listOf("회비 입금해야 함"), phrases(b("회비 입금 꼭 부탁드려요~")))
+        assertEquals(listOf("과제제출해야 함"), phrases(b("과제제출 바랍니다")))
+        assertEquals(listOf("일정 확인해야 함"), phrases(b("일정 확인 부탁드립니다")))
+    }
+
+    @Test
+    fun askedButNotATask() {
+        // 인사·양해, 대상 없는 "확인", 홍보, 특정 사람을 부른 부탁, "제출"만 있는 말
+        for (t in listOf(
+            "잘 부탁드립니다", "앞으로 잘 부탁드려요", "양해 부탁드립니다", "참고 부탁드립니다", "확인 부탁드립니다",
+            "많은 참석 부탁드립니다", "민수님 보고서 제출 부탁드립니다", "과제 제출했어?", "제출 언제까지야", "제출 안 하셔도 됩니다 취소 부탁드립니다",
+        )) assertEquals(t, emptyList<String>(), phrases(b(t)))
+        // 내가 남한테 부탁한 말은 내 할 일이 아님
+        assertEquals(emptyList<String>(), phrases(a("금요일까지 과제 제출 부탁드립니다")))
+    }
+
+    @Test
+    fun askedThenMyReply() {
+        // "네 제출할게요"는 같은 일 → 하나만
+        assertEquals(listOf("보고서 제출해야 함"), phrases(b("보고서 제출 부탁드립니다"), a("네 제출할게요")))
+        // 냈다고 하면 지워짐
+        val s = TodoExtractor.scan(listOf(b("보고서 제출 부탁드립니다"), a("제출했습니다")))
+        assertTrue(s.hits.isEmpty())
+        assertEquals(listOf("보고서 제출해야 함"), s.cleared)
+    }
+
+    // 12-02 검토에서 나온 것들
+    @Test
+    fun askedNotClosedByAck() {
+        val req = b("금요일까지 과제 제출 부탁드립니다")
+        // "확인했습니다"·딴 얘기는 일을 끝낸 게 아님
+        assertEquals(1, phrases(req, a("네 확인했습니다")).size)
+        assertEquals(1, phrases(req, a("밥 먹었어요")).size)
+        // 그 일의 낱말이 있는 완료 말, 부탁 바로 뒤의 맨 완료 말은 끝낸 것
+        assertTrue(phrases(req, b("감사합니다"), a("방금 제출했습니다")).isEmpty())
+        assertTrue(phrases(req, a("넵 했습니다")).isEmpty())
+    }
+
+    @Test
+    fun askedAnswerMovesToMyBubble() {
+        val req = b("보고서 제출 부탁드립니다")
+        for (reply in listOf("네 제출할게요", "넵 제출할게요", "금요일에 제출할게요", "아직 안 했어요")) {
+            val h = TodoExtractor.scan(listOf(req, a(reply))).hits
+            assertEquals(reply, listOf("보고서 제출해야 함"), h.map { it.phrase })
+            assertEquals(reply, 1, h.single().at) // 내 대답 자리로 옮겨짐 → 부탁이 화면에 원래 있었어도 저장됨
+        }
+    }
+
+    @Test
+    fun askedEdgeCases() {
+        assertEquals(listOf("12.5까지 과제 제출해야 함"), phrases(b("12.5까지 과제 제출 부탁드립니다")))
+        assertEquals(listOf("교수님께 과제 제출해야 함"), phrases(b("교수님께 과제 제출 부탁드립니다")))
+        assertEquals(listOf("날씨 확인해야 함"), phrases(b("내일 날씨 확인 부탁드립니다")))
+        assertEquals(listOf("금요일까지 제출해야 함"), phrases(b("많이 바쁘시겠지만 금요일까지 제출 부탁드립니다")))
+        for (t in listOf(
+            "민수님! 보고서 제출 부탁드립니다", "@민수 보고서 제출 부탁드립니다", "철수한테 제출 부탁했어", "넵 확인 부탁드립니다",
+            "01012345678로 연락 부탁드립니다", "방금 자료 보내드렸습니다 확인 부탁드립니다", "지금 바로 신청하세요",
+        )) assertEquals(t, emptyList<String>(), phrases(b(t)))
+        // 계좌·전화 같은 값은 문구에 안 옮김
+        assertEquals(listOf("입금해야 함"), phrases(b("123-45-6789 입금 부탁드립니다")))
+        // 부탁·바랍니다의 다른 꼴
+        assertEquals(listOf("실습 보고서 제출해야 함"), phrases(b("실습 보고서를 제출해 주시기 바랍니다")))
+        // 부탁·바랍니다 없이 시키는 꼴("~해 주세요"·"~하셔야")은 오탐이 많아 안 잡음, 전하는 말·띄어 쓴 이름도 아님
+        for (t in listOf(
+            "오늘 안에 팀 회식 장소 투표해 주세요", "제출하셔야 하는 건 아니에요 선택이에요", "이 영상 확인하세요 진짜 웃겨요",
+            "공지에 이번 주 안에 신청 바랍니다라고 써 있더라", "지훈 님 오늘 중으로 보고서 제출 부탁드립니다",
+        )) assertEquals(t, emptyList<String>(), phrases(b(t)))
+        assertEquals(listOf("장학금 서류 스캔본 보내주기"), phrases(b("내일까지 장학금 서류 스캔본 보내주시기 부탁드립니다")))
+    }
 }

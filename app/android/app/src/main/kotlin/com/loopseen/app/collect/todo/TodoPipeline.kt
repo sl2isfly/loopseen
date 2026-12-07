@@ -73,7 +73,10 @@ class TodoPipeline(
         val req = if (j != null) TodoLlm.select(bubbles, scan.hits, fresh) else null
         var saved = 0
         val deferred = ArrayList<Hit>() // 서버 답을 기다리는 규칙 hit(실패하면 이걸 저장)
+        // 상대가 부탁했을 때 이미 저장한 일에 내가 "네 제출할게요"라고 답한 자리: 다시 저장하지 않고, 서버가 뽑아도 안 받음
+        val answered = HashSet<Int>()
         for (h in scan.hits) if (h.at in fresh) {
+            if (h.asked && bubbles[h.at].mine && h.phrase in roomSaved) { answered += h.at; continue }
             if (req != null && h.at in req.cand) { deferred += h; continue }
             if (sink.insertFrom(h.phrase, now, who)) saved++
             remember(h.phrase)
@@ -111,7 +114,7 @@ class TodoPipeline(
         if (j != null && req != null) {
             // 이 화면에서 이미 지워지거나 상대가 가져간 hit 자리, 완료 말 → 서버가 뽑아도 저장 안 함
             val gone = scan.cleared.toSet() + scan.taken
-            val blocked = scan.hits.filter { it.phrase in gone }.map { it.at }.toSet()
+            val blocked = scan.hits.filter { it.phrase in gone }.map { it.at }.toSet() + answered
             val dones = scan.dones
             val myGen = gen
             lastDebug += " llm?${req.cand.size}"

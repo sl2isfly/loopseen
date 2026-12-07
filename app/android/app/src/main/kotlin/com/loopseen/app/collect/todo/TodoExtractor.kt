@@ -7,8 +7,11 @@ interface TodoModel { fun classify(text: String): FloatArray }
 /** 화면에 보이는 말풍선 하나. mine = 내가 보낸 것(오른쪽). */
 data class Bubble(val mine: Boolean, val text: String)
 
-/** at = 신호가 든 내 말풍선 인덱스. common = 자/먹/씻 같은 흔한 말(빼지 않고 잡되 표시만). */
-data class Hit(val phrase: String, val at: Int, val common: Boolean)
+/**
+ * at = 신호가 든 말풍선 인덱스(보통 내 말풍선). common = 자/먹/씻 같은 흔한 말(빼지 않고 잡되 표시만).
+ * asked = 상대가 "~ 제출 부탁드립니다"처럼 부탁한 일(at이 상대 말풍선). 문구만 남기고 상대 말 원문은 안 남김.
+ */
+data class Hit(val phrase: String, val at: Int, val common: Boolean, val asked: Boolean = false)
 
 /**
  * 완료 신호 하나(at = 내 말풍선 인덱스). 낱말은 메모리에서만 쓰고 저장·로그 안 함(toString에도 안 나옴).
@@ -83,11 +86,114 @@ private val OTHER_STEM = mapOf(
     "보냈" to "보내", "올렸" to "올려", "끝냈" to "끝내", "받았" to "받아", "가능하" to "확인해",
     "했" to "해", "냈" to "내", "샀" to "사", "갔" to "가", "봤" to "봐", "썼" to "써",
 )
+// ---- 상대가 부탁한 일 (12-02): "금요일까지 과제 제출 부탁드립니다" → 내 할 일 "금요일까지 과제 제출해야 함" ----
+// "제출"만으로 잡으면 "제출했어"·"제출 언제야"까지 걸려서, 할 일 이름 + 부탁하는 꼴이 같이 있을 때만.
+// "잘 부탁드립니다"(인사)·"양해/참고/이해 부탁드립니다"는 할 일 이름이 아니라 안 걸림.
+private const val ASK_NOUNS =
+    "제출|회신|답장|답변|참석|참여|작성|입금|송금|납부|신청|등록|투표|검토|수정|준비|예약|결제|반납|업로드|첨부|공유|전달|발송|연락|서명|취합|정리|보고|확인"
+private const val ASK_ADV = "(?:(?:꼭|좀|다시|한\\s?번|빠르게|미리)\\s*)*"
+/** 할 일 이름과 부탁 사이에 끼는 마감 말: "신청 이번 주 금요일까지 부탁드려요" */
+private const val ASK_WHEN = "(?:(?:이번|다음|오늘|내일|모레|주|달|\\S+요일|\\S+까지|\\S+안에|\\S+내로|\\S+중으로)\\s*)*"
+/** 부탁하는 말만: "부탁했어"·"부탁받았어"처럼 남 얘기를 전하는 꼴은 아님 */
+private const val ASK_BUTAK =
+    "부탁(?:드립니다|드립니당|드려요|드려용|드릴게요|드리겠습니다|드려도|드림|합니다|합니당|해요|해용|해|함)?(?![가-힣])"
+private const val ASK_TAIL = "(?:$ASK_BUTAK|(?:바랍니다|바라요|바랍니당|바래요)(?![가-힣]))" // "바랍니다라고 써 있더라"(전하는 말)는 아님
+/** 할 일 이름 + 동사 꼴: "제출해 주시기 바랍니다"·"납부하길 바라요"·"신청을 완료하시기 바랍니다" */
+private const val ASK_LINK = "(?:(?:을|를)?\\s?완료)?(?:해\\s?주시[기길]|해\\s?주[기길]|하시[기길]|하[기길])"
+// "투표해 주세요"·"입금하셔야 합니다"·"확인하세요"처럼 부탁·바랍니다 없이 시키는 꼴은 뺌 (12-02 보류 평가: 이 꼴에서 할 일 15개 중 3개를 잡고
+// 오탐 9개 중 7개가 나옴 — "제출하셔야 하는 건 아니에요", "이 영상 확인하세요 진짜 웃겨요", 이름 부른 "도윤이는 … 입금하세요").
+private val ASK = Regex(
+    "($ASK_NOUNS)(?:(?:을|를|도|은|는)?\\s*$ASK_WHEN$ASK_ADV$ASK_TAIL|\\s?$ASK_LINK\\s*$ASK_ADV$ASK_TAIL)",
+)
+private val ASK_BUTAK_TOKEN = Regex("^$ASK_BUTAK")
+/** 대상이 있어야만 할 일로 보는 약한 이름: "확인 부탁드립니다"만으론 뭘 하라는지 모름("일정 확인 부탁드립니다"는 잡음). */
+private val ASK_WEAK = setOf("확인", "공유", "전달", "정리", "준비", "수정", "검토", "보고", "연락", "참여")
+/** 여럿에게 뿌리는 홍보 말("많은 참석 부탁드립니다"·"지금 바로 신청하세요")은 내 할 일이 아님. */
+private val ASK_PROMO = Regex("많은|널리|주변에|지인|지금\\s?바로|선착순|이벤트|할인|무료")
+/** 특정 사람을 불러서 하는 부탁("민수님 제출 부탁드립니다"·"@민수 …")은 누구 일인지 몰라서 뺌. "교수님께 제출"은 받는 사람이라 안 뺌. */
+private val ASK_NAMED = Regex("^.+(님|씨)(이|은|는|도)?$")
+private val ASK_NOT_NAME = setOf("날씨", "글씨", "솜씨", "말씨", "마음씨", "손님")
+private fun isCall(tk: String): Boolean =
+    tk.startsWith("@") || tk == "님" || tk == "씨" || (ASK_NAMED.matches(tk) && tk !in ASK_NOT_NAME) // "지훈 님"처럼 띄어 쓴 것도
+private val ASK_DROP = setOf("안녕하세요", "혹시", "꼭", "반드시", "모두", "다들", "각자", "여러분", "이번", "다음", "주", "달", "번", "그럼", "그리고", "또한", "아울러")
+/** 한 말풍선에 마침표 없이 이어 쓴 앞 문장의 끝: "자료 보내드렸습니다 확인 부탁드립니다"에서 대상은 그 뒤부터만 봄. */
+private val ASK_CLAUSE_END = Regex("(니다|어요|아요|해요|세요|네요|군요|예요|에요|했어|했음|됐어|됐음|지만|는데|니까|므로|라서)$")
+/** 전화·계좌·메일·주소 같은 값은 문구에 옮기지 않음(상대 말에서 온 낱말이라 더 조심). */
+private val ASK_SECRET = Regex("\\d{4,}|\\d+-\\d+|@|https?:|www\\.|\\.(com|net|kr|co)")
+/** "보내주시길 부탁드립니다"·"읽어오기 부탁해요": 부탁 바로 앞의 동사 이름꼴 */
+private val ASK_GIVE = Regex("^(.+)주(시길|시기|길|기)$")
+private val ASK_GIVE_ALONE = setOf("주시길", "주시기", "주길", "주기")
+private val ASK_GI = Regex("^.*(오|가|하|내|쓰|읽|적|올리|보내|챙기|찍)기$")
+private val ASK_ADV_TOKENS = setOf("꼭", "좀", "다시", "한번", "미리", "빠르게")
+
+/** 부탁 앞의 대상·마감 낱말: 앞 문장은 떼고, 가까운 셋까지만("이번 주 금요일까지 과제" → "금요일까지 과제"). 누굴 부른 말이면 null. */
+private fun askedObject(tokens: List<String>): List<String>? {
+    val cut = tokens.indexOfLast { ASK_CLAUSE_END.containsMatchIn(it) }
+    val toks = tokens.drop(cut + 1)
+    if (toks.any { isCall(it) }) return null
+    return clean(toks).takeLast(3).filter { it !in ASK_DROP && it.length > 1 && !ASK_SECRET.containsMatchIn(it) }
+}
+
+/** 상대 말풍선에서 부탁한 일의 문구. 없으면 null. */
+private fun askedPhrase(text: String): Pair<String, Boolean>? {
+    // 마침표·느낌표 뒤에 빈칸이 있을 때만 문장을 나눔("12.5까지"는 안 나눔)
+    val sents = text.split(Regex("(?<=[.!?？])\\s+|\\n+")).filter { it.isNotBlank() }
+    for ((n, sent) in sents.withIndex()) {
+        if (CANCEL.containsMatchIn(sent) || ASK_PROMO.containsMatchIn(sent)) continue
+        // "민수님! 보고서 제출 부탁드립니다": 앞 문장이 이름만 부른 것이면 그 사람한테 한 말
+        if (sents.take(n).any { s -> tokenize(s).let { it.size == 1 && isCall(it[0]) } }) continue
+        val m = ASK.find(sent)
+        if (m != null) {
+            val noun = m.groupValues[1]
+            val head = sent.substring(0, m.range.first)
+            val glued = head.isNotEmpty() && !head.last().isWhitespace()
+            val toks = tokenize(head)
+            val prefix = if (glued && toks.isNotEmpty()) toks.last() else ""
+            if (ASK_SECRET.containsMatchIn(prefix)) continue
+            val prev = askedObject(if (glued && toks.isNotEmpty()) toks.dropLast(1) else toks) ?: continue
+            if (noun in ASK_WEAK && prev.isEmpty() && prefix.isEmpty()) continue
+            return build(prev, prefix + noun, "해")
+        }
+        // 할 일 이름 없이 동사로 부탁한 것: "스캔본 보내주시길 부탁드립니다" → "스캔본 보내주기"
+        val toks = tokenize(sent)
+        val k = toks.indexOfFirst { ASK_BUTAK_TOKEN.containsMatchIn(it) }
+        if (k < 1) continue
+        var j = k - 1
+        while (j > 0 && toks[j] in ASK_ADV_TOKENS) j--
+        val v = toks[j]
+        val g = ASK_GIVE.find(v)
+        val verb = when {
+            g != null -> g.groupValues[1] + "주기"
+            v in ASK_GIVE_ALONE && j > 0 -> { j--; toks[j] + " 주기" }
+            ASK_GI.matches(v) -> v
+            else -> null
+        } ?: continue
+        val prev = askedObject(toks.subList(0, j)) ?: continue
+        if (prev.isEmpty()) continue // "알려주기 부탁"만으론 뭘 하라는지 모름
+        return fit(prev + verb) to false
+    }
+    return null
+}
+
+/** 할 일 문구의 동사 낱말: "과제 제출해야 함" → "제출해야". 내 대답이 부탁받은 일과 같은 일인지 볼 때. */
+private fun taskWord(phrase: String): String = phrase.removeSuffix(" 함").substringAfterLast(' ')
+
+/** 내 완료 말에서 무슨 일인지 말하는 낱말: "방금 제출했습니다" → [제출], "네 확인했습니다" → [확인], "넵 했습니다" → []. */
+private fun doneWords(text: String): List<String> {
+    val out = ArrayList<String>()
+    for (tk in clean(doneTokens(text))) {
+        val at = DONE_STEM.find(tk)?.range?.first ?: DONE_WORD.find(tk)?.range?.first
+        if (at != null && isDoneToken(tk)) { if (at >= 2) out += tk.substring(0, at) }
+        else if (tk !in DONE_ADVERB) out += tk // 한 글자 낱말("빵")도 넣음: 빼면 "빵 먹었어"가 낱말 없는 완료 말이 됨
+    }
+    return out
+}
+
 private val FILLERS = setOf(
     "아", "맞다", "아맞다", "맞네", "나", "내가", "나는", "난", "나도", "이따", "이따가", "있다가", "낼", "내일", "오늘",
     "지금", "근데", "그리고", "어", "음", "헐", "아니", "일단", "좀", "그냥", "진짜", "완전", "이제", "먼저", "다시",
     "그거", "이거", "그건", "이건", "저거", "그것", "이것", "아직", "곧", "미리", "빨리", "얼른", "바로", "또", "나중에",
-    "헉", "와", "오", "웅", "응", "넹", "네", "ㅇㅇ", "ㅇㅋ", "ㅇ", "말고", "몰라", "오케이", "알겠쪄", "알겠어", "알았어", "그럼", "대박", "맞아", "안에", "아니야",
+    "헉", "와", "오", "웅", "응", "넹", "네", "넵", "넴", "옙", "예", "네네", "ㅇㅇ", "ㅇㅋ", "ㅇ", "말고", "몰라", "오케이", "알겠쪄", "알겠어", "알았어", "그럼", "대박", "맞아", "안에", "아니야",
 )
 /** 때를 가리키는 말. 이게 있어야 "~해야지"·"~함"을 할 일로 본다(없으면 그냥 다짐·사실 말). */
 private val TIME_WORDS = setOf(
@@ -281,7 +387,16 @@ private fun fromOther(bubbles: List<Bubble>, i: Int): Pair<String, Boolean>? {
  */
 private fun clearDone(hits: MutableList<Hit>, bubbles: List<Bubble>, i: Int): List<Pair<String, Boolean>> {
     val (runStart, ctx) = doneContext(bubbles, i)
-    val gone = hits.filter { h -> h.at >= runStart || mentionsIn(h.phrase, ctx) }
+    val mine = doneWords(bubbles[i].text)
+    val gone = hits.filter { h ->
+        if (h.asked && !bubbles[h.at].mine) {
+            // 부탁받은 일(아직 내가 답하지 않은 것): 바로 앞 상대 말의 낱말은 늘 문구와 겹치므로 안 봄.
+            // "네 확인했습니다"가 일을 끝낸 게 되지 않게, 내 완료 말에 그 일의 낱말이 있거나("제출했습니다")
+            // 낱말 없는 완료 말("넵 했습니다")이 부탁 바로 뒤일 때만 지움
+            mine.any { w -> if (w.length == 1) w in h.phrase.split(" ") else h.phrase.contains(w) } ||
+                (mine.isEmpty() && h.at == runStart - 1)
+        } else h.at >= runStart || mentionsIn(h.phrase, ctx)
+    }
     hits.removeAll(gone)
     return gone.map { it.phrase to !mentionsIn(it.phrase, ctx) }
 }
@@ -297,8 +412,10 @@ private fun doneContext(bubbles: List<Bubble>, i: Int): Pair<Int, List<String>> 
 private fun mentionsIn(phrase: String, ctx: List<String>): Boolean = ctx.any { w -> w != "해야" && phrase.contains(w) }
 
 private fun doneSig(bubbles: List<Bubble>, i: Int): DoneSig {
-    val own = clean(doneTokens(bubbles[i].text)).filter { !isDoneToken(it) && it !in DONE_ADVERB }
-    return DoneSig(i, doneContext(bubbles, i).second, own)
+    // 완료 동사에 붙은 일 이름도 제 낱말로("제출했습니다" → 제출, "확인했습니다" → 확인):
+    // 없으면 "네 확인했습니다"가 맨 완료 말로 쳐져 화면 밖의 다른 할 일을 닫았음 (12-02)
+    val own = doneWords(bubbles[i].text)
+    return DoneSig(i, doneContext(bubbles, i).second + own.filter { it.length >= 2 }, own)
 }
 
 /** 모델이 본 말로 만드는 할 일 문구: 낱말을 앞에서부터 덜어 PHRASE_MAX 안으로(build와 같은 방식). */
@@ -355,8 +472,27 @@ object TodoExtractor {
         val taken = ArrayList<String>(); val takenAt = ArrayList<Int>()
         val dones = ArrayList<DoneSig>()
         val why = StringBuilder()
+        // 내 말풍선(i)에서 나온 문구가 상대가 부탁한 일과 같은 일이면("네 제출할게요"·"아직 안 했어요"), 새로 넣지 않고
+        // 그 일을 내 대답 자리로 옮김: 같은 일이 두 번 안 잡히고, 부탁이 화면에 원래 있던 것이어도 내 대답이 새 말풍선이면 저장됨
+        fun answersAsked(phrase: String, i: Int, viaOther: Boolean): Boolean {
+            val other = (i - 1 downTo 0).firstOrNull { !bubbles[it].mine }
+            val bare = !phrase.removeSuffix(" 함").contains(' ')
+            val k = hits.indexOfLast { h ->
+                h.asked && (taskWord(h.phrase) == taskWord(phrase) || (h.at == other && (viaOther || bare)))
+            }
+            if (k < 0) return false
+            hits[k] = hits[k].copy(at = i)
+            return true
+        }
         for ((i, b) in bubbles.withIndex()) {
-            if (!b.mine) continue
+            var viaOther = false
+            if (!b.mine) {
+                // 상대가 부탁한 일. 원문에서 대상·마감·할 일 이름만 떼어 문구로
+                askedPhrase(b.text)?.let { (phrase, common) ->
+                    if (hits.none { it.phrase == phrase }) { hits.add(Hit(phrase, i, common, asked = true)); why.append("${i}A ") }
+                }
+                continue
+            }
             val t = b.text.trim()
             if (t.isEmpty()) { why.append("${i}_ "); continue }
             if (REGRET.containsMatchIn(t) || CANCEL.containsMatchIn(t)) { why.append("${i}R "); continue }
@@ -402,7 +538,7 @@ object TodoExtractor {
                     val words = clean(tokenize(t))
                     var common = false
                     val phrase: String? = if (words.isEmpty()) {
-                        fromOther(bubbles, i)?.also { common = it.second }?.first
+                        fromOther(bubbles, i)?.also { common = it.second; viaOther = true }?.first
                     } else {
                         val last = words.last()
                         val pv = words.dropLast(1)
@@ -411,7 +547,7 @@ object TodoExtractor {
                         val ya = last.lastIndexOf("야")
                         if (last.endsWith("야") || MUST_AHEAD.containsMatchIn(last) || (ya >= 1 && last.length - ya <= 3)) {
                             val stem = last.substring(0, ya)
-                            if (pv.isEmpty() && stem in LIGHT) fromOther(bubbles, i)?.also { common = it.second }?.first
+                            if (pv.isEmpty() && stem in LIGHT) fromOther(bubbles, i)?.also { common = it.second; viaOther = true }?.first
                             else build(pv, stem, "").also { common = it.second }.first
                         } else fit(words)
                     }
@@ -420,6 +556,7 @@ object TodoExtractor {
                         taken += phrase; takenAt += i + 1
                         why.append("${i}T "); continue
                     }
+                    if (answersAsked(phrase, i, viaOther)) { why.append("${i}U "); continue }
                     hits.add(Hit(phrase, i, common))
                     why.append("${i}M ")
                 } else if (p[1] >= ADD_DONE && p[1] == mx) {
@@ -436,6 +573,7 @@ object TodoExtractor {
             val built = (if (noun != null) {
                 build(noun, sig.prefix, sig.stem)
             } else if ((prev.isEmpty() || onlyTime) && (sig.prefix + sig.stem) in LIGHT) {
+                viaOther = true
                 fromOther(bubbles, i)
             } else {
                 build(prev, sig.prefix, sig.stem)
@@ -451,6 +589,7 @@ object TodoExtractor {
                 taken += built.first; takenAt += i + 1
                 why.append("${i}T "); continue
             }
+            if (answersAsked(built.first, i, viaOther)) { why.append("${i}U "); continue }
             hits.add(Hit(built.first, i, built.second))
             why.append("${i}H ")
         }

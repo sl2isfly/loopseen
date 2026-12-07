@@ -68,6 +68,32 @@ class TodoPipelineTest {
         assertEquals(listOf<String?>("동아리방", null), whos)
     }
 
+    // 12-02: 상대가 새로 보낸 "~ 제출 부탁드립니다"도 저장됨 (화면에 원래 있던 것은 기준선이라 저장 안 함)
+    @Test fun askedByOtherSaved() {
+        val s = FakeSink(); val p = TodoPipeline(s)
+        val req = false to "금요일까지 과제 제출 부탁드립니다"
+        p.onChatScreen(screen(a), W, 1000)
+        assertEquals(1, p.onChatScreen(screen(a, req), W, 2000))
+        assertEquals(listOf("금요일까지 과제 제출해야 함"), s.inserted)
+        val s2 = FakeSink()
+        assertEquals(0, TodoPipeline(s2).onChatScreen(screen(a, req), W, 1000))
+    }
+
+    // 12-02: 부탁이 방에 들어왔을 때 이미 화면에 있었으면(기준선) 내 대답이 올 때 저장하고, 부탁 때 저장했으면 대답 땐 다시 안 함
+    @Test fun askedAnswerSavedOnce() {
+        val req = false to "금요일까지 과제 제출 부탁드립니다"
+        val reply = true to "네 제출할게요"
+        val s = FakeSink(); val p = TodoPipeline(s)
+        p.onChatScreen(screen(a, req), W, 1000)
+        assertEquals(1, p.onChatScreen(screen(a, req, reply), W, 2000))
+        assertEquals(listOf("금요일까지 과제 제출해야 함"), s.inserted)
+        val s2 = FakeSink(); val p2 = TodoPipeline(s2)
+        p2.onChatScreen(screen(a), W, 1000)
+        p2.onChatScreen(screen(a, req), W, 2000)
+        assertEquals(0, p2.onChatScreen(screen(a, req, reply), W, 3000))
+        assertEquals(listOf("금요일까지 과제 제출해야 함"), s2.inserted)
+    }
+
     @Test fun doneSignalMarks() {
         val s = FakeSink(); val p = TodoPipeline(s)
         p.onChatScreen(screen(a), W, 1000)
