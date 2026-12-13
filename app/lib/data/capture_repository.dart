@@ -13,6 +13,7 @@ abstract final class Use {
   static const snooze = 'snooze';
   static const dismiss = 'dismiss';
   static const todoDone = 'todo_done';
+  static const recOpen = 'rec_open'; // 추천(예전에 본 관련 기록)을 눌러 원래 앱에 감
 }
 
 /// Kotlin 수집기가 쓰는 DB를 같이 연다.
@@ -233,10 +234,35 @@ class CaptureRepository {
 
   /// 작업 묶기 입력: 제목·작성자·도메인과 검색용 벡터가 있는 행 (오래된 것부터)
   Future<List<Map<String, Object?>>> clusterRows({DateTime? since}) => _db!.rawQuery('''
-      SELECT c.id, c.ts, c.pkg, c.title, c.author, c.domain, c.summary, v.vec
+      SELECT c.id, c.ts, c.seen_until, c.pkg, c.title, c.author, c.domain, c.summary, v.vec
       FROM captures c JOIN vectors v ON v.capture_id = c.id AND v.task = 'retrievalDocument'
       WHERE c.title IS NOT NULL AND c.ts >= ?
       ORDER BY c.ts''', [since?.millisecondsSinceEpoch ?? 0]);
+
+  /// 추천 후보: [before]보다 전에 [pkgs] 앱에서 본 행 (벡터 없이, 오래된 것부터).
+  /// off = 1: 치웠거나 작업에서 뺀 행 (그 제목은 추천에서 뺌 — 같은 제목의 다른 행이 남아 있어도)
+  Future<List<Map<String, Object?>>> recRows(DateTime before, List<String> pkgs) => _db!.rawQuery('''
+      SELECT c.id, c.ts, c.pkg, c.title, c.author, c.domain, c.summary, c.url,
+        CASE WHEN COALESCE(s.dismissed, 0) != 0 OR COALESCE(s.detached, 0) != 0 THEN 1 ELSE 0 END AS off
+      FROM captures c LEFT JOIN task_state s ON s.capture_id = c.id
+      WHERE c.title IS NOT NULL AND c.ts < ? AND c.pkg IN (${List.filled(pkgs.length, '?').join(',')})
+      ORDER BY c.ts''', [before.millisecondsSinceEpoch, ...pkgs]);
+
+  /// 이 행들의 검색용 벡터 (없는 행은 빠짐)
+  Future<Map<int, Uint8List>> vectorsOf(List<int> ids) async {
+    final out = <int, Uint8List>{};
+    for (var at = 0; at < ids.length; at += 500) {
+      final part = ids.sublist(at, at + 500 > ids.length ? ids.length : at + 500);
+      final rows = await _db!.rawQuery(
+          "SELECT capture_id, vec FROM vectors WHERE task = 'retrievalDocument' "
+          'AND capture_id IN (${List.filled(part.length, '?').join(',')})',
+          part);
+      for (final r in rows) {
+        out[r['capture_id'] as int] = r['vec'] as Uint8List;
+      }
+    }
+    return out;
+  }
 
   /// 이 행들 중 가장 최근에 저장된 브라우저 주소 (없으면 null)
   Future<String?> latestUrl(List<int> ids) async {

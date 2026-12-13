@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+
 import '../data/capture_repository.dart';
 import 'clustering.dart';
+import 'recommend.dart';
 import 'task_namer.dart';
 import 'task_topics.dart';
 import 'title_clean.dart';
@@ -41,6 +44,13 @@ class Unfinished {
   Unfinished(this.task, this.signals, this.score, this.snoozedUntil);
 }
 
+/// 추천 한 줄: 예전에 찾아본 기록과, 그게 이어지는 지금 작업
+class TaskRec {
+  final Rec rec;
+  final TaskGroup task;
+  const TaskRec(this.rec, this.task);
+}
+
 /// 홈 화면 데이터. 숫자는 모두 같은 행들에서 계산.
 class HomeData {
   final List<Unfinished> unfinished; // 점수순, 나중에·치운 것 제외
@@ -68,6 +78,19 @@ class TaskService {
 
   static const window = Duration(days: 14);
   static const maxFeed = 2000;
+
+  // 설정 스위치 (app_prefs, 값이 '0'이면 끔 — 둘 다 기본 켬)
+  static const prefMeasured = 'score_measured'; // 하다 만 일을 실제로 본 시간으로 고름 (끄면 예전 어림)
+  static const prefRecommend = 'recommend'; // 예전에 찾아본 관련 기록 추천
+  static const recTasks = 10; // 홈에서 추천을 찾아보는 작업 수 (점수 높은 것부터)
+  static const recShown = 3; // 홈에 보이는 추천 수
+
+  Future<bool> prefOn(String key) async => await repo.pref(key) != '0';
+  Future<void> setPrefOn(String key, bool on) => repo.setPref(key, on ? '1' : '0');
+  Future<UnfinishedConfig> _scoreCfg() async => cfg.withMeasured(await prefOn(prefMeasured));
+
+  List<RecDoc>? _recPool; // 추천 후보 (예전에 찾아본 것, 평균 뺀 벡터). 기록이 바뀌면 다시 만듦
+  int _recGen = -1;
 
   // 묶기는 제목이 쌓일수록 오래 걸려서 검색할 때마다 다시 하지 않고 잠깐 재사용
   static const _fresh = Duration(minutes: 5);
@@ -189,6 +212,7 @@ class TaskService {
     final now = DateTime.now();
     final times = await repo.captureTimes(now.subtract(window));
     final states = await repo.taskStates();
+    final cfg = await _scoreCfg();
     final unfinished = <Unfinished>[], snoozed = <Unfinished>[];
     for (final g in groups) {
       final ids = g.ids;
@@ -204,6 +228,19 @@ class TaskService {
     }
     unfinished.sort((a, b) => b.score.compareTo(a.score));
     snoozed.sort((a, b) => a.snoozedUntil!.compareTo(b.snoozedUntil!));
+    if (kDebugMode) {
+      // 점수 방식 둘을 개수로 비교 (잰 시간 가중치는 실데이터로 아직 못 맞춤): 잰 값이 있는 작업 수도 같이
+      final other = cfg.withMeasured(!cfg.measured);
+      var alt = 0, timed = 0;
+      for (final g in groups) {
+        if (g.ids.every((id) => states[id]?.$2 ?? false)) continue;
+        if (signalsFor(g.items, times, cfg: cfg.withMeasured(true)).timed > Duration.zero) timed++;
+        final sc = unfinishedScore(signalsFor(g.items, times, cfg: other), now, cfg: other);
+        if (sc != null && sc >= other.threshold) alt++;
+      }
+      debugPrint('home: groups=${groups.length} timed=$timed unfinished(${cfg.measured ? 'measured' : 'old'})='
+          '${unfinished.length + snoozed.length} other=$alt');
+    }
     final today = DateTime(now.year, now.month, now.day);
     final weekAgo = now.subtract(const Duration(days: 7));
     return HomeData(
@@ -218,8 +255,67 @@ class TaskService {
   /// 검색 결과에서 작업 상세로 갈 때: 홈 목록에 없는 작업도 같은 신호로 계산
   Future<Unfinished> detailOf(TaskGroup g) async {
     final now = DateTime.now();
+    final cfg = await _scoreCfg();
     final s = signalsFor(g.items, await repo.captureTimes(now.subtract(window)), cfg: cfg);
     return Unfinished(g, s, unfinishedScore(s, now, cfg: cfg) ?? 0, null);
+  }
+
+  /// 추천: [tasks](점수순)와 뜻이 가까운, 묶기 범위(14일)보다 전에 찾아본 내 기록. 기기 안에서만 고름.
+  /// 여러 작업의 추천을 점수순으로 섞어 [limit]개 (같은 기록은 한 번만). 설정에서 끄면 빈 목록
+  Future<List<TaskRec>> recommend(Iterable<TaskGroup> tasks, {int limit = recShown}) async {
+    if (!await prefOn(prefRecommend)) return const [];
+    await loadSought();
+    final items = _items;
+    if (items == null) return const [];
+    final gen = _gen;
+    var pool = _recPool;
+    if (pool == null || _recGen != gen) {
+      // 벡터 없이 먼저 추리고(옛 기록 대부분은 피드), 남은 것만 벡터를 읽음
+      final rows = await repo.recRows(DateTime.now().subtract(window), soughtApps);
+      final skip = {for (final i in items) i.title, for (final i in _off) i.title};
+      final picked = pickRecRows(rows, skip: skip).values.toList();
+      final vecs = await repo.vectorsOf([for (final r in picked) r['id'] as int]);
+      if (kDebugMode) debugPrint('recommend: rows=${rows.length} picked=${picked.length} vectors=${vecs.length}');
+      pool = buildRecPool(picked, (r) {
+        final b = vecs[r['id'] as int];
+        return b == null ? null : decodeVec(b);
+      }, _means, skip: skip);
+      if (gen != _gen) return const []; // 그 사이 기록이 바뀜: 다음 호출에서 다시
+      _recPool = pool;
+      _recGen = gen;
+    }
+    final all = <TaskRec>[];
+    var n = 0;
+    for (final t in tasks.take(recTasks)) {
+      n++;
+      for (final r in recommendFor(t.items, pool, _means)) {
+        all.add(TaskRec(r, t));
+      }
+    }
+    final out = mixRecs(all, limit);
+    // 개수만 (제목 안 찍음): 추천이 안 뜰 때 후보가 없는 건지 맞는 게 없는 건지 가리려고
+    if (kDebugMode) debugPrint('recommend: pool=${pool.length} tasks=$n found=${all.length} shown=${out.length}');
+    return out;
+  }
+
+  /// 여러 작업의 추천을 섞기: 점수순으로, 먼저 작업마다 하나씩(한 작업·한 채널 것만 줄줄이 뜨지 않게), 모자라면 나머지로 채움
+  static List<TaskRec> mixRecs(List<TaskRec> all, int limit) {
+    final sorted = [...all]..sort((a, b) => b.rec.score.compareTo(a.rec.score));
+    final seen = <int>{}, used = <TaskGroup>{}, out = <TaskRec>[], rest = <TaskRec>[];
+    for (final r in sorted) {
+      if (seen.contains(r.rec.doc.id)) continue;
+      if (used.add(r.task)) {
+        seen.add(r.rec.doc.id);
+        out.add(r);
+      } else {
+        rest.add(r);
+      }
+    }
+    for (final r in rest) {
+      if (out.length >= limit) break;
+      if (seen.add(r.rec.doc.id)) out.add(r);
+    }
+    return out.length > limit ? out.sublist(0, limit) : out;
   }
 
   /// 이름 없는 작업에 서버 이름을 받아 붙임 (설정에서 켰을 때만). 새로 붙은 수

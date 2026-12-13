@@ -66,6 +66,8 @@ class ClusterItem {
   final String? domain;
   final List<double> vec; // 정규화된 clustering 벡터
   final List<DateTime> seen; // ids와 같은 순서로 본 시각들
+  // seen과 같은 순서로, 그 화면을 마지막으로 본 시각 (captures.seen_until). 모르는 행(11-29 전, 가져온 옛 기록)은 null
+  final List<DateTime?> until;
   String? summary; // 가장 최근 행의 요약 (유튜브는 "11분 5초 중 8분 55초")
 
   ClusterItem({
@@ -77,8 +79,10 @@ class ClusterItem {
     this.domain,
     required this.vec,
     List<DateTime>? seen,
+    List<DateTime?>? until,
     this.summary,
-  }) : seen = seen ?? [first];
+  })  : seen = seen ?? [first],
+        until = until ?? List<DateTime?>.filled((seen ?? [first]).length, null, growable: true);
 
   DateTime get last => seen.reduce((a, b) => a.isAfter(b) ? a : b);
 }
@@ -359,10 +363,13 @@ List<ClusterItem> buildClusterItems(List<Map<String, Object?>> rows, List<double
   for (final r in rows) {
     final title = cleanTitle(r['title'] as String);
     final ts = DateTime.fromMillisecondsSinceEpoch(r['ts'] as int);
+    final su = r['seen_until'] as int?;
+    final until = su == null ? null : DateTime.fromMillisecondsSinceEpoch(su);
     final hit = byTitle[title];
     if (hit != null) {
       hit.ids.add(r['id'] as int);
       hit.seen.add(ts);
+      hit.until.add(until);
       hit.summary = (r['summary'] as String?) ?? hit.summary; // 행이 시간순이라 마지막 것이 최신
       continue;
     }
@@ -375,6 +382,7 @@ List<ClusterItem> buildClusterItems(List<Map<String, Object?>> rows, List<double
       domain: r['domain'] as String?,
       vec: vecOf(r),
       seen: [ts],
+      until: [until],
       summary: r['summary'] as String?,
     );
   }
@@ -410,7 +418,8 @@ List<ClusterItem> mergeTruncated(List<ClusterItem> items) {
         final last = short.last.isAfter(cur.last);
         replaced[long] = ClusterItem(
           ids: [...cur.ids, ...short.ids], first: first, pkg: cur.pkg, title: cur.title, author: cur.author,
-          domain: cur.domain, vec: cur.vec, seen: seen, summary: last ? (short.summary ?? cur.summary) : cur.summary);
+          domain: cur.domain, vec: cur.vec, seen: seen, until: [...cur.until, ...short.until],
+          summary: last ? (short.summary ?? cur.summary) : cur.summary);
         gone.add(list[s]);
         break;
       }

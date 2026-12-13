@@ -40,6 +40,7 @@ String? useSummary(Map<String, int> c) {
   return [
     '검색 ${n(Use.search)}번(결과 연 것 ${n(Use.searchOpen)})',
     '열기 ${n(Use.open)}',
+    '추천 열기 ${n(Use.recOpen)}',
     '나중에 ${n(Use.snooze)}',
     '치우기 ${n(Use.dismiss)}',
     '할 일 했음 ${n(Use.todoDone)}',
@@ -65,6 +66,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _remind = true;
   bool _naming = false;
   bool _expandOn = false;
+  bool _recOn = true; // 추천 (예전에 찾아본 관련 기록)
+  bool _measured = true; // 하다 만 일을 실제로 본 시간으로 고름
   bool _todoOn = false;
   bool _igTodoOn = false;
   bool _todoWhoOn = false;
@@ -122,8 +125,12 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final useAll = await widget.repo.useCounts(DateTime.fromMillisecondsSinceEpoch(0));
     final useStart = await widget.repo.useStart();
     final oldest = await widget.repo.oldest();
+    final recOn = await widget.tasks.prefOn(TaskService.prefRecommend);
+    final measured = await widget.tasks.prefOn(TaskService.prefMeasured);
     if (mounted) {
       setState(() {
+        _recOn = recOn;
+        _measured = measured;
         _oldest = oldest;
         _use7 = use7;
         _useAll = useAll;
@@ -312,13 +319,58 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                       Text('하다 만 일 하루 한 번', style: T.body),
                       const SizedBox(height: 3),
                       Text('저녁 8시쯤, 어제·오늘 여러 번 들여다본 문서나 보다 만 영상 하나를 알려 줘요. '
-                          '같은 건 일주일에 한 번만, 치우거나 나중에로 미룬 건 빼요. 이 폰 안에서만 골라요.',
+                          '같은 건 일주일에 한 번만, 치우거나 나중에로 미룬 것·작업에서 뺀 건 빼요. 이 폰 안에서만 골라요.',
                           style: T.meta),
                     ]),
                   ),
                   _switch(_remind, (v) async {
                     await NativeBridge.setRemindDaily(v);
                     setState(() => _remind = v);
+                  }),
+                ]),
+              ),
+            ],
+          ),
+          const SizedBox(height: T.gap),
+          Panel(
+            title: '이어보기',
+            children: [
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('예전에 본 관련 기록 추천', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                          '홈에서 이어볼 일과 뜻이 가까운, ${TaskService.window.inDays}일보다 전에 찾아본 내 기록을 ${TaskService.recShown}개까지 보여 줘요. '
+                          '밖에서 가져오는 게 아니라 이 폰에 쌓인 기록 안에서만, 이 폰 안에서 골라요(서버 안 씀).',
+                          style: T.meta),
+                    ]),
+                  ),
+                  _switch(_recOn, (v) async {
+                    await widget.tasks.setPrefOn(TaskService.prefRecommend, v);
+                    if (mounted) setState(() => _recOn = v);
+                  }),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              RowCard(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('실제로 본 시간으로 고르기', style: T.body),
+                      const SizedBox(height: 3),
+                      Text(
+                          '켜면 화면을 실제로 본 시간을 재서, 오래 봤거나 다시 온 것만 하다 만 일로 올려요. '
+                          '끄면 예전처럼 다음 기록까지의 간격으로 어림해요(잠깐 스친 것도 뜰 수 있어요).',
+                          style: T.meta),
+                    ]),
+                  ),
+                  _switch(_measured, (v) async {
+                    await widget.tasks.setPrefOn(TaskService.prefMeasured, v);
+                    if (mounted) setState(() => _measured = v);
                   }),
                 ]),
               ),

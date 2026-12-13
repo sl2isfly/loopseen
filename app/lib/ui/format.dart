@@ -33,6 +33,13 @@ String friendlyTime(DateTime t, DateTime now) {
   return '$day $part $h:${two(t.minute)}';
 }
 
+/// 오래된 기록이 언제 것인지: "3주 전", 5주 넘으면 "10월 28일" (추천 줄; 한 줄에 앱·작성자와 같이 들어가서 짧게)
+String agoLine(DateTime t, DateTime now) {
+  final d = dayOf(now).difference(dayOf(t)).inDays;
+  if (d < 7) return dayWord(t, now);
+  return d < 35 ? '${d ~/ 7}주 전' : '${t.month}월 ${t.day}일';
+}
+
 String dateLine(DateTime now) => '${now.month}월 ${now.day}일 ${_weekdays[now.weekday - 1]}요일';
 
 /// "약 24분", "약 1시간 10분"

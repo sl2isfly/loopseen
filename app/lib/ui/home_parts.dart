@@ -269,6 +269,78 @@ class ResumeRow extends StatelessWidget {
   }
 }
 
+/// 추천 구역: 밖에서 가져오는 게 아니라 이 폰에 쌓인 내 기록 중에서, 지금 이어보는 일과 뜻이 가까운 예전 것
+class RecSection extends StatelessWidget {
+  final List<TaskRec> recs;
+  final DateTime now;
+  final void Function(TaskRec r) onOpen;
+  const RecSection({super.key, required this.recs, required this.now, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) => Section(
+        title: '추천',
+        count: '예전에 본 것 중에서',
+        children: [
+          Text('지금 이어보는 일과 이어지는, 2주보다 전에 찾아본 내 기록이에요.', style: T.meta.copyWith(fontSize: 13)),
+          SizedBox(height: 4),
+          for (final r in recs) ...[
+            RecRow(r: r, now: now, onOpen: () => onOpen(r)),
+            if (r != recs.last) Hair(),
+          ],
+        ],
+      );
+}
+
+/// 추천 한 줄: 예전에 찾아본 기록. 누르면 원래 앱에서 열림.
+/// [showTask]: 어느 작업과 이어지는지 셋째 줄에 (홈에선 여러 작업의 추천이 섞여서 필요, 작업 상세에선 뺌)
+class RecRow extends StatelessWidget {
+  final TaskRec r;
+  final DateTime now;
+  final VoidCallback onOpen;
+  final bool showTask;
+  const RecRow({super.key, required this.r, required this.now, required this.onOpen, this.showTask = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = r.rec.doc;
+    final by = (d.author ?? '').isNotEmpty ? d.author! : ((d.domain ?? '').isNotEmpty ? d.domain! : null);
+    final t = r.task;
+    final about = isNamed(t) ? t.name! : r.rec.near.title;
+    return InkWell(
+      onTap: onOpen,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 11),
+        child: Row(children: [
+          AppBadge(d.pkg),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(d.title,
+                  style: TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600, color: T.text, letterSpacing: -0.4),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis),
+              SizedBox(height: 3),
+              Text([appName(d.pkg), ?by, agoLine(d.ts, now)].join(' · '),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: T.muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+              if (showTask) ...[
+                SizedBox(height: 2),
+                Text('‘${clip(plain(about), 16)}’ 관련',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: T.accent),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+              ],
+            ]),
+          ),
+          SizedBox(width: 8),
+          Pill('열기', onTap: onOpen),
+        ]),
+      ),
+    );
+  }
+}
+
 /// 줄 사이 가는 선
 class Hair extends StatelessWidget {
   const Hair({super.key});

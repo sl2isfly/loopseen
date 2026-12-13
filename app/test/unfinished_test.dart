@@ -118,4 +118,65 @@ void main() {
     expect(minutesLeft('3분 0초 중 3분 0초'), isNull);
     expect(minutesLeft(null), isNull);
   });
+
+  // 실제로 본 시간 (seen_until, 12-13). 본 시각(분)과 그 화면을 마지막으로 본 시각(초 단위)을 같이 줌
+  ClusterItem timed(String title, List<(int, int?)> seen) => ClusterItem(
+        ids: [for (final s in seen) s.$1],
+        first: at(seen.first.$1),
+        pkg: 'com.android.chrome',
+        title: title,
+        vec: const [1, 0],
+        seen: [for (final s in seen) at(s.$1)],
+        until: [for (final s in seen) s.$2 == null ? null : at(s.$1).add(Duration(seconds: s.$2!))],
+      );
+  const old = UnfinishedConfig(measured: false);
+
+  test('잰 시간: 적힌 데까지 + 반 간격, 예전 어림은 다음 기록까지(10분에서 자름)', () {
+    final items = [timed('잉어', [(0, 180)])]; // 3분 동안 보고 수집 안 하는 앱으로 나감
+    final all = [at(0), at(60)];
+    final s = signalsFor(items, all);
+    expect(s.dwell, const Duration(seconds: 195));
+    expect(s.timed, s.dwell);
+    final o = signalsFor(items, all, cfg: old);
+    expect(o.dwell, const Duration(minutes: 10));
+    expect(o.timed, Duration.zero);
+  });
+
+  test('마지막으로 적힌 뒤 2분 안에 다음 화면이 기록됐으면 그때까지 본 것', () {
+    final s = signalsFor([timed('잉어', [(0, 180)])], [at(0), at(4)]);
+    expect(s.dwell, const Duration(minutes: 4));
+    final far = signalsFor([timed('잉어', [(0, 180)])], [at(0), at(6)]);
+    expect(far.dwell, const Duration(seconds: 195));
+  });
+
+  test('잠깐 스친 문서: 예전 어림에선 뜨고, 잰 시간으론 안 뜸. 3분 읽은 문서는 뜸', () {
+    const th = 0.45;
+    final all = [at(0), at(60)];
+    final now = at(120);
+    final glance = [timed('잉어', [(0, 40)])];
+    expect(unfinishedScore(signalsFor(glance, all, cfg: old), now, cfg: old)!, greaterThan(th));
+    expect(unfinishedScore(signalsFor(glance, all), now)!, lessThan(th));
+    final read = [timed('잉어', [(0, 180)])];
+    expect(unfinishedScore(signalsFor(read, all), now)!, greaterThan(th));
+    // 1분 30초: 한 번 본 걸로는 모자람
+    expect(unfinishedScore(signalsFor([timed('잉어', [(0, 90)])], all), now)!, lessThan(th));
+  });
+
+  test('다시 온 문서는 짧게 봐도 뜸', () {
+    final items = [timed('잉어', [(0, 40), (90, 40)])]; // 40초씩 두 번, 1시간 반 간격
+    final s = signalsFor(items, [at(0), at(90), at(200)]);
+    expect(s.visits, 2);
+    expect(s.dwell, const Duration(seconds: 110));
+    expect(unfinishedScore(s, at(300))!, greaterThan(0.45));
+  });
+
+  test('잰 값이 없는 옛 행은 예전 어림 그대로, 섞여 있으면 각자 계산', () {
+    final all = [at(0), at(3), at(60)];
+    expect(signalsFor([timed('잉어', [(0, null)])], all).dwell, const Duration(minutes: 3));
+    final mixed = signalsFor([timed('잉어', [(0, null), (3, 60)])], all);
+    expect(mixed.dwell, const Duration(seconds: 180 + 75));
+    expect(mixed.timed, const Duration(seconds: 75));
+    // 점수: 잰 75초는 4분 만점, 어림 180초는 15분 만점
+    expect(unfinishedScore(mixed, at(120))!, closeTo(0.35 * (75 / 240 + 180 / 900) + 0.25, 1e-9));
+  });
 }

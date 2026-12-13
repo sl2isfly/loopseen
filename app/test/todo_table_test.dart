@@ -136,6 +136,6 @@ void main() {
 
   test('쓴 횟수 한 줄', () {
     expect(useSummary({}), isNull);
-    expect(useSummary({'search': 3, 'search_open': 2, 'open': 4}), '검색 3번(결과 연 것 2) · 열기 4 · 나중에 0 · 치우기 0 · 할 일 했음 0');
+    expect(useSummary({'search': 3, 'search_open': 2, 'open': 4}), '검색 3번(결과 연 것 2) · 열기 4 · 추천 열기 0 · 나중에 0 · 치우기 0 · 할 일 했음 0');
   });
 }

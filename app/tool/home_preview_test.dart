@@ -3,6 +3,7 @@
 // 결과: build/home_preview_light.png, build/home_preview_dark.png
 // 글꼴은 이 PC의 맑은 고딕을 씀(폰은 폰 글꼴이라 글자 폭이 조금 다름). 글꼴이 없으면 건너뜀.
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopseen/data/todo_repository.dart';
 import 'package:loopseen/logic/clustering.dart';
+import 'package:loopseen/logic/recommend.dart';
 import 'package:loopseen/logic/task_service.dart';
 import 'package:loopseen/logic/unfinished.dart';
 import 'package:loopseen/ui/home_parts.dart';
@@ -51,6 +53,22 @@ Unfinished _u(List<ClusterItem> items, {String? name, double? progress, int hour
     null,
   );
 }
+
+TaskRec _rec(String pkg, String title, Unfinished of, {String? author, String? domain, required int daysAgo}) => TaskRec(
+      Rec(
+        RecDoc(
+            id: title.hashCode,
+            ts: _now.subtract(Duration(days: daysAgo)),
+            pkg: pkg,
+            title: title,
+            author: author,
+            domain: domain,
+            vec: Float32List(0)),
+        0.4,
+        of.task.items.first,
+      ),
+      of.task,
+    );
 
 Future<void> _font(String family, List<String> paths) async {
   final l = FontLoader(family);
@@ -114,6 +132,12 @@ Widget _home(bool named) {
         ],
       ]),
       const SizedBox(height: 22),
+      RecSection(now: _now, onOpen: (_) {}, recs: [
+        _rec(_chrome, '그래픽카드 전력 소모 정리: 파워는 몇 W가 필요할까', lead, domain: 'example.net', daysAgo: 24),
+        _rec(_yt, '제주 동쪽 하루 코스, 렌터카 없이 다니기', rest.first, author: '@tripnote', daysAgo: 40),
+        _rec(_chrome, '우도 배 시간표', rest.first, domain: 'example.com', daysAgo: 17),
+      ]),
+      const SizedBox(height: 22),
       TodoSection(items: todos, onDone: (_) {}, onDismiss: (_) {}, onOpen: (_) {}, onAll: () {}, now: _now),
     ]),
   );
@@ -134,7 +158,7 @@ void main() {
         await _font('MaterialIcons', ['$flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf']);
       });
       tester.view.devicePixelRatio = 3;
-      tester.view.physicalSize = const Size(1080, 3300); // 폭 360dp(S25), 세로는 길게 해서 전체를 한 장에
+      tester.view.physicalSize = const Size(1080, 4500); // 폭 360dp(S25), 세로는 길게 해서 전체를 한 장에
       addTearDown(tester.view.reset);
       T.dark = dark;
       addTearDown(() => T.dark = false);

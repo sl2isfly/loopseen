@@ -11,6 +11,15 @@ class UnfinishedConfig {
   final Duration stale; // 이만큼 지나면 최근성 0
   final double threshold; // 이 점수 이상만 '하다 만 일'
 
+  // 실제로 본 시간 (12-13). 수집기가 그 화면을 마지막으로 본 시각(seen_until)을 30초마다 적어 둠 → 그 값이 있는 행은
+  // "다음 기록까지(최대 10분)" 어림 대신 잰 시간을 씀. 어림은 수집 안 하는 앱으로 나가면 10분으로 잡혀서
+  // 한 번 스친 문서도 기준을 넘었음(0.35×10/15+0.25=0.48).
+  // 아래 값은 실데이터로 맞춘 게 아님: 잰 시간이 든 기록이 폰에만 있어서 PC에선 못 맞춤. 폰 기록으로 다시 잡을 것.
+  final bool measured; // false면 예전처럼 전부 어림 (설정의 개발용 스위치로 바로 비교)
+  final Duration fullMeasured; // 잰 시간은 이만큼이면 '오래 봄' 만점 (어림은 부풀려져 있어서 fullDwell을 따로 씀)
+  final Duration seenStep; // 수집기가 적는 간격. 마지막으로 적은 뒤에도 평균 절반은 더 봤다고 봄
+  final Duration leaveSlack; // 마지막으로 적은 뒤 이 안에 다음 화면이 기록됐으면 그때까지 보고 있던 것으로
+
   const UnfinishedConfig({
     this.dwellCap = const Duration(minutes: 10),
     this.sessionGap = const Duration(minutes: 30),
@@ -19,11 +28,32 @@ class UnfinishedConfig {
     this.fresh = const Duration(hours: 24),
     this.stale = const Duration(days: 7),
     this.threshold = 0.45,
+    this.measured = true,
+    this.fullMeasured = const Duration(minutes: 4),
+    this.seenStep = const Duration(seconds: 30),
+    this.leaveSlack = const Duration(minutes: 2),
   });
+
+  UnfinishedConfig withMeasured(bool on) => on == measured
+      ? this
+      : UnfinishedConfig(
+          dwellCap: dwellCap,
+          sessionGap: sessionGap,
+          fullDwell: fullDwell,
+          hideRecent: hideRecent,
+          fresh: fresh,
+          stale: stale,
+          threshold: threshold,
+          measured: on,
+          fullMeasured: fullMeasured,
+          seenStep: seenStep,
+          leaveSlack: leaveSlack,
+        );
 }
 
 class TaskSignals {
-  final Duration dwell; // 이 작업 화면에 머문 시간 합 (추정)
+  final Duration dwell; // 이 작업 화면에 머문 시간 합 (잰 것 + 어림한 것)
+  final Duration timed; // 그중 실제로 잰 시간 (seen_until이 있는 행)
   final int visits; // 30분 넘게 떨어진 방문 수
   final Set<DateTime> days; // 본 날짜들 (자정 기준)
   final DateTime last;
@@ -33,6 +63,7 @@ class TaskSignals {
   const TaskSignals({
     this.intent = 1,
     required this.dwell,
+    this.timed = Duration.zero,
     required this.visits,
     required this.days,
     required this.last,
@@ -51,6 +82,9 @@ class TaskSignals {
 // (10-30 실기기: 쇼츠 30개 몰아본 묶음이 전부 하다 만 일로 떠서 95개가 됨)
 const _intentApps = {'com.android.chrome', 'com.nhn.android.search', 'com.kakao.talk'};
 const _youtube = 'com.google.android.youtube';
+
+/// 찾아본 것이 나올 수 있는 앱 (유튜브는 그중 2분 넘는 영상만 — [soughtOut]이 가름)
+const soughtApps = [..._intentApps, _youtube];
 const feedIntent = 0.4;
 
 /// 한 제목의 의도: 웹 문서, 2분 넘는 유튜브 영상은 1, 쇼츠·인스타는 [feedIntent]
@@ -95,15 +129,29 @@ int? minutesLeft(String? summary) {
   return left <= 0 ? null : (left / 60).ceil();
 }
 
-/// [allTimes]: 같은 기간 모든 수집 시각(제목 없는 행 포함, 오름차순). 머문 시간 = 다음 수집까지(최대 dwellCap).
+/// [allTimes]: 같은 기간 모든 수집 시각(제목 없는 행 포함, 오름차순).
+/// 머문 시간: 마지막으로 본 시각을 아는 행은 잰 값, 모르는 행은 다음 수집까지(최대 dwellCap)로 어림.
 TaskSignals signalsFor(List<ClusterItem> items, List<DateTime> allTimes,
     {UnfinishedConfig cfg = const UnfinishedConfig()}) {
   final times = [for (final i in items) ...i.seen]..sort();
-  var dwell = Duration.zero;
-  for (final t in times) {
-    final next = _nextAfter(allTimes, t);
-    final d = next == null ? const Duration(minutes: 1) : next.difference(t);
-    dwell += d > cfg.dwellCap ? cfg.dwellCap : d;
+  var dwell = Duration.zero, timed = Duration.zero;
+  for (final i in items) {
+    for (var k = 0; k < i.seen.length; k++) {
+      final t = i.seen[k];
+      final u = cfg.measured && k < i.until.length ? i.until[k] : null;
+      if (u != null && !u.isBefore(t)) {
+        // 마지막으로 적힌 뒤 곧 다음 화면이 기록됐으면 그때까지 본 것, 아니면(수집 안 하는 앱으로 나감·화면 끔) 적힌 데까지만
+        final next = _nextAfter(allTimes, u);
+        final end = next != null && next.difference(u) <= cfg.leaveSlack ? next : u.add(cfg.seenStep ~/ 2);
+        final d = end.difference(t);
+        dwell += d;
+        timed += d;
+        continue;
+      }
+      final next = _nextAfter(allTimes, t);
+      final d = next == null ? const Duration(minutes: 1) : next.difference(t);
+      dwell += d > cfg.dwellCap ? cfg.dwellCap : d;
+    }
   }
   var visits = times.isEmpty ? 0 : 1;
   for (var k = 1; k < times.length; k++) {
@@ -115,6 +163,7 @@ TaskSignals signalsFor(List<ClusterItem> items, List<DateTime> allTimes,
   final latest = items.where((i) => itemIntent(i) == best).reduce((a, b) => a.last.isAfter(b.last) ? a : b);
   return TaskSignals(
     dwell: dwell,
+    timed: timed,
     visits: visits,
     days: {for (final t in times) DateTime(t.year, t.month, t.day)},
     last: times.last,
@@ -142,7 +191,9 @@ double? unfinishedScore(TaskSignals s, DateTime now, {UnfinishedConfig cfg = con
   final age = now.difference(s.last);
   if (age < cfg.hideRecent) return null;
   double frac(Duration a, Duration b) => (a.inSeconds / b.inSeconds).clamp(0.0, 1.0);
-  final dwell = frac(s.dwell, cfg.fullDwell);
+  // 잰 시간과 어림한 시간은 만점 기준이 다름 (어림은 실제보다 길게 잡힘)
+  final guessed = s.dwell - s.timed;
+  final dwell = (s.timed.inSeconds / cfg.fullMeasured.inSeconds + guessed.inSeconds / cfg.fullDwell.inSeconds).clamp(0.0, 1.0);
   final revisit = ((s.visits - 1) / 3).clamp(0.0, 1.0);
   final recency = age <= cfg.fresh ? 1.0 : 1 - frac(age - cfg.fresh, cfg.stale - cfg.fresh);
   final breadth = ((s.titles - 1) / 4).clamp(0.0, 1.0);

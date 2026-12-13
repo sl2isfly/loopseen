@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   StreamSubscription<int>? _sub;
   late final TodoService _todoSvc = TodoService(widget.repo);
   List<Todo> _todo = const [];
+  List<TaskRec> _recs = const []; // 추천: 예전에 찾아본 관련 기록 (홈을 그린 뒤에 채움)
 
   @override
   void initState() {
@@ -71,17 +72,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       var d = await _show(force: force);
       await widget.embed.index(); // 새 제목에 벡터를 채워야 묶기에 들어감
       if (widget.embed.indexed != before) d = await _show(force: true);
+      await _loadRecs(d);
       // 보이는 작업만 이름 받기 (설정에서 켰을 때만, 실패하면 대표 제목 그대로)
       final named = await widget.tasks.nameTasks([...d.unfinished.take(10), ...d.snoozed].map((u) => u.task));
       if (named > 0 && mounted) setState(() {});
       // 같은 큰 주제의 작업 합치기 (이름 짓기를 켠 경우만, 서버가 이름들을 보고 골라 줌)
-      if (await widget.tasks.mergeTopics()) d = await _show(force: false);
+      if (await widget.tasks.mergeTopics()) {
+        d = await _show(force: false);
+        await _loadRecs(d); // 합쳐진 작업 기준으로 다시
+      }
       await _loadTodos();
       // 피드 묶기까지 끝난 뒤: '나중에'로 미뤄 둔 피드 작업이 있으면 보이게
       await _show(force: false, all: true);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
+  }
+
+  // 추천: 이어볼 작업들과 이어지는 예전 기록. 홈을 먼저 그린 뒤에 찾고, 못 찾아도 홈은 그대로
+  Future<void> _loadRecs(HomeData d) async {
+    try {
+      final v = await widget.tasks.recommend(d.unfinished.map((u) => u.task));
+      if (mounted) setState(() => _recs = v);
+    } catch (e) {
+      debugPrint('recommend failed: ${e.runtimeType}');
+      if (mounted) setState(() => _recs = const []);
+    }
+  }
+
+  Future<void> _openRec(TaskRec r) async {
+    final doc = r.rec.doc;
+    final ok = await NativeBridge.openSource(
+        pkg: doc.pkg, title: doc.title, author: doc.author, domain: doc.domain, url: doc.url);
+    if (ok) widget.repo.logUse(Use.recOpen);
+    if (!ok && mounted) _toast('원래 앱을 열지 못했어요');
   }
 
   // 말해 놓은 일: 토글이 켜져 있을 때만. 보여 준 뒤 새로 잡힘 표시는 '봄'으로 바꿈
@@ -225,6 +249,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Padding(padding: EdgeInsets.only(top: 100), child: Center(child: CircularProgressIndicator(color: T.text)))
             else ...[
               _resume(d),
+              if (_recs.isNotEmpty && d.unfinished.isNotEmpty) ...[
+                SizedBox(height: 22),
+                RecSection(recs: _recs, now: d.now, onOpen: _openRec),
+              ],
               // 남은 할 일이 0개여도 칸은 둠: '전체 할 일'에서 잘못 치운 걸 되살릴 길
               SizedBox(height: 22),
               TodoSection(
