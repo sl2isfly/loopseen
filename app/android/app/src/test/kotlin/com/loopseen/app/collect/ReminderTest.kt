@@ -28,6 +28,16 @@ class ReminderTest {
     }
 
     @Test
+    fun skipsTitlesTakenOutOfTasksEvenWhenSeenAgain() {
+        // 작업에서 뺀 건 옛 행(번호)인데, 같은 제목을 다시 봐서 새 행이 생긴 경우: 제목으로 걸러야 알림에 안 나옴
+        val again = row(chrome, "작업에서 뺀 문서", 3 * h, "a.com")
+        val other = row(chrome, "그냥 본 문서", 4 * h, "a.com")
+        assertEquals("작업에서 뺀 문서", Reminder.pick(listOf(again, other), now)!!.title)
+        assertEquals("그냥 본 문서", Reminder.pick(listOf(again, other), now, offTitles = setOf("작업에서 뺀 문서"))!!.title)
+        assertNull(Reminder.pick(listOf(again), now, offTitles = setOf("작업에서 뺀 문서")))
+    }
+
+    @Test
     fun skipsTooRecentTooOldWeakAndHidden() {
         val recent = row(chrome, "방금 본 문서", 30 * 60_000L, "a.com")
         val old = row(chrome, "이틀 전 문서", 48 * h, "a.com")

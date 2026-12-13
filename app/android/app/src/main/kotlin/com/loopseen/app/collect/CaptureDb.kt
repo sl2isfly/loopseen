@@ -133,6 +133,18 @@ class CaptureDb(ctx: Context) : SQLiteOpenHelper(
         emptySet()
     }
 
+    // 작업에서 뺀 행의 제목. hiddenIds와 따로 물음: detached 열은 Flutter가 나중에 붙여서 없을 수 있는데,
+    // 한 문장에 넣으면 열이 없을 때 치움·나중에까지 같이 못 읽음
+    fun detachedTitles(): Set<String> = try {
+        readableDatabase.rawQuery(
+            "SELECT DISTINCT c.title FROM captures c JOIN task_state s ON s.capture_id = c.id " +
+                "WHERE s.detached = 1 AND c.title IS NOT NULL",
+            null,
+        ).use { cur -> buildSet { while (cur.moveToNext()) add(cur.getString(0)) } }
+    } catch (e: Exception) {
+        emptySet()
+    }
+
     // 영상 진행 시간만 갱신 (제목이 그대로라 벡터는 둠)
     fun updateSummary(id: Long, summary: String?, seenAt: Long) {
         writableDatabase.update(

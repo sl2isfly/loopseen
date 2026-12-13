@@ -52,12 +52,19 @@ object Reminder {
         return len >= 120 && at >= len * 0.05 && at < len * 0.9
     }
 
-    /** 지난 36시간~1시간 전에 본 것 중, 여러 번 본 것 → 최근 것 순으로 하나. [hidden]: 치움·나중에, [skipTitle]: 최근에 알린 제목 */
-    fun pick(rows: List<Row>, now: Long, hidden: Set<Long> = emptySet(), skipTitle: String? = null): Pick? {
+    /**
+     * 지난 36시간~1시간 전에 본 것 중, 여러 번 본 것 → 최근 것 순으로 하나. [hidden]: 치움·나중에, [skipTitle]: 최근에 알린 제목.
+     * [offTitles]: 작업에서 뺀 제목. 행 번호가 아니라 제목으로 거름 — 같은 제목을 다시 보면 새 행이 생기는데 그 행엔 표시가 없어서,
+     * 번호로 거르면 뺀 것이 알림에 다시 나옴(홈은 제목 단위로 빼서 안 보이는데 알림만 뜨는 꼴)
+     */
+    fun pick(
+        rows: List<Row>, now: Long, hidden: Set<Long> = emptySet(), skipTitle: String? = null,
+        offTitles: Set<String> = emptySet(),
+    ): Pick? {
         val from = now - 36 * 60 * 60_000L
         val until = now - 60 * 60_000L
         return rows.asSequence()
-            .filter { it.ts in from..until && it.id !in hidden && it.title != skipTitle && eligible(it) }
+            .filter { it.ts in from..until && it.id !in hidden && it.title != skipTitle && it.title !in offTitles && eligible(it) }
             .groupBy { it.title }
             .map { (title, rs) -> Pick(title, rs.last().pkg, rs.maxOf { it.ts }, rs.size) }
             .sortedWith(compareByDescending<Pick> { it.visits }.thenByDescending { it.last })
@@ -90,7 +97,7 @@ object Reminder {
         val skip = prefs.getString(KEY_LAST_TITLE, null)?.takeIf { now - lastAt < REPEAT_MS }
         val db = CaptureDb(ctx)
         val p = try {
-            pick(db.reminderRows(now - 36 * 60 * 60_000L), now, db.hiddenIds(now), skip)
+            pick(db.reminderRows(now - 36 * 60 * 60_000L), now, db.hiddenIds(now), skip, db.detachedTitles())
         } finally {
             db.close()
         }
