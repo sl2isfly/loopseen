@@ -44,27 +44,39 @@ class Panel extends StatelessWidget {
   final String? count;
   final Widget? trailing;
   final List<Widget> children;
-  const Panel({super.key, required this.title, this.count, this.trailing, required this.children});
+
+  /// 접고 펼 수 있는 구역이면 지금 펼쳐졌는지. null이면 늘 펼쳐 둠.
+  final bool? open;
+  final VoidCallback? onToggle;
+  const Panel({super.key, required this.title, this.count, this.trailing, required this.children, this.open, this.onToggle});
 
   @override
   Widget build(BuildContext context) {
+    final head = SizedBox(
+      height: 32,
+      child: Row(children: [
+        Text(title, style: T.section),
+        if (count != null) ...[SizedBox(width: 8), Chip0(count!)],
+        Spacer(),
+        ?trailing,
+        if (open != null) Icon(open! ? Icons.expand_less : Icons.expand_more, size: 24, color: T.muted),
+      ]),
+    );
     return Container(
       decoration: BoxDecoration(color: T.surface, borderRadius: BorderRadius.circular(T.radiusPanel)),
       padding: EdgeInsets.fromLTRB(T.pad, 14, T.pad, T.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 32,
-            child: Row(children: [
-              Text(title, style: T.section),
-              if (count != null) ...[SizedBox(width: 8), Chip0(count!)],
-              Spacer(),
-              ?trailing,
-            ]),
-          ),
-          SizedBox(height: 10),
-          ...children,
+          if (open == null)
+            head
+          else
+            Semantics(
+              button: true,
+              label: open! ? '$title 접기' : '$title 펼치기',
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggle, child: head),
+            ),
+          if (open ?? true) ...[SizedBox(height: 10), ...children],
         ],
       ),
     );

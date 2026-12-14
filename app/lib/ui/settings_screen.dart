@@ -61,6 +61,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   static const _window = Duration(days: 14);
+  bool _appsOpen = false; // "수집할 앱" 구역 펼침 (처음엔 접어 둠)
+  bool _todoOpen = false; // "말해 놓은 일" 구역 펼침
   bool _serviceOn = false;
   bool _sensitiveTimes = true;
   bool _remind = true;
@@ -242,6 +244,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           const SizedBox(height: T.gap),
           Panel(
             title: '수집할 앱',
+            count: '${supportedApps.where((a) => _enabled.contains(a.pkg)).length}개 켬',
+            open: _appsOpen,
+            onToggle: () => setState(() => _appsOpen = !_appsOpen),
             children: [
               for (final a in supportedApps) ...[
                 RowCard(
@@ -292,19 +297,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   }),
                 ]),
               ),
-            ],
-          ),
-          const SizedBox(height: T.gap),
-          Panel(
-            title: '남기는 것과 안 남기는 것',
-            children: [
-              _keyValue('남겨요', '5초 이상 본 화면의 제목, 짧은 요약(첫 문단·캡션 첫 줄), 작성자·채널, 크롬 페이지 주소(사이트와 경로까지), 본 시각, 앱'),
-              const SizedBox(height: 10),
-              _keyValue('안 남겨요', '본문 전체, 대화, 입력한 글자, 주소의 ? 뒤(검색어·로그인·추적 값), 검색 결과 화면, 비밀번호'),
-              const SizedBox(height: 10),
-              _keyValue('어디에', '이 폰 안에만, 암호화해서. 백업에도 안 들어가요. 인터넷은 검색 모델을 처음 받을 때와, 아래 AI 기능을 켰을 때만 써요'),
-              const SizedBox(height: 10),
-              _keyValue('얼마나', keepLine(TaskService.window.inDays, _oldest, DateTime.now())),
             ],
           ),
           const SizedBox(height: T.gap),
@@ -379,6 +371,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           const SizedBox(height: T.gap),
           Panel(
             title: '말해 놓은 일',
+            count: _todoOn || _igTodoOn ? '켜짐' : '꺼짐',
+            open: _todoOpen,
+            onToggle: () => setState(() => _todoOpen = !_todoOpen),
             children: [
               RowCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
