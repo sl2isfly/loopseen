@@ -59,7 +59,7 @@ String sourceLine(String pkg, String? author, String? domain) => [
       if (domain != null && domain.isNotEmpty) domain,
     ].join(' · ');
 
-// 그림 문자(이모지·기호) — 인사말에는 안 씀 (taste-skill: 인사말에 이모지 금지)
+// 그림 문자(이모지·기호) — 인사말에는 안 씀
 final _pictographs = RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]', unicode: true);
 
 String plain(String s) => s.replaceAll(_pictographs, '').replaceAll(RegExp(r'\s+'), ' ').trim();

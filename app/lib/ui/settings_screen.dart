@@ -47,7 +47,7 @@ String? useSummary(Map<String, int> c) {
   ].join(' · ');
 }
 
-/// 수집 설정. 토글마다 그 설정이 만든 것(최근 14일 기록 수·마지막 시각)을 옆에 보여줌 (taste-skill §8.2).
+/// 수집 설정. 토글마다 그 설정이 만든 것(최근 14일 기록 수·마지막 시각)을 옆에 보여줌.
 /// 지우기는 맨 끝 따로, 몇 개를 지우는지 말하고 확인받음.
 class SettingsScreen extends StatefulWidget {
   final CaptureRepository repo;

@@ -1,7 +1,7 @@
 import 'clustering.dart';
 
 /// 하다 만 일 점수 (순수 함수). 신호: 오래 봤는지, 다시 왔는지, 마지막 활동이 얼마나 지났는지, 다 본 흔적.
-/// 가중치는 임의의 시작값 (CLAUDE.md: 실데이터로 튜닝할 것).
+/// 가중치는 임의의 시작값 (실데이터로 튜닝할 것).
 class UnfinishedConfig {
   final Duration dwellCap; // 한 화면에서 다음 화면까지가 이보다 길면 자리를 비운 것으로 봄
   final Duration sessionGap; // 이보다 떨어져 있으면 다른 방문
